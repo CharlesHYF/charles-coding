@@ -1,5 +1,5 @@
 # charles-mode
-**2026-12-14 Charles 已确认 D01 至 D20、[首审](../reviews/charles-mode.md) R1 和 R2 采用 B，采纳 R3 至 R9。** MO01 至 MO84 为验收场景，待 Charles 定稿。D17 至 D20 是口语和愿望式输入专项，适用于整个流程。未授权编码、安装或发布。
+**需求已定稿（2026-12-14）。** D01 至 D20 已确认，已纳入[首审](../reviews/charles-mode.md)九项修订并通过[第二次正式需求复审](../reviews/charles-mode-recheck.md)。保留 MO01 至 MO84 和 13 组入口对照，自复审以来仅更新本段状态。未授权编码。
 
 ## 已确认的共同边界
 [工具包](toolkit.md)的第 14 个可选入口。其余 13 个专业 Skill 均可直接调用。简单请求直接进入目标流程，复杂请求先说明计划和涉及的入口，再按依赖顺序推进。默认单 Agent，只有用户显式调用 charles-auto 才能开启团队编排。charles-coding 只作项目名。项目无需先初始化。
