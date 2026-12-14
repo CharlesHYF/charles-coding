@@ -19,7 +19,7 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 | charles-init | 新建、接入、升级或只读检查 | 最小可运行骨架、存量接入、规范升级或检查报告 |
 | charles-auto | 显式委派、目标、可选预算 | 多 Agent 编排报告、验证结果和消耗 |
 | charles-test | 项目、测试范围或上次运行记录 | 测试设计、执行、压测、补跑缺项及汇总 |
-| charles-graph | 图的用途与描述 | 生成并检查 ASCII 或 drawio 图 |
+| charles-graph | 图的用途与描述 | 按场景生成并检查 Mermaid、ASCII 或 Draw.io 图 |
 | charles-mode | 用户目标、已有上下文与限制 | 选择或按顺序串联适用入口，复杂任务先展示计划 |
 
 ### 返回与异常
@@ -49,7 +49,8 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 4. [charles-refactor](charles-refactor.md) 已复审通过，需求定稿。尚未进入实现。
 5. [charles-review](charles-review.md) 已复审通过，需求定稿。尚未进入实现。
 6. [charles-test](charles-test.md) 已复审通过，需求定稿。尚未进入实现。
-7. [charles-auto](charles-auto.md) [需求复审](../reviews/charles-auto-recheck.md)通过，待 Charles 定稿。
+7. [charles-auto](charles-auto.md) 已复审通过，需求定稿。尚未进入实现。
+8. [charles-graph](charles-graph.md) 完整需求草案，待 Charles 一次核对。
 
 其余专业 Skill 逐个定稿，最后详细对齐 [charles-mode](charles-mode.md)。
 

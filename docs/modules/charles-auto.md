@@ -1,5 +1,5 @@
 # charles-auto
-**D01 至 D12 和首轮评审修订已确认，待 Charles 定稿。** 分支命名沿用原定规范。详见[首次需求评审](../reviews/charles-auto.md)与[需求复审](../reviews/charles-auto-recheck.md)。未授权编码、启动团队或发布。
+**需求已定稿（2026-12-14）。** Charles 已确认[首次需求评审](../reviews/charles-auto.md)修订结果并在[需求复审](../reviews/charles-auto-recheck.md)通过后定稿。自复审以来仅更新本段状态。AU01 至 AU53 为验收条件，实际能力以各项验证记录为准。
 
 ## 已确认的共同边界
 遵循[工具包约定](toolkit.md)。用户显式调用 charles-auto 才启用自动编排。其他入口默认单 Agent，[charles-mode](charles-mode.md)只能建议进入。新功能或新模块先写模块文档并通过评审。自动模式继承相同的质量、测试、Git、授权和汇报规则。自动交付须通过 CI 和非作者独立验证。公共规范在 standards/ 维护，由 make 按需同步。独立安装时随包提供必要规则、角色说明与资源，不能依赖本仓库 docs、历史快照或用户另装其他 Skill。版本号仅在发版时写入。
