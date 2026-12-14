@@ -1,5 +1,5 @@
 # charles-prototype UI 设计规范专项需求
-**U01 至 U12 均已确认采用 B 方案。** 与[原型需求](charles-prototype.md)和 [C 端 UI 专项](charles-prototype-consumer.md)共同纳入[第二次正式需求复审](../reviews/charles-prototype-recheck.md)。待 Charles 定稿，未授权实现。
+**需求已定稿（2026-12-14）。** U01 至 U12 均已确认采用 B 方案。与[原型需求](charles-prototype.md)和 [C 端 UI 专项](charles-prototype-consumer.md)已通过[第二次正式需求复审](../reviews/charles-prototype-recheck.md)。自复审以来仅更新本段状态。未授权实现。
 
 ## 参考范围与使用方式
 视觉观察来自 DeskLink 桌面端设备列表、通用设置、连接码页面及其主题和间距定义。借鉴信息主次、控件细节、视觉密度和跨页一致性。样板的品牌、固定窗口、技术栈、外置控制台和资产不作为交付依赖。暗色、紧凑和触摸参数来自样板样式定义，未由此推断其全部状态已实测。

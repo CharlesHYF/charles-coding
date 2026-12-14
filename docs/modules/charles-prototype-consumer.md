@@ -1,5 +1,5 @@
 # charles-prototype C 端 UI 设计规范专项需求
-**C01 至 C12 均已确认采用 B 方案。** 与[主需求](charles-prototype.md)和[通用 UI 规范](charles-prototype-ui.md)共同纳入[第二次正式需求复审](../reviews/charles-prototype-recheck.md)。待 Charles 定稿，不新增入口或授权实现。
+**需求已定稿（2026-12-14）。** C01 至 C12 均已确认采用 B 方案。与[主需求](charles-prototype.md)和[通用 UI 规范](charles-prototype-ui.md)已通过[第二次正式需求复审](../reviews/charles-prototype-recheck.md)。自复审以来仅更新本段状态。不新增入口或授权实现。
 
 ## 已确认范围
 按角色和任务选择设计规则，设备单独判断。DeskLink 提供视觉品质参照。首版用订单后台、消费购物和内容阅读验证适配能力。以下其他类型用于遇到相应需求时选择规则，不要求每个项目搭建全套样例。先读取当前任务、通用约束及相关专题。所有试排值均可按品牌、平台和内容调整。

@@ -1,5 +1,5 @@
 # charles-prototype
-**D01 至 D12、U01 至 U12、C01 至 C12 均已确认采用 B 方案。** 已纳入[首次评审](../reviews/charles-prototype.md)九项修订及字体商用要求。与 [UI 专项](charles-prototype-ui.md)、[C 端 UI 专项](charles-prototype-consumer.md)共同纳入[第二次正式需求复审](../reviews/charles-prototype-recheck.md)。待 Charles 定稿，未授权编码。
+**需求已定稿（2026-12-14）。** D01 至 D12、U01 至 U12、C01 至 C12 均已确认采用 B 方案。已纳入[首次评审](../reviews/charles-prototype.md)九项修订及字体商用要求。与 [UI 专项](charles-prototype-ui.md)、[C 端 UI 专项](charles-prototype-consumer.md)已通过[第二次正式需求复审](../reviews/charles-prototype-recheck.md)。自复审以来仅更新本段状态。未授权编码。
 
 ## 已确认的共同边界
 按[工具包约定](toolkit.md)独立安装，默认单 Agent，仅显式调用 charles-auto 才启动团队。公共规则在 standards/prd/ 统一维护，由 make 按需同步。入口自带所需资源，不要求安装其他入口或读取历史仓库。仅发版写入 Skill 版本号。下文产品版本指目标项目的 PRD 版本。
