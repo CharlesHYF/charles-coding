@@ -2,7 +2,8 @@
 遵循 Charles 的 charles-coding 编码规范。以下决定由 Charles 于 2026-12-14 确认。
 
 - charles-coding 只作项目名。编码和 PRD 都按场景拆成独立 Skill。公共规范只在 standards/ 维护，由 make 按需分发和同步。
-- 默认单 Agent。只有用户显式调用 `charles-auto` 才启动 5.0 编排。项目规模、任务难度和测试失败均不触发自动升级。
+- 工具包和全部 Skill 从首次正式发布开始独立于历史仓库计版。仅发版时写入版本号。初始化、开发、构建、同步和普通 CI 不预填或递增版本。
+- 默认单 Agent。只有用户显式调用 `charles-auto` 才启动 多 Agent 编排。项目规模、任务难度和测试失败均不触发自动升级。
 - PRD 改版先做可交互产品原型，再做需求阅读页。
 - 本仓库启用 GitHub Actions CI。交付前按 [README](README.md) 实跑本地检查，推送后确认 CI 通过。优先缓存可恢复的依赖下载，每次实跑测试。
 
