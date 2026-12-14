@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   resources:
-    name: B01 清单与依赖
+    name: B01–B02 资源解析与构建
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -36,6 +36,9 @@ jobs:
       - name: 实跑隔离样本与反例
         if: ${{ !cancelled() }}
         run: python -B -m unittest discover -s tests/contracts -p test_resources.py -v
+      - name: 实跑差异、手改保护与事务恢复
+        if: ${{ !cancelled() }}
+        run: python -B -m unittest discover -s tests/contracts -p test_build.py -v
 
   coding:
     name: Coding ${{ matrix.version }}
