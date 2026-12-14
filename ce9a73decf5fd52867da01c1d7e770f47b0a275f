@@ -1,0 +1,78 @@
+{
+  "role": "task-verifier",
+  "verified_sha": "ce9a73decf5fd52867da01c1d7e770f47b0a275f",
+  "verified_tree": "a6037582c8c9f7396d813e8f8205e70017b4de63",
+  "base_sha": "bebd52158af67d75d324f298a509760f8401fa50",
+  "merge_sha": "679136d5e40201200f015d12be99bb3a217f5f1c",
+  "repository": "CharlesHYF/charles-coding",
+  "pr": 1,
+  "task": "toolkit-1",
+  "target_branch": "main",
+  "source_branch": "feature/toolkit-1",
+  "mode": "auto independent review",
+  "author": {
+    "agent_id": "/root"
+  },
+  "participants": [
+    "/root",
+    "/root/eng",
+    "/root/prd"
+  ],
+  "verifier": {
+    "agent_id": "/root/verifier",
+    "isolation": "fresh separate clone, detached, non-author"
+  },
+  "verdict": "pass",
+  "ci": {
+    "exit_code": 0,
+    "scope": "Local full verification on head and GitHub merge candidate, each 240/240. GitHub workflows tracked separately, not certified here."
+  },
+  "commands": [
+    {
+      "cmd": "make verify SNAPSHOT=commit REV=ce9a73decf5fd52867da01c1d7e770f47b0a275f VERIFY_BASE=bebd52158af67d75d324f298a509760f8401fa50 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "make verify SNAPSHOT=commit REV=679136d5e40201200f015d12be99bb3a217f5f1c VERIFY_BASE=bebd52158af67d75d324f298a509760f8401fa50 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "make acceptance",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "python3 -B ../audit.py",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "git diff --check 1c38fb2 HEAD",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    }
+  ],
+  "evidence_sha256": {
+    "verify-final.json": "5a4649939e3a0be321a0b563fff7c58cd431c87a4f5fbe8218f203edc10f6434",
+    "verify-merge.json": "6a513a239048bed7e0a29f986910b853d8c8a1310b2445a53282a60cec456c33",
+    "audit.py": "7a36cc0725104fd5fc0bd92e561c05f6b38f685670dac90465c64c4af8f444d4",
+    "audit.log": "dc5341c11f4497a5ed517c9611f2d61a7589a8201002f85c60712f94db0f357d",
+    "platform.json": "c729469d4c02ae3cd56b8f698e8483402f0c543cbbf3b544ec2bb6922713298a",
+    "acceptance.json": "2bf180893bf8b914eff13526a940ca309222af4929261b76c362a93879b6c1aa",
+    "compare.patch": "303341063bc1ed9f43574e0cb8d34d74070a26f0a8ba0901f8fccba586e0ef36"
+  },
+  "scope": "Complete base..head PR for local trial, including renewed verification of the 26 coding chapters. Compared legacy and new sources, migration object IDs, 14 actual installed packages, local links, on-demand routing instructions, documentation checks, 16 generated lint runs, Python CLI positive and negative tests, workflow hash and full test scope. Previous independent review of 1c38fb2 is retained separately.",
+  "findings": [
+    {
+      "severity": "limitation",
+      "summary": "This verifies resource migration and installable behavior, not identical historical wording, model loading traces, every stack runtime, remote badge rendering, final GitHub checks, release readiness or all 946 acceptance scenarios. Manual review remains necessary for Markdown semantics and translation correctness."
+    }
+  ]
+}
