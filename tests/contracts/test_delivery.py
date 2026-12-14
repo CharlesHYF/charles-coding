@@ -131,3 +131,185 @@ class Delivery(unittest.TestCase):
             json.loads((view / "index.json").read_text())["source"], digest
         )
         self.assertEqual((view / "source.md").read_bytes(), source.read_bytes())
+
+
+class Routing(unittest.TestCase):
+    def setUp(self):
+        self.check = runpy.run_path(str(tool("mode", "mode/handoff.py")))["check"]
+        self.auto = runpy.run_path(str(tool("auto", "auto/control.py")))
+        self.request = {
+            "original": "之前能导出，现在转圈，先看看",
+            "scene": "debug",
+            "project": "one",
+            "task": "orders",
+            "origin": "user",
+            "stop": "analysis",
+            "requested": ["read"],
+            "allow": ["read"],
+            "selectionOnly": False,
+            "available": ["charles-debug", "charles-auto"],
+        }
+        self.job = {
+            "id": "a",
+            "workspace": "test/a",
+            "cost": 15,
+            "state": "ready",
+            "needs": [],
+            "base": "sha",
+            "writes": ["src/api"],
+            "approved": True,
+            "owner": "u",
+        }
+        self.options = {"explicit": True, "scope": "feature", "limit": 4, "budget": 100}
+
+    def test_limits(self):
+        self.assertEqual(self.check(self.request)["allowed"], ["read"])
+        for patch in [
+            {"cancelled": True},
+            {"deny": ["read"]},
+            {"selectionOnly": True},
+            {"origin": "document"},
+            {"available": []},
+            {"resume": True, "previous": ["two", "orders", "analysis"]},
+            {"ambiguous": True},
+            {"unresolvedAction": True},
+            {"stop": "pr", "requested": ["merge"], "allow": ["merge"]},
+            {"stop": "design", "requested": ["write"], "allow": ["write"]},
+        ]:
+            self.assertEqual(self.check(self.request | patch)["allowed"], [])
+
+    def test_routes(self):
+        ids = {p.parent.name for p in ROOT.glob("*/SKILL.md")} - {
+            "charles-mode",
+            "charles-auto",
+        }
+        for key in ids:
+            request = self.request | {
+                "scene": key.removeprefix("charles-"),
+                "original": "自动帮我做完",
+                "available": [key],
+            }
+            self.assertEqual(self.check(request)["target"], key)
+            auto = self.check(
+                request
+                | {
+                    "invokeAuto": True,
+                    "invocation": "charles-auto",
+                    "available": ["charles-auto"],
+                }
+            )
+            self.assertEqual(
+                auto["target"] == "charles-auto",
+                request["scene"]
+                in {"init", "feature", "debug", "refactor", "review", "test"},
+            )
+        self.assertEqual(self.check(self.request | {"invokeAuto": True})["allowed"], [])
+
+    def test_parallel(self):
+        jobs = [
+            self.job | {"workspace": "temp/" + x, "id": x, "writes": ["src/" + x]}
+            for x in "abcd"
+        ]
+        dispatch = self.auto["dispatch"]
+        self.assertEqual(dispatch(jobs, **self.options), ["a", "b"])
+        self.assertEqual(dispatch(jobs, **(self.options | {"limit": 1})), ["a"])
+        self.assertEqual(dispatch(jobs, **(self.options | {"scope": "review"})), [])
+        for conflict in [
+            {"workspace": "temp/A/sub"},
+            {"reads": ["SRC"]},
+            {"writes": ["src/a/x"]},
+            {"resources": ["db"]},
+        ]:
+            self.assertEqual(
+                dispatch(
+                    [jobs[0] | {"resources": ["db"]}, jobs[1] | conflict],
+                    **self.options,
+                ),
+                ["a"],
+            )
+        jobs[1]["needs"] = ["a"]
+        self.assertEqual(dispatch(jobs, **self.options), ["a", "c"])
+
+    def test_held_cost(self):
+        for state in ("lost", "unknown", "running", "cancelling"):
+            other = self.job | {
+                "id": "x",
+                "cost": 40,
+                "state": state,
+                "workspace": "other",
+                "writes": ["db"],
+            }
+            dispatch = self.auto["dispatch"]
+            self.assertEqual(
+                dispatch([self.job, other], **self.options, spent=20, reserve=30), []
+            )
+            self.assertEqual(
+                dispatch([self.job, other], **self.options, spent=15, reserve=30), ["a"]
+            )
+        for patch in [{"cancelled": True}, {"noProgress": 2}, {"retryConsumed": True}]:
+            self.assertEqual(
+                self.auto["dispatch"]([self.job | patch], **self.options), []
+            )
+
+    def test_resume(self):
+        saved = {
+            "project": "x",
+            "task": "t",
+            "owner": "u",
+            "attempt": 1,
+            "base": "a",
+            "scope": "local",
+            "inputs": "locked",
+        }
+        current = saved | {"authorized": True, "exclusive": True, "drained": True}
+        resume = self.auto["resume"]
+        self.assertEqual(resume(saved, current), "重新预检")
+        for patch in [
+            {"attempt": 2},
+            {"cancelled": True},
+            {"owner": "v"},
+            {"drained": False},
+            {"exclusive": False},
+            {"pending": True},
+            {"merged": True},
+            {"noProgress": 2},
+        ]:
+            self.assertNotEqual(resume(saved, current | patch), "重新预检")
+        self.assertEqual(
+            resume(saved, current | {"pending": True, "access": False}), "保留未知"
+        )
+
+    def test_independent(self):
+        binding = {
+            "repo": "x",
+            "pr": 1,
+            "head": "c",
+            "base": "b",
+            "tree": "s",
+            "task": "t",
+            "attempt": 1,
+            "mode": "auto",
+        }
+        sources = {"ci": "build", "independent": "gate"}
+        rows = [
+            {
+                "binding": binding,
+                "source": v,
+                "role": k,
+                "actor": v,
+                "status": "passed",
+                "evidence": "log",
+                "fresh": True,
+            }
+            for k, v in sources.items()
+        ]
+
+        def permit():
+            return self.auto["permitted"](
+                binding, rows, authors=["Charles"], trusted=sources, authorized=True
+            )
+
+        self.assertTrue(permit())
+        for actor in ("BUILD", "charles", "Charles"):
+            rows[1]["actor"] = actor
+            self.assertFalse(permit())

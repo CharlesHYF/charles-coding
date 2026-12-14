@@ -1368,7 +1368,8 @@
         "mode"
       ],
       "capabilities": [
-        "markdown"
+        "markdown",
+        "python"
       ],
       "evidenceRef": "M7",
       "private": {
@@ -1378,7 +1379,16 @@
         ],
         "exceptions": []
       },
-      "dynamic": []
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/mode/handoff.py"
+          ],
+          "scene": "mode",
+          "check": "M7"
+        }
+      ]
     }
   ],
   "groups": [
@@ -1536,7 +1546,8 @@
         "mode-03-md",
         "mode-04-md",
         "mode-05-md",
-        "mode-guide-md"
+        "mode-guide-md",
+        "mode-handoff-py"
       ],
       "scenes": [
         "mode"
@@ -2360,6 +2371,18 @@
       "source": "standards/mode/guide.md",
       "kind": "规则",
       "path": "mode/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "mode-handoff-py",
+      "source": "standards/mode/handoff.py",
+      "kind": "脚本",
+      "path": "mode/handoff.py",
       "license": "own",
       "audience": "通用",
       "executable": false,

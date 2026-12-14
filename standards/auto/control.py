@@ -9,7 +9,12 @@ from pathlib import PurePosixPath
 
 
 def normalized(value):
-    if not value or "\\" in value or "\0" in value:
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or "\\" in value
+        or "\0" in value
+    ):
         raise ValueError("无效路径")
     return PurePosixPath(unicodedata.normalize("NFC", value.casefold()))
 
@@ -18,12 +23,67 @@ def amount(value):
     return type(value) in (int, float) and math.isfinite(value) and value > 0
 
 
-def dispatch(tasks, *, explicit, scope, limit, budget, stopped=False):
+def overlap(a, b):
+    return a.is_relative_to(b) or b.is_relative_to(a)
+
+
+def conflicts(left, right):
+    if overlap(normalized(left["workspace"]), normalized(right["workspace"])):
+        return True
+    if set(left.get("resources", [])) & set(right.get("resources", [])):
+        return True
+    for writer, peer in ((left, right), (right, left)):
+        if any(
+            overlap(normalized(p), normalized(q))
+            for p in writer["writes"]
+            for q in [*peer["writes"], *peer.get("reads", [])]
+        ):
+            return True
+    return False
+
+
+def resume(saved, current):
+    """恢复前只读核对。实际互斥与撤销由权威宿主提供。"""
+    if current.get("merged"):
+        return "仅核对合并结果"
+    if current.get("cancelled") or current.get("authorized") is not True:
+        return "停止"
+    if current.get("pending"):
+        return "仅查回执" if current.get("access") is True else "保留未知"
+    keys = ("project", "task", "base", "scope", "attempt", "owner", "inputs")
+    if not all(saved.get(k) and saved[k] == current.get(k) for k in keys):
+        return "重新核验"
+    if current.get("exclusive") is not True or current.get("drained") is not True:
+        return "等待原执行停止和独占权"
+    if current.get("noProgress", 0) >= 2 or current.get("retryConsumed"):
+        return "停止重复修复"
+    return "重新预检"
+
+
+def dispatch(
+    tasks,
+    *,
+    explicit,
+    scope,
+    limit,
+    budget,
+    stopped=False,
+    spent=0,
+    reserve=0,
+    writer_limit=2,
+):
+
     if (
         explicit is not True
         or type(limit) is not int
         or limit < 1
         or not amount(budget)
+        or type(writer_limit) is not int
+        or writer_limit < 1
+        or any(
+            type(n) not in (float, int) or not math.isfinite(n) or n < 0
+            for n in (spent, reserve)
+        )
         or scope not in {"init", "feature", "debug", "refactor", "review", "test"}
         or stopped
     ):
@@ -44,10 +104,31 @@ def dispatch(tasks, *, explicit, scope, limit, budget, stopped=False):
 
     for key in by_id:
         visit(key, set())
-    running = [t for t in tasks if t["state"] == "running"]
+    running = [
+        t for t in tasks if t["state"] in {"running", "unknown", "lost", "cancelling"}
+    ]
     selected = []
     for t in tasks:
-        paths = [normalized(p) for p in t["writes"]]
+        paths = [normalized(p) for p in [*t["writes"], *t.get("reads", [])]]
+        if t["state"] not in {
+            "ready",
+            "passed",
+            "failed",
+            "running",
+            "unknown",
+            "lost",
+            "cancelling",
+            "cancelled",
+            "blocked",
+            "pending",
+        }:
+            raise ValueError("未知任务状态")
+        if t["state"] in {"ready", "running", "unknown", "lost", "cancelling"}:
+            if not t["workspace"]:
+                return []
+            w = normalized(t["workspace"])
+            if ".." in w.parts or w == w.parent:
+                raise ValueError("工作区未隔离")
         if any(
             p.is_absolute() or ".." in p.parts or not p.parts for p in paths
         ) or not amount(t["cost"]):
@@ -57,7 +138,11 @@ def dispatch(tasks, *, explicit, scope, limit, budget, stopped=False):
         ):
             continue
         if (
-            not t["owner"]
+            t.get("cancelled")
+            or t.get("noProgress", 0) >= 2
+            or t.get("retryConsumed")
+            or (scope == "review" and t["writes"])
+            or not t["owner"]
             or not t["workspace"]
             or not t["base"]
             or t["approved"] is not True
@@ -65,18 +150,11 @@ def dispatch(tasks, *, explicit, scope, limit, budget, stopped=False):
             continue
         if (
             len(running) >= limit
-            or sum(r["cost"] for r in running) + t["cost"] > budget
+            or (t["writes"] and sum(bool(r["writes"]) for r in running) >= writer_limit)
+            or spent + reserve + sum(r["cost"] for r in running) + t["cost"] > budget
         ):
             continue
-        if any(
-            normalized(t["workspace"]) == normalized(r["workspace"])
-            or any(
-                p.is_relative_to(normalized(q)) or normalized(q).is_relative_to(p)
-                for p in paths
-                for q in r["writes"]
-            )
-            for r in running
-        ):
+        if any(conflicts(t, r) for r in running):
             continue
         running.append(t)
         selected.append(t["id"])
@@ -97,7 +175,9 @@ def permitted(binding, receipts, *, trusted, authors, authorized, stopped=False)
         return False
     if binding["mode"] != "auto" or not {"ci", "independent"} <= trusted.keys():
         return False
-    if not all(trusted.values()) or trusted["ci"] == trusted["independent"]:
+    if not all(trusted.values()) or normalized(trusted["ci"]) == normalized(
+        trusted["independent"]
+    ):
         return False
     seen = {}
     for r in receipts:
@@ -112,9 +192,26 @@ def permitted(binding, receipts, *, trusted, authors, authorized, stopped=False)
             or not r["evidence"]
         ):
             return False
-        if role == "independent" and r["actor"] in authors:
+        if role == "independent" and normalized(r["actor"]) in {
+            normalized(x) for x in authors
+        }:
             return False
         if role in seen and seen[role] != r:
             return False
         seen[role] = r
-    return seen.keys() == trusted.keys()
+    return seen.keys() == trusted.keys() and normalized(
+        seen["ci"]["actor"]
+    ) != normalized(seen["independent"]["actor"])
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    request = json.load(sys.stdin)
+    functions = {"dispatch": dispatch, "resume": resume, "permitted": permitted}
+    print(
+        json.dumps(
+            functions[request["operation"]](**request["arguments"]), ensure_ascii=False
+        )
+    )
