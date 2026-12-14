@@ -4,6 +4,7 @@ description: 排查异常、性能回退、偶发或并发故障，按授权止�
 ---
 
 # 故障排查
+涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。先保留现场、标明影响与优先级。对生产写入、真实通知、历史数据修复分别核权。用[证据记录](references/shared/engineering/records.md)维护假设、证伪条件和下一项低风险检查。
 

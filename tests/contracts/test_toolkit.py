@@ -1,4 +1,7 @@
-"""验证独立安装的入口资源和跨模块行为。"""
+"""验证独立安装的入口资源和跨模块行为
+创建日期：2026-12-14
+修改日期：2026-12-15
+"""
 
 import hashlib
 import json
@@ -23,6 +26,120 @@ class Toolkit(unittest.TestCase):
         root = self.work / name
         shutil.copytree(ROOT / ("charles-" + name), root)
         return runpy.run_path(str(root / "scripts/shared" / script))
+
+    def test_coding_routes(self) -> None:
+        """核验完整清单、按需索引、单包可达性和团队边界"""
+        expected = {
+            "rules": "architecture collaboration common git naming process reporting text",
+            "languages": "go html-css java javascript-typescript kotlin python rust sql",
+            "stacks": "android nodejs react vue web",
+            "domains": "ai-ml devops docs-markdown logging testing",
+        }
+        chapters = {
+            f"{folder}/{name}.md"
+            for folder, names in expected.items()
+            for name in names.split()
+        }
+        source = ROOT.parent / "standards/coding"
+        self.assertEqual(
+            {p.relative_to(source).as_posix() for p in source.glob("*/*.md")}, chapters
+        )
+        guide = (source / "guide.md").read_text()
+        for chapter in chapters:
+            self.assertEqual(guide.count(f"]({chapter})"), 1, chapter)
+        for entry in ROOT.glob("*/SKILL.md"):
+            skill = entry.parent.name.removeprefix("charles-")
+            with self.subTest(skill=skill):
+                text = entry.read_text()
+                refs = entry.parent / "references/shared/coding"
+                checker = entry.parent / "scripts/shared/coding/check_docs.py"
+                if skill == "mode":
+                    self.assertFalse(refs.exists() or checker.exists())
+                    continue
+                engineering = skill in {
+                    "auto",
+                    "init",
+                    "feature",
+                    "debug",
+                    "refactor",
+                    "review",
+                    "test",
+                }
+                files = (
+                    chapters | {"guide.md"}
+                    if engineering
+                    else {"domains/docs-markdown.md"}
+                )
+                self.assertEqual(
+                    {p.relative_to(refs).as_posix() for p in refs.rglob("*.md")}, files
+                )
+                self.assertEqual(
+                    "references/shared/coding/guide.md" in text, engineering
+                )
+                self.assertIn("references/shared/coding/domains/docs-markdown.md", text)
+                self.assertIn("scripts/shared/coding/check_docs.py", text)
+                self.assertEqual(
+                    checker.read_bytes(), (source / checker.name).read_bytes()
+                )
+                for file in files:
+                    data = (refs / file).read_bytes()
+                    self.assertEqual(data, (source / file).read_bytes())
+                    self.assertNotIn(b"baseline/", data)
+                    self.assertNotIn(b"../../SKILL.md", data)
+
+    def test_document_policy(self) -> None:
+        """覆盖标题、水平线、标点和容易误判的合法 Markdown"""
+        check = self.load("prd-review", "coding/check_docs.py")["check"]
+        folder = ROOT.parent / "standards/coding"
+        for path in folder.rglob("*.md"):
+            self.assertEqual(check(path), [], path)
+        self.assertEqual(check(ROOT.parent / "README.md", True), [])
+        path = self.work / "sample.md"
+        path.write_text(
+            "---\nid: 3\n---\n# 方法\n说明\n| x |\n| --- |\n~~~~md\n# x\n\n***\n~~~~\n```\n___\n```\n"
+        )
+        self.assertEqual(check(path), [])
+        path.write_text("# 标题\n\n正文\n---\n* * *\n___\n\u201c错误\u201d")
+        self.assertEqual(len(check(path)), 5)
+
+    def test_readme_contract(self) -> None:
+        """验证脚手架文档检查的真实退出码及双语联动"""
+        init = self.load("init", "init/scaffold.py")
+        project = self.work / "docs"
+        init["scaffold"](project, "python-cli", "demo", True)
+        cmd = ["python3", "scripts/check.py"]
+        home = project / "README.md"
+        text = home.read_text()
+        subprocess.run(cmd, cwd=project, check=True)
+        self.assertNotIn("v1.0.0", text)
+        self.assertIn("make verify", text)
+        english = project / "README.en.md"
+        english.write_text("# Demo")
+        self.assertNotEqual(
+            subprocess.run(
+                cmd, cwd=project, check=False, capture_output=True
+            ).returncode,
+            0,
+        )
+        english.write_text("[简体中文](README.md) | English\n" + text)
+        home.write_text(
+            text.replace("## 简介", "简体中文 | [English](README.en.md)\n\n## 简介")
+        )
+        subprocess.run(cmd, cwd=project, check=True)
+        english.unlink()
+        for bad in (
+            text.replace("## 简介", "## 开发"),
+            text.replace("stack-", "stack "),
+            text.replace("![", "["),
+            text + "\n---\n",
+        ):
+            home.write_text(bad)
+            self.assertNotEqual(
+                subprocess.run(
+                    cmd, cwd=project, check=False, capture_output=True
+                ).returncode,
+                0,
+            )
 
     def test_routing(self):
         ids = {p.parent.name for p in ROOT.glob("*/SKILL.md")}

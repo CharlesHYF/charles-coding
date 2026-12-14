@@ -7,7 +7,8 @@
       "groups": [
         "engineering",
         "init",
-        "testing"
+        "testing",
+        "coding"
       ],
       "capabilities": [
         "markdown",
@@ -138,7 +139,8 @@
         "feature",
         "testing",
         "graph",
-        "handoff"
+        "handoff",
+        "coding"
       ],
       "capabilities": [
         "markdown",
@@ -284,7 +286,8 @@
         "engineering",
         "debug",
         "testing",
-        "graph"
+        "graph",
+        "coding"
       ],
       "capabilities": [
         "markdown",
@@ -414,7 +417,8 @@
         "engineering",
         "refactor",
         "testing",
-        "graph"
+        "graph",
+        "coding"
       ],
       "capabilities": [
         "markdown",
@@ -543,7 +547,8 @@
       "groups": [
         "engineering",
         "review",
-        "testing"
+        "testing",
+        "coding"
       ],
       "capabilities": [
         "markdown",
@@ -662,7 +667,8 @@
       "state": "可试用",
       "root": "skills/charles-test",
       "groups": [
-        "testing"
+        "testing",
+        "coding"
       ],
       "capabilities": [
         "markdown",
@@ -782,7 +788,8 @@
         "graph",
         "testing",
         "handoff",
-        "auto"
+        "auto",
+        "coding"
       ],
       "capabilities": [
         "markdown",
@@ -973,7 +980,8 @@
       "state": "可试用",
       "root": "skills/charles-graph",
       "groups": [
-        "graph"
+        "graph",
+        "docs-writing"
       ],
       "capabilities": [
         "markdown",
@@ -1004,7 +1012,8 @@
       "root": "skills/charles-prototype",
       "groups": [
         "handoff",
-        "prototype"
+        "prototype",
+        "docs-writing"
       ],
       "capabilities": [
         "markdown",
@@ -1069,7 +1078,8 @@
         "handoff",
         "prototype",
         "product",
-        "prd-new"
+        "prd-new",
+        "docs-writing"
       ],
       "capabilities": [
         "markdown",
@@ -1150,7 +1160,8 @@
         "handoff",
         "prototype",
         "product",
-        "prd-legacy"
+        "prd-legacy",
+        "docs-writing"
       ],
       "capabilities": [
         "markdown",
@@ -1231,7 +1242,8 @@
         "handoff",
         "prototype",
         "product",
-        "prd-update"
+        "prd-update",
+        "docs-writing"
       ],
       "capabilities": [
         "markdown",
@@ -1311,7 +1323,8 @@
       "groups": [
         "handoff",
         "product",
-        "prd-review"
+        "prd-review",
+        "docs-writing"
       ],
       "capabilities": [
         "markdown",
@@ -1726,6 +1739,56 @@
       ],
       "scenes": [
         "testing"
+      ]
+    },
+    {
+      "id": "docs-writing",
+      "audience": "通用",
+      "requires": [],
+      "files": [
+        "coding-check_docs-py",
+        "coding-domains-docs-markdown-md"
+      ],
+      "scenes": [
+        "docs-writing"
+      ]
+    },
+    {
+      "id": "coding",
+      "audience": "通用",
+      "requires": [
+        "docs-writing"
+      ],
+      "files": [
+        "coding-domains-ai-ml-md",
+        "coding-domains-devops-md",
+        "coding-domains-logging-md",
+        "coding-domains-testing-md",
+        "coding-guide-md",
+        "coding-languages-go-md",
+        "coding-languages-html-css-md",
+        "coding-languages-java-md",
+        "coding-languages-javascript-typescript-md",
+        "coding-languages-kotlin-md",
+        "coding-languages-python-md",
+        "coding-languages-rust-md",
+        "coding-languages-sql-md",
+        "coding-rules-architecture-md",
+        "coding-rules-collaboration-md",
+        "coding-rules-common-md",
+        "coding-rules-git-md",
+        "coding-rules-naming-md",
+        "coding-rules-process-md",
+        "coding-rules-reporting-md",
+        "coding-rules-text-md",
+        "coding-stacks-android-md",
+        "coding-stacks-nodejs-md",
+        "coding-stacks-react-md",
+        "coding-stacks-vue-md",
+        "coding-stacks-web-md"
+      ],
+      "scenes": [
+        "coding"
       ]
     }
   ],
@@ -3187,6 +3250,342 @@
       "source": "standards/testing/unittest_worker.py",
       "kind": "脚本",
       "path": "testing/unittest_worker.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-check_docs-py",
+      "source": "standards/coding/check_docs.py",
+      "kind": "脚本",
+      "path": "coding/check_docs.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-domains-docs-markdown-md",
+      "source": "standards/coding/domains/docs-markdown.md",
+      "kind": "规则",
+      "path": "coding/domains/docs-markdown.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-domains-ai-ml-md",
+      "source": "standards/coding/domains/ai-ml.md",
+      "kind": "规则",
+      "path": "coding/domains/ai-ml.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-domains-devops-md",
+      "source": "standards/coding/domains/devops.md",
+      "kind": "规则",
+      "path": "coding/domains/devops.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-domains-logging-md",
+      "source": "standards/coding/domains/logging.md",
+      "kind": "规则",
+      "path": "coding/domains/logging.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-domains-testing-md",
+      "source": "standards/coding/domains/testing.md",
+      "kind": "规则",
+      "path": "coding/domains/testing.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-guide-md",
+      "source": "standards/coding/guide.md",
+      "kind": "规则",
+      "path": "coding/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-languages-go-md",
+      "source": "standards/coding/languages/go.md",
+      "kind": "规则",
+      "path": "coding/languages/go.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-languages-html-css-md",
+      "source": "standards/coding/languages/html-css.md",
+      "kind": "规则",
+      "path": "coding/languages/html-css.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-languages-java-md",
+      "source": "standards/coding/languages/java.md",
+      "kind": "规则",
+      "path": "coding/languages/java.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-languages-javascript-typescript-md",
+      "source": "standards/coding/languages/javascript-typescript.md",
+      "kind": "规则",
+      "path": "coding/languages/javascript-typescript.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-languages-kotlin-md",
+      "source": "standards/coding/languages/kotlin.md",
+      "kind": "规则",
+      "path": "coding/languages/kotlin.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-languages-python-md",
+      "source": "standards/coding/languages/python.md",
+      "kind": "规则",
+      "path": "coding/languages/python.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-languages-rust-md",
+      "source": "standards/coding/languages/rust.md",
+      "kind": "规则",
+      "path": "coding/languages/rust.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-languages-sql-md",
+      "source": "standards/coding/languages/sql.md",
+      "kind": "规则",
+      "path": "coding/languages/sql.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-rules-architecture-md",
+      "source": "standards/coding/rules/architecture.md",
+      "kind": "规则",
+      "path": "coding/rules/architecture.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-rules-collaboration-md",
+      "source": "standards/coding/rules/collaboration.md",
+      "kind": "规则",
+      "path": "coding/rules/collaboration.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-rules-common-md",
+      "source": "standards/coding/rules/common.md",
+      "kind": "规则",
+      "path": "coding/rules/common.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-rules-git-md",
+      "source": "standards/coding/rules/git.md",
+      "kind": "规则",
+      "path": "coding/rules/git.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-rules-naming-md",
+      "source": "standards/coding/rules/naming.md",
+      "kind": "规则",
+      "path": "coding/rules/naming.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-rules-process-md",
+      "source": "standards/coding/rules/process.md",
+      "kind": "规则",
+      "path": "coding/rules/process.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-rules-reporting-md",
+      "source": "standards/coding/rules/reporting.md",
+      "kind": "规则",
+      "path": "coding/rules/reporting.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-rules-text-md",
+      "source": "standards/coding/rules/text.md",
+      "kind": "规则",
+      "path": "coding/rules/text.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-stacks-android-md",
+      "source": "standards/coding/stacks/android.md",
+      "kind": "规则",
+      "path": "coding/stacks/android.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-stacks-nodejs-md",
+      "source": "standards/coding/stacks/nodejs.md",
+      "kind": "规则",
+      "path": "coding/stacks/nodejs.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-stacks-react-md",
+      "source": "standards/coding/stacks/react.md",
+      "kind": "规则",
+      "path": "coding/stacks/react.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-stacks-vue-md",
+      "source": "standards/coding/stacks/vue.md",
+      "kind": "规则",
+      "path": "coding/stacks/vue.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-stacks-web-md",
+      "source": "standards/coding/stacks/web.md",
+      "kind": "规则",
+      "path": "coding/stacks/web.md",
       "license": "own",
       "audience": "通用",
       "executable": false,

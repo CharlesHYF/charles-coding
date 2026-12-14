@@ -4,6 +4,7 @@ description: 探索、还原或改进可交互产品原型与视觉设计，覆�
 ---
 
 # 可交互原型
+编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。明确这是探索、现状还原、已批准规则的演示还是只读检查。记录角色、设备、目标、不可改项和场景证据。先用一条真实任务验证方向，探索假设单列。
 

@@ -1,4 +1,7 @@
-"""B03 外层调度器。只用标准库选择输入、隔离运行并核对回执。"""
+"""选择 B03 校验输入，在隔离环境运行并核对回执
+创建日期：2026-12-14
+修改日期：2026-12-15
+"""
 
 import hashlib
 import json
@@ -55,8 +58,8 @@ SUITES = {
         "18b63babbd4ba7fe958f64cabfb457247bc45ab58c9860df0ccf33190f05a45b",
     ),
     "test_toolkit": (
-        8,
-        "03b92dbc3c0a235127e18c74ae328e58f792ae98ccd6784dfaa9467adf654889",
+        11,
+        "0f1fb142e356a3258ab24b04e0a4403c4cd77c93ad9cdfaa90a2e0b2e0b59ffb",
     ),
     "test_remediation": (
         8,
@@ -81,6 +84,7 @@ SUITES = {
 }
 LOCK = "0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15"
 SCOPE = (
+    "README.md",
     "docs/modules",
     "docs/m0/acceptance.csv",
     "docs/m0/evidence.csv",

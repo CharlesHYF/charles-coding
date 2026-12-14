@@ -1,6 +1,6 @@
 """生成新工程的独立基线，已有目录一律只读。
 创建日期：2026-12-14
-修改日期：2026-12-14
+修改日期：2026-12-15
 """
 
 import argparse
@@ -341,14 +341,57 @@ import org.springframework.web.bind.annotation.*;
     return files, setup, dev, build, test
 
 
+def project_readme(name: str, stack: str) -> str:
+    """生成可离线理解的首页，未确定仓库、许可证及版本时不宣称其状态"""
+    badge = stack.replace("-", "--")
+    return f"""<h1 align="center">{name}</h1>
+<p align="center">基于 {stack} 的工程</p>
+<div align="center">
+
+![{stack}](https://img.shields.io/badge/stack-{badge}-285566) ![Python](https://img.shields.io/badge/Python-3.10%2B-376996)
+
+</div>
+
+## 简介
+本工程提供 {stack} 的最小可运行示例。使用 Make 统一准备依赖、启动和验证。
+
+## 快速开始
+先安装 Git、Make、Python 3.10 以上版本和本栈工具链，在仓库根目录执行下列命令。
+
+```sh
+make setup
+make verify
+make dev
+```
+
+## 使用
+运行 `make help` 查看入口。仅在获准后用 `git config core.hooksPath .githooks` 注册钩子。
+
+## 开发
+依赖安装完成后核验并提交锁文件。运行 `make lint` 检查项目文件与首页，交付前运行 `make verify`。运行 `make format` 处理受管源码的换行和文件尾空白，Go、Rust 另用原生格式化工具。
+"""
+
+
 def scaffold(target, stack, name, ci=False, docker=False):
     if not re.fullmatch("[a-z][a-z0-9-]{1,48}", name) or stack not in STACKS:
         raise ValueError("名称或技术栈无效")
     files, setup, dev, build, test = sources(stack, name)
     files.update(
         {
-            "AGENTS.md": "先确认范围，新模块文档评审后实现。交付前实跑 make verify。禁止提交凭据。",
-            "README.md": f"# {name}\n\n{stack} 工程。运行 make setup 准备工具，make verify 构建和测试，make dev 启动。钩子在获准后以 git config core.hooksPath .githooks 注册。依赖安装完成后核验并提交锁文件。make format 仅处理清单内源码的换行和文件尾空白，Go、Rust 另用原生格式化工具。",
+            "AGENTS.md": f"""# {name} 项目约定
+本项目采用 {stack}。先确认范围与权限，检查已有改动，用简体中文说明风险与结果，只改获准文件，保留用户内容，禁止提交凭据。
+## 开发
+- 新功能先编写 docs/modules/ 下的模块文档并通过评审。修复、小改和等价重构在提交说明豁免原因。
+- 标识符按语言惯例表达职责。分开入口、业务规则和外部访问，避免跨层绕过校验。文件头用中文说明职责、创建与修改日期，历史日期不可编造。
+- 使用 UTF-8、LF 和 ASCII 直引号，不使用 Unicode 破折号或表情。Markdown 标题后紧接正文，不用水平分割线。
+## 验证与提交
+- make setup 准备工具，make dev 启动，make build 构建，make test 实跑测试。交付前 make verify 全部通过，失败和未验证项如实报告。
+- 本地使用 agents/feature/ 分支，保留且不推送同名分支。获准后推送 feature/ 并开 PR，禁止直推默认分支。只用 Charles 本人署名。默认单 Agent，CI 通过后等待手动 Squash Merge。
+""",
+            "README.md": project_readme(name, stack),
+            "scripts/check_docs.py": (
+                Path(__file__).parent.parent / "coding/check_docs.py"
+            ).read_text(encoding="utf-8"),
             ".gitignore": ".env\n.env.*\n!.env.example\n!.env.*.example\n.venv/\n__pycache__/\n*.pyc\n.DS_Store\n.idea/\n.vscode/\n.charles/local.yaml\n.charles/cache/\n.charles/backups/\n.charles/runs/\nnode_modules/\n.next/\n.gradle/\nvolumes/\n*.log\n/target/\n/dist/\n/build/\n/app",
             ".editorconfig": "root = true\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true",
             ".gitattributes": "* text=auto eol=lf",
@@ -396,12 +439,16 @@ make verify
 test "$head" = "$(git rev-parse HEAD)"
 test -z "$(git status --porcelain)"
 """,
-            "scripts/check.py": """import pathlib,ast,sys
+            "scripts/check.py": """import pathlib,ast,sys,subprocess
 root=pathlib.Path(".")
 for name in ("README.md","AGENTS.md","Makefile",".charles/project.yaml","scripts/test.sh"):
     if not (root/name).read_text().strip():sys.exit(name)
 for f in [*root.glob("*.py"),*root.glob("scripts/*.py"),*root.glob("tests/*.py")]:
     ast.parse(f.read_text())
+docs = ["README.md", "AGENTS.md"]
+if (root/"README.en.md").exists():
+    docs.append("README.en.md")
+subprocess.run([sys.executable, "scripts/check_docs.py", "--readme", *docs], check=True)
 """,
             "scripts/format.py": r"""from pathlib import Path
 import json
@@ -446,7 +493,7 @@ clean:
     cache = None
     if ci:
         files[".github/pull_request_template.md"] = (
-            "## 目标与范围\n\n## 验证及证据\n\n## 风险与回退"
+            "## 目标与范围\n<!-- 说明需求、影响和排除范围 -->\n\n## 验证及证据\n<!-- 填写命令、结果与缺口 -->\n\n## 风险与回退\n<!-- 说明风险及恢复步骤 -->"
         )
         cache = {
             "node": "~/.npm",

@@ -4,6 +4,7 @@ description: 新建工程或 Skill、接入已有仓库、检查或升级工程�
 ---
 
 # 初始化与接入
+涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。先判定新建、接入、升级、检查或恢复。只读时不运行项目命令。确认用户选定的栈、目标、CI 与 Docker。已有答案不重问。
 

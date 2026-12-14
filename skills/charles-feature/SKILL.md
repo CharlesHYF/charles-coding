@@ -4,6 +4,7 @@ description: 新增功能、改变业务规则或接口、设计和评审开发�
 ---
 
 # 需求到实现
+涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。先用例子核实从什么状态、谁做什么、产生什么可观察结果。能从原文定位的要求不重问。仅讨论或评审时到约定位置停止。
 

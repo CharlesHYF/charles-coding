@@ -4,6 +4,7 @@ description: 从愿望或业务想法建立新产品工作稿、功能地图、�
 ---
 
 # 新产品定义
+编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。先问谁在什么场景完成什么，拿一个真实例子检验理解。沿价值、替代方式、失败代价和反例挑战假设，已知事实不重复问。先确认最小闭环与明确不做的范围，再展开功能地图。未决规则记录责任人与影响。用户只想梳理时不生成实现。
 

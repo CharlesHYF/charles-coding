@@ -4,6 +4,7 @@ description: 仅当用户显式调用 charles-auto 时组织工程团队。支�
 ---
 
 # 显式团队执行
+涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。核实用户确实发起本次调用、允许的工程场景、预算和终点。只有规划时不派工。团队不可用时说明缺口，未经用户同意不变更模式。
 

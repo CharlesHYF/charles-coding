@@ -4,6 +4,7 @@ description: 设计或补充测试、运行已有测试、核对覆盖和交付�
 ---
 
 # 测试与验证
+涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 读[授权边界](references/shared/common/boundaries.md)，区分「怎么测」「补测试」「跑测试」「接着跑」「能否交付」和「能扛多少」。先给风险最大的可观察结果与验证范围。不要以缺少 Charles 配置为由要求初始化。
 

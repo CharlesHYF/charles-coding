@@ -4,6 +4,7 @@ description: 行为保持不变的代码整理、依赖治理、拆分合并、�
 ---
 
 # 等价重构
+涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。先列可量化问题、收益、风险和不变项。以外部输入输出、错误、权限、数据、顺序与性能约束形成[等价对照](references/shared/engineering/records.md)。未授权执行只给方案。
 

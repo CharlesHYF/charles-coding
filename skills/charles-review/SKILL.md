@@ -4,6 +4,7 @@ description: 审查代码、提交差异、PR 和实现与需求的一致性。�
 ---
 
 # 代码审查
+涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。先固定基点与候选，覆盖待审差异和受影响调用方。区分实现是否正确与是否满足用户要求。沿输入、状态变化、持久化和失败路径验证证据。未授权不运行项目代码。
 

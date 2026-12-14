@@ -4,6 +4,7 @@ description: 从业务描述或代码提取关系，创建、检查、转换 Mer
 ---
 
 # 绘图与核验
+编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。确认读者、要回答的问题、证据与交付位置。先列节点、关键边、异常去向和未知关系，区分现状与建议。已有图准确时保留节点标识，增量修改。
 

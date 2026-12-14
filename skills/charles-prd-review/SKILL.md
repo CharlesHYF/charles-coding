@@ -4,6 +4,7 @@ description: 只读检查需求完整性、原型一致性、开发交接与验�
 ---
 
 # 需求评审
+编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。固定评审稿和读者，沿 Task 走查前提、角色、规则、失败恢复、边界与 AC。对照原型和证据，列出位置、复现路径、风险、具体修订建议及阻塞范围。分开判断文档质量、已获批准、可开发与产品实测。复审追踪原问题及新增问题，不代签、不自动改稿。
 
