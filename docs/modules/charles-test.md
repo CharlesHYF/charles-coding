@@ -1,5 +1,5 @@
 # charles-test
-**D01 至 D12 和首轮评审修订已确认，待 Charles 定稿。** 详见[首次需求评审](../reviews/charles-test.md)与[需求复审](../reviews/charles-test-recheck.md)。未授权编码。
+**需求已定稿（2026-12-14）。** Charles 已确认[首次需求评审](../reviews/charles-test.md)修订结果并在[需求复审](../reviews/charles-test-recheck.md)通过后定稿。自复审以来仅更新本段状态。TS01 至 TS50 为验收条件，实际能力以各项验证记录为准。
 
 ## 已确认的共同边界
 遵循[工具包约定](toolkit.md)。默认单 Agent，只有显式调用 charles-auto 才启动团队。可独立安装，不要求先初始化。公共测试规则在 standards/ 维护，由 make 按需同步。其他编码 Skill 自行完成交付验证，无需用户再调用此入口。本文链接仅用于需求追溯，安装后不依赖仓库文档或历史快照。
