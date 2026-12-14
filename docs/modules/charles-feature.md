@@ -1,5 +1,5 @@
 # charles-feature
-**七轮选择和首轮评审修订已确认，待 Charles 定稿。** 新增与变更共用入口，支持自然语言，按风险与复杂度分级，按可独立验收的业务行为拆分，支持按阶段调用。详见[首次需求评审](../reviews/charles-feature.md)与[需求复审](../reviews/charles-feature-recheck.md)。
+**需求已定稿（2026-12-14）。** Charles 已确认[首次需求评审](../reviews/charles-feature.md)修订结果并在[需求复审](../reviews/charles-feature-recheck.md)通过后定稿。自复审以来仅更新本段状态。F01 至 F57 为验收条件，实际能力以各项验证记录为准。
 
 ## 已确认的共同约束
 沿用[工具包约定](toolkit.md)与项目 AGENTS.md。默认单 Agent，仅显式调用 charles-auto 才启动团队。没有 .charles/project.yaml 也能使用。老项目缺少 AGENTS.md 时先与 Charles 确认需求并声明采用的规范。
