@@ -1,5 +1,5 @@
 # charles-graph
-**D01 至 D12 和首轮评审修订已确认，待 Charles 定稿。** 详见[首次需求评审](../reviews/charles-graph.md)与[需求复审](../reviews/charles-graph-recheck.md)。未授权实现。
+**需求已定稿（2026-12-14）。** Charles 已确认[首次需求评审](../reviews/charles-graph.md)修订结果并在[需求复审](../reviews/charles-graph-recheck.md)通过后定稿。自复审以来仅更新本段状态。GR01 至 GR56 为验收条件，实际能力以各项验证记录为准。
 
 ## 已确认的共同边界
 遵循[工具包约定](toolkit.md)。默认单 Agent，只有用户显式调用 charles-auto 才可启动团队。独立安装，入口与资源随 skills/charles-graph/ 分发，公共规则在 standards/ 维护，由 make 按需同步。沿用[迁移映射](sync.md)，旧入口 charles-coding-graph 不随新包重复注册，不依赖旧安装、源码快照或本仓库文档。迁移时保留适用的来源和许可说明。仅发版时写正式版本号。
