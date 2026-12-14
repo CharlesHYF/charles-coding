@@ -38,6 +38,10 @@ SUITES = {
         29,
         "f1fd2c9f33df62dbbaa90538d270513399d98157a7ff2aea3bf7eece64ecd636",
     ),
+    "test_execute": (
+        35,
+        "14d88eb575c27da70c1c39c32e2dbfdfeeaf3f38db612998ebee36a84a27eff9",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",
@@ -62,6 +66,7 @@ REQUIRED = {
     "packaging/skills.json",
     "packaging/requirements.txt",
     "standards/testing/planning.md",
+    "standards/testing/execution.md",
     "tools/verify.py",
     "tools/report.py",
     "tools/resources/verification.py",

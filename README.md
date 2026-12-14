@@ -2,7 +2,7 @@
 <p align="center">把需求、编码与验证放在同一套 Skill 工具包中。</p>
 
 ## 当前阶段
-[全局需求](docs/modules/toolkit.md)、[技术架构](docs/modules/architecture.md)、[M0 实施准备](docs/modules/m0.md)和 [M1.1 资源构建与生成差异](docs/modules/m1.1.md)已定稿。已实现 B01 清单解析、B02 资源生成与差异管理和 B03 独立校验。[M1.2 测试模块](docs/modules/m1.2.md)已定稿，V01 已实现静态测试计划。14 个入口均处于规划状态，正式构建写入零项。可查阅[迁移台账](docs/m0/migration.csv)、[验收追溯表](docs/m0/acceptance.csv)和[验证计划](docs/m0/validation.md)。
+[全局需求](docs/modules/toolkit.md)、[技术架构](docs/modules/architecture.md)、[M0 实施准备](docs/modules/m0.md)和 [M1.1 资源构建与生成差异](docs/modules/m1.1.md)已定稿。已实现 B01 清单解析、B02 资源生成与差异管理和 B03 独立校验。[M1.2 测试模块](docs/modules/m1.2.md)已定稿，V01 已实现静态测试计划，V02 已接入隔离执行。14 个入口均处于规划状态，正式构建写入零项。可查阅[迁移台账](docs/m0/migration.csv)、[验收追溯表](docs/m0/acceptance.csv)和[验证计划](docs/m0/validation.md)。
 
 ## 预览与构建公共副本
 
@@ -49,6 +49,16 @@ printf '%s\n' '{"intent":"run","authority":"local-request","allow":["collect","t
 
 两条命令都只向标准输出返回 JSON。先看 gaps，再看 suites 中的选区、来源和待核实项。不会运行项目命令或写入项目。详见 [V01 计划字段与核权规则](standards/testing/planning.md)和[验证记录](docs/m0/v01.md)。
 
+## 在隔离副本中运行已审核的测试
+
+仅用于获准执行的可信项目，需要支持进程组和 waitid 的 POSIX 环境。仓库自验使用 Node 24 和 Python 3.13。以下命令预检候选，创建临时副本，完成后删除。它不会启动项目测试。
+
+```bash
+printf '%s\n' '{"request":{"intent":"run","task":"orders","authority":"user-request","allow":["collect","test"]}}' | .venv/bin/python -I -B standards/testing/execute.py /path/to/project
+```
+
+确认授权、运行器、隔离和回执状态后，按[执行协议](standards/testing/execution.md)补上 review、ledger 并追加 `--run`。支持工作区、Git 暂存区及指定提交。每次尝试独立创建副本和 HOME，外部资源无法隔离时阻塞相关项。临时目录不提供系统级沙箱。详见 [V02 验证记录](docs/m0/v02.md)。
+
 ## 独立校验
 
 在仓库根目录运行下列命令。默认优先选择 `.venv/bin/python`，也可用 `PYTHON=路径` 指定已安装锁定依赖的解释器。
@@ -86,7 +96,7 @@ charles-coding 只作项目名。编码与 PRD 各场景独立调用。[公共�
 | [PRD](baseline/prd/) | charles-prd-skill 本地 main，含两笔未推送提交 | 5bb41ea160678a2546aaafdae7c0c648bbd3fefe |
 
 ## 持续集成
-[GitHub Actions](.github/workflows/ci.yml) 在推送到 main 或 feature/*、提交 PR 和手动触发时运行。资源与计划校验（B01–B03 和 V01）、Coding 4.0、Coding 5.0、编排与绘图、PRD、ShellCheck 六组检查并行执行。同一 Git 引用的新运行取消旧运行。独立检查失败后其他组继续执行。
+[GitHub Actions](.github/workflows/ci.yml) 在推送到 main 或 feature/*、提交 PR 和手动触发时运行。资源与测试校验（B01–B03 和 V01–V02）、Coding 4.0、Coding 5.0、编排与绘图、PRD、ShellCheck 六组检查并行执行。同一 Git 引用的新运行取消旧运行。独立检查失败后其他组继续执行。
 
 PRD 按 tools/package-lock.json 缓存 npm 下载包，每次用 npm ci 按锁文件安装。资源作业按 packaging/requirements.txt 缓存 pip 下载，每次核对依赖摘要及实际检出提交，并对该提交运行独立校验。测试结果不进入缓存。
 

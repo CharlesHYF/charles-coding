@@ -305,7 +305,7 @@ def suite_plan(
     }
 
 
-def plan(root: Path, request: dict) -> dict:
+def plan(root: Path, request: dict, *, origin: Path | None = None) -> dict:
     if root.is_symlink() or not root.is_dir():
         raise ValueError("项目根目录无效")
     if not isinstance(request, dict) or set(request) - {
@@ -348,11 +348,12 @@ def plan(root: Path, request: dict) -> dict:
     candidate = label(request.get("candidate", "worktree"))
     stage = label(request.get("stage", "local"))
     root = root.resolve()
+    identity = str(origin or root)
     files, inputs, gaps = scan(root)
     binding = digest(
         [
             files,
-            str(root),
+            identity,
             {
                 k: v
                 for k, v in request.items()
@@ -479,7 +480,7 @@ def plan(root: Path, request: dict) -> dict:
     result = {
         "policy": policy,
         "inputs": digest(files),
-        "workspace": digest(str(root)),
+        "workspace": digest(identity),
         "runtime": label(request.get("runtime", "unknown")),
         "constraints": rules,
         "inputSources": {

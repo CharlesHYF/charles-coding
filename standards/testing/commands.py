@@ -30,6 +30,22 @@ def make_targets(text: str) -> dict:
 
 def inspect_entry(entry: str, scripts: dict, targets: dict, shells: dict) -> dict:
     """保留可验证叶节点和禁用动作，无法证明调用链时不输出可用替代命令。"""
+    # 老项目的常量退出和本地标记只能提供诊断，不能作为断言。
+    if (
+        entry == "npm test"
+        and re.fullmatch(
+            r"exit [0-9]{1,2}|touch [a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}",
+            scripts.get("test", ""),
+        )
+        and not {"pretest", "posttest"}.intersection(scripts)
+    ):
+        return {
+            "chain": [entry],
+            "leaves": [],
+            "probe": scripts["test"].split(),
+            "excluded": [],
+            "gaps": ["仅诊断，无原生测试"],
+        }
     trace = []
     tests = []
     excluded = []
