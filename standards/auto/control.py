@@ -3,12 +3,27 @@
 修改日期：2026-12-14
 """
 
+import math
+import unicodedata
 from pathlib import PurePosixPath
+
+
+def normalized(value):
+    if not value or "\\" in value or "\0" in value:
+        raise ValueError("无效路径")
+    return PurePosixPath(unicodedata.normalize("NFC", value.casefold()))
+
+
+def amount(value):
+    return type(value) in (int, float) and math.isfinite(value) and value > 0
 
 
 def dispatch(tasks, *, explicit, scope, limit, budget, stopped=False):
     if (
-        not explicit
+        explicit is not True
+        or type(limit) is not int
+        or limit < 1
+        or not amount(budget)
         or scope not in {"init", "feature", "debug", "refactor", "review", "test"}
         or stopped
     ):
@@ -32,17 +47,21 @@ def dispatch(tasks, *, explicit, scope, limit, budget, stopped=False):
     running = [t for t in tasks if t["state"] == "running"]
     selected = []
     for t in tasks:
-        paths = [PurePosixPath(p) for p in t["writes"]]
-        if (
-            any(p.is_absolute() or ".." in p.parts or not p.parts for p in paths)
-            or t["cost"] <= 0
-        ):
+        paths = [normalized(p) for p in t["writes"]]
+        if any(
+            p.is_absolute() or ".." in p.parts or not p.parts for p in paths
+        ) or not amount(t["cost"]):
             raise ValueError("范围或预算无效")
         if t["state"] != "ready" or any(
             by_id[k]["state"] != "passed" for k in t["needs"]
         ):
             continue
-        if not t["owner"] or not t["workspace"] or not t["base"] or not t["approved"]:
+        if (
+            not t["owner"]
+            or not t["workspace"]
+            or not t["base"]
+            or t["approved"] is not True
+        ):
             continue
         if (
             len(running) >= limit
@@ -50,9 +69,9 @@ def dispatch(tasks, *, explicit, scope, limit, budget, stopped=False):
         ):
             continue
         if any(
-            t["workspace"] == r["workspace"]
+            normalized(t["workspace"]) == normalized(r["workspace"])
             or any(
-                p.is_relative_to(q) or PurePosixPath(q).is_relative_to(p)
+                p.is_relative_to(normalized(q)) or normalized(q).is_relative_to(p)
                 for p in paths
                 for q in r["writes"]
             )
@@ -68,7 +87,7 @@ def permitted(binding, receipts, *, trusted, authors, authorized, stopped=False)
     """调用方从受保护的控制端取得绑定、来源与参与者，未取证不允许合并。"""
     if (
         stopped
-        or not authorized
+        or authorized is not True
         or not authors
         or not all(
             binding.get(k)
@@ -78,6 +97,8 @@ def permitted(binding, receipts, *, trusted, authors, authorized, stopped=False)
         return False
     if binding["mode"] != "auto" or not {"ci", "independent"} <= trusted.keys():
         return False
+    if not all(trusted.values()) or trusted["ci"] == trusted["independent"]:
+        return False
     seen = {}
     for r in receipts:
         role = r["role"]
@@ -85,7 +106,7 @@ def permitted(binding, receipts, *, trusted, authors, authorized, stopped=False)
             role not in trusted
             or r["binding"] != binding
             or r["source"] != trusted[role]
-            or not r["fresh"]
+            or r["fresh"] is not True
             or r["status"] != "passed"
             or not r["actor"]
             or not r["evidence"]

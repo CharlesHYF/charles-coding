@@ -100,7 +100,12 @@ class Toolkit(unittest.TestCase):
         mod = self.load("prd-new", "product/publish.py")
         source = self.work / "draft.md"
         out = self.work / "view"
-        for body in ("AC-002", "前置：REQ-001", "ok\n## REQ-001 重复\nok"):
+        for body in (
+            "ok\n## no-key\nbad",
+            "AC-002",
+            "前置：REQ-001",
+            "ok\n## REQ-001 重复\nok",
+        ):
             source.write_text("# 工作稿\n## REQ-001 测试\n" + body)
             with self.assertRaises(ValueError):
                 mod["publish"](source, "draft", out)
@@ -137,6 +142,10 @@ class Toolkit(unittest.TestCase):
             {"budget": 0},
         ):
             self.assertEqual(dispatch(tasks, **(cfg | overrides)), [])
+        tasks[1]["writes"] = ["SRC/child"]
+        self.assertEqual(dispatch(tasks, **cfg), ["a", "c"])
+        self.assertEqual(dispatch(tasks, **(cfg | {"explicit": "false"})), [])
+        self.assertEqual(dispatch(tasks, **(cfg | {"budget": float("nan")})), [])
         with self.assertRaises(ValueError):
             dispatch([dict(task, needs=["a"])], **cfg)
 
@@ -170,6 +179,7 @@ class Toolkit(unittest.TestCase):
         self.assertFalse(permitted(binding, rows, stopped=True, **cfg))
         for patch in (
             {"fresh": False},
+            {"fresh": "false"},
             {"actor": "dev"},
             {"binding": dict(binding, attempt=2)},
             {"source": "unknown"},

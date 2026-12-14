@@ -24,7 +24,12 @@ def parse(path, draft):
     raw = path.read_bytes()
     text = raw.decode()
     sections = list(re.finditer(r"^## (" + TOKEN + r") +([^\n]+)$", text, re.MULTILINE))
-    if not sections or not text.startswith("# "):
+    if (
+        not sections
+        or not text.startswith("# ")
+        or not text.splitlines()[0][2:].strip()
+        or len(sections) != len(re.findall(r"^##(?:\s|$)", text, re.MULTILINE))
+    ):
         raise ValueError("缺少标题或稳定标识")
     title, _, intro = text[: sections[0].start()].partition("\n")
     rows = {}
@@ -33,7 +38,7 @@ def parse(path, draft):
         body = text[
             m.end() : sections[i + 1].start() if i + 1 < len(sections) else len(text)
         ].strip()
-        if not body or key in rows:
+        if not body or key in rows or not m[2].strip():
             raise ValueError("重复或空条目 " + key)
         rows[key] = {
             "title": m[2].strip(),
@@ -48,12 +53,17 @@ def parse(path, draft):
                 raise ValueError(key + " 缺少 " + ref)
             rows[ref]["back"].append(key)
 
+    visited = set()
+
     def visit(key, path):
+        if key in visited:
+            return
         if key in path:
             raise ValueError("循环前置 " + " → ".join(path + [key]))
         for dep in re.findall(r"^前置[：:] *(.*)$", rows[key]["body"], re.MULTILINE):
             for ref in re.findall(TOKEN, dep):
                 visit(ref, path + [key])
+        visited.add(key)
 
     for key in rows:
         visit(key, [])

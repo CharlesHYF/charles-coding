@@ -107,3 +107,43 @@ class Sync(unittest.TestCase):
             sync(self.roots, self.files, inject=fail)
         self.assertTrue((self.root / PENDING).exists())
         self.assertEqual((self.root / "charles-mode/SKILL.md").read_text(), "edited")
+
+    def test_real_packages(self):
+        source = Path(__file__).resolve().parents[2] / "skills"
+        packages = {
+            entry.name: {
+                path.relative_to(source).as_posix(): (
+                    path.read_bytes(),
+                    path.stat().st_mode & 0o777,
+                )
+                for path in entry.rglob("*")
+                if path.is_file()
+            }
+            for entry in source.glob("charles-*")
+            if entry.is_dir()
+        }
+        self.assertEqual(len(packages), 14)
+        sync(self.roots, packages, preview=True)
+        self.assertFalse(any(root.exists() for root in self.roots))
+        sync(self.roots, packages)
+        self.assertFalse(any(row["changes"] for row in sync(self.roots, packages)))
+        changed = set()
+        for name, files in packages.items():
+            path = name + "/references/shared/graph/usage.md"
+            if path in files:
+                data, mode = files[path]
+                files[path] = (data + b"\n", mode)
+                changed.add(path)
+        self.assertEqual(len(changed), 5)
+        for row in sync(self.roots, packages):
+            self.assertEqual({key for key, _ in row["changes"]}, changed | {INDEX})
+            root = Path(row["target"])
+            for files in packages.values():
+                for key, (data, mode) in files.items():
+                    self.assertEqual((root / key).read_bytes(), data)
+                    self.assertEqual((root / key).stat().st_mode & 0o777, mode)
+            (root / "charles-test/user.md").write_text("keep")
+        sync(self.roots, {}, remove=True)
+        for root in self.roots:
+            self.assertEqual((root / "charles-test/user.md").read_text(), "keep")
+            self.assertFalse(list(root.glob("*/SKILL.md")))

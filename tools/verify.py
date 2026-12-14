@@ -51,8 +51,8 @@ SUITES = {
         "777ca188503f028d85ceedf7eaad6cd9640fd55d834543be1dbbee51e57baca3",
     ),
     "test_sync": (
-        9,
-        "061a6764a5ef88f313e22edafd655a6520cdfb471fbbe414f229a062af89f0e0",
+        10,
+        "a5b47a9b8b99fedf2ffc12eb561cb376247e5f404acc79ceeb97d0bb17056f69",
     ),
     "test_toolkit": (
         7,
