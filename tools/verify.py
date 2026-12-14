@@ -58,6 +58,10 @@ SUITES = {
         7,
         "fe7b788a1126569d875e8c3dab9fe10fc8719abf45a5e5c7f99a11537aa66ab9",
     ),
+    "test_remediation": (
+        8,
+        "97014f93e87ca3c0cd6b5cb20b7cfc261516bd67a905e68fce6d2346e3085a03",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",

@@ -187,22 +187,54 @@ class Evidence(unittest.TestCase):
     def test_ts32_ts33_x01(self):
         linux = {
             "name": "Linux",
+            "source": "local",
             "status": "通过",
             "stage": "push",
             "candidate": "a",
             "base": "b",
         }
-        mac = {**linux, "name": "Mac", "ciOnly": True, "status": "待运行"}
+        mac = {
+            **linux,
+            "name": "Mac",
+            "source": "workflow",
+            "ciOnly": True,
+            "status": "待运行",
+        }
         checks = [linux, mac]
-        self.assertTrue(gate("push", "a", "b", checks, authorized=True)["authorized"])
-        self.assertFalse(gate("push", "a", "b", checks)["authorized"])
+        expected = {
+            "Linux": {"source": "local"},
+            "Mac": {"source": "workflow", "ciOnly": True},
+        }
+        self.assertFalse(gate("push", "a", "b", checks, authorized=True)["authorized"])
+        for bad in ([linux], [linux, linux], [linux, dict(mac, source="other")]):
+            self.assertFalse(
+                gate("push", "a", "b", bad, expected=expected, authorized=True)[
+                    "authorized"
+                ]
+            )
+        self.assertTrue(
+            gate("push", "a", "b", checks, expected=expected, authorized=True)[
+                "authorized"
+            ]
+        )
         self.assertFalse(
-            gate("push", "a", "b", [linux, {**mac, "ciOnly": False}])["ready"]
+            gate("push", "a", "b", checks, expected=expected)["authorized"]
+        )
+        self.assertFalse(
+            gate(
+                "push", "a", "b", [linux, {**mac, "ciOnly": False}], expected=expected
+            )["ready"]
         )
         for c, b in (("c", "b"), ("a", "new")):
-            self.assertFalse(gate("push", c, b, checks)["ready"])
+            self.assertFalse(gate("push", c, b, checks, expected=expected)["ready"])
         self.assertFalse(
-            gate("pr", "a", "b", [{**linux, "stage": "pr", "status": "取消"}])["ready"]
+            gate(
+                "pr",
+                "a",
+                "b",
+                [{**linux, "stage": "pr", "status": "取消"}],
+                expected={"Linux": expected["Linux"]},
+            )["ready"]
         )
 
     def test_ts34_ts35_ts36(self):

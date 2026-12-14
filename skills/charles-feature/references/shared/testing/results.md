@@ -4,7 +4,7 @@
 
 先看 assessment.headline，再查 gaps、failures 和 matrix。按请求、项目、额外观察、交付限制分列，说明变动、实测、未做和待确认。失败与未完成并存时先报失败。实例按阶段、应用、环境、套件、用例和参数区分。定向通过不能代替全量。knownFailures 仅传当前 inputs 对应的 suite 和可比依据。observations 只作附注。缓存限同平台、架构、工具链、锁及构建配置的非测试产物。
 
-有 CI 时传已核实的 candidate、base 和 ci 矩阵，每项提供 name、candidate、base、status。以 evidence.gate 对 commit、push、pr、merged 独立核验任务、目标与授权。只有项目指定的 ciOnly 项可在前两阶段待运行。输出仅是证据，不执行远端动作。
+有 CI 时传已核实的 candidate、base 和 ci 矩阵，从可信平台取得每项 name、source（工作流路径）、job、system、matrix（实际各轴取值，无轴为空对象）、candidate、base、status，与计划逐组合核对。仅提供名称或缺任何必需项均不能通过。不支持的动态组合保留待核实。以 evidence.gate 对 commit、push、pr、merged 独立核验任务、目标与授权。expected 须从已核准的阶段清单取得，以唯一检查名映射到 source 和 ciOnly，不能从已收到的回执推导。只有项目指定的 ciOnly 项可在前两阶段待运行。输出仅是证据，不执行远端动作。
 
 ## 断点
 

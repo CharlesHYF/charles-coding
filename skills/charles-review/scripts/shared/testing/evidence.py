@@ -4,6 +4,8 @@
 """
 
 from collections import defaultdict
+from itertools import product
+from math import prod
 
 from .plan import compare_instances
 
@@ -146,12 +148,26 @@ def coverage(rules, measurements):
     return result
 
 
-def gate(stage, candidate, base, checks, *, authorized=False):
+def gate(stage, candidate, base, checks, *, expected=None, authorized=False):
     if stage not in ("commit", "push", "pr", "merged"):
         raise ValueError("未知阶段")
     pending = []
     invalid = []
+    expected = expected or {}
+    seen = set()
     for check in checks:
+        key = check.get("name")
+        if (
+            not key
+            or key in seen
+            or key not in expected
+            or expected[key].get("ciOnly", False) is not check.get("ciOnly", False)
+            or not expected[key].get("source")
+            or expected[key]["source"] != check.get("source")
+        ):
+            invalid.append(key or "缺身份")
+            continue
+        seen.add(key)
         if (
             not candidate
             or not base
@@ -167,6 +183,7 @@ def gate(stage, candidate, base, checks, *, authorized=False):
             pending.append(check["name"])
         elif check["status"] != "通过":
             invalid.append(check["name"])
+    invalid.extend(sorted(expected.keys() - seen))
     ready = bool(checks and not invalid and len(checks) > len(pending))
     return {
         "ready": ready,
@@ -174,6 +191,70 @@ def gate(stage, candidate, base, checks, *, authorized=False):
         "pending": pending,
         "invalid": invalid,
     }
+
+
+def ci_expected(jobs):
+    """从项目计划逐项展开，运行器来自某个轴时不要重复乘一次。"""
+    expected = set()
+    for job in jobs:
+        axes = job.get("matrix", {})
+        runner = job.get("runnerAxis")
+        systems = job["systems"]
+        if not systems or (runner and axes.get(runner) != systems):
+            raise ValueError("未知运行器")
+        size = prod(map(len, axes.values())) * (1 if runner else len(systems))
+        if not size or size + len(expected) > 4096:
+            raise ValueError("矩阵超出可核验范围")
+        for values in product(*axes.values()):
+            params = dict(zip(axes, values, strict=True))
+            for system in [params[runner]] if runner else systems:
+                identity = (
+                    job["source"],
+                    job["job"],
+                    system,
+                    tuple(sorted(params.items())),
+                )
+                if identity in expected or not all(identity[:3]):
+                    raise ValueError("CI 身份重复或不完整")
+                expected.add(identity)
+    return expected
+
+
+def reconcile_ci(plan, checks):
+    """回执由调用方从已核实的平台取得。无关或重复成功不能抵扣缺项。"""
+    rows = checks.get("ci", [])
+    issues = []
+    if not plan["ci"] and not rows:
+        return []
+    try:
+        expected = ci_expected(plan["ci"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return [("CI 计划不可核实", "未完成")]
+    seen = set()
+    for row in rows:
+        name = row.get("name") or row.get("job") or "CI"
+        try:
+            key = (
+                row["source"],
+                row["job"],
+                row["system"],
+                tuple(sorted(row.get("matrix", {}).items())),
+            )
+            if key not in expected or key in seen:
+                raise ValueError
+            seen.add(key)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            issues.append((name, "未完成"))
+            continue
+        if any(
+            not checks.get(k) or row.get(k) != checks[k] for k in ("candidate", "base")
+        ):
+            issues.append((name, "过期"))
+        elif row.get("status") != "通过":
+            issues.append((name, row.get("status") or "未完成"))
+    for source, job, system, axes in sorted(expected - seen):
+        issues.append((f"缺 CI {source} {job} {system} {dict(axes)}", "未完成"))
+    return issues
 
 
 def assess(plan, report, checks):
@@ -207,24 +288,9 @@ def assess(plan, report, checks):
         project.append(checks.get("stress", "未验证"))
         if project[-1] != "通过":
             gaps.append("压测")
-    ci = checks.get("ci", [])
-    if plan["ci"] or ci:
-        if not ci:
-            project.append("未完成")
-            gaps.append("CI")
-        else:
-            for item in ci:
-                state = (
-                    item["status"]
-                    if checks.get("base")
-                    and checks.get("candidate")
-                    and item.get("base") == checks["base"]
-                    and item.get("candidate") == checks["candidate"]
-                    else "过期"
-                )
-                project.append(state)
-                if state != "通过":
-                    gaps.append(item["name"])
+    for name, state in reconcile_ci(plan, checks):
+        project.append(state)
+        gaps.append(name)
     if not report["full"] and required - requested:
         project.append("未验证")
     if report["residual"] or "输入或授权变化" in report["gaps"] or report["halt"]:

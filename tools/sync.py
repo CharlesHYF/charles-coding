@@ -201,6 +201,53 @@ def prune(root, dirs):
                 folder.rmdir()
 
 
+def marker(doc):
+    return encode({"transaction": doc["transaction"], "targets": doc["targets"]})
+
+
+def transition(roots, doc, pending, state):
+    updated = encode({**doc, "state": state})
+    write(roots[0], PENDING, tx.signature(pending), updated)
+    return updated
+
+
+def cleanup(roots, pending):
+    """决议已落盘，任何清理中断都不能重新进入补偿。"""
+    doc = json.loads(pending[0])
+    key = "obsolete" if doc["state"] == "committed" else "created"
+    if doc["state"] != "preparing":
+        for root, dirs in zip(roots, doc[key], strict=True):
+            prune(root, sorted(dirs, reverse=True))
+    for root in roots[1:]:
+        if tx.read(root, PENDING):
+            write(root, PENDING, tx.signature(marker(doc)), None)
+    write(roots[0], PENDING, tx.signature(pending), None)
+
+
+def recover_batch(roots, preview):
+    records = [tx.read(root, PENDING) for root in roots]
+    if not any(records):
+        return
+    require(not preview, "存在中断事务，请先用原目标恢复")
+    pending = records[0]
+    require(pending is not None, "其他批次尚未完成，请用原目标恢复")
+    doc = json.loads(pending[0])
+    require(
+        doc["targets"] == list(map(str, roots))
+        and doc.get("state") in {"preparing", "active", "committed", "restored"},
+        "恢复须使用原批次及匹配的同步器",
+    )
+    for record in records[1:]:
+        require(
+            record == marker(doc) or (record is None and doc["state"] != "active"),
+            "批次标记缺失或不一致，保留现场",
+        )
+    if doc["state"] == "active":
+        rollback(roots, pending)
+    else:
+        cleanup(roots, pending)
+
+
 def rollback(roots, pending):
     doc = json.loads(pending[0])
     require(doc["targets"] == list(map(str, roots)), "恢复须使用同一批目标")
@@ -218,9 +265,12 @@ def rollback(roots, pending):
             continue
         write(root, path, new, before)
     require(not failed, "保留并发修改，待恢复 " + str(failed))
-    for root, dirs in zip(roots, doc["created"], strict=True):
-        prune(root, reversed(dirs))
-    write(roots[0], PENDING, tx.signature(pending), None)
+    for i, path, old, _ in doc["changes"]:
+        original = (base64.b64decode(old[0], validate=True), old[1]) if old else None
+        require(
+            tx.read(roots[i], path) == original, f"原状态复核失败 {roots[i] / path}"
+        )
+    cleanup(roots, transition(roots, doc, pending, "restored"))
 
 
 def apply(roots, plans, inject=lambda *_: None):
@@ -231,6 +281,9 @@ def apply(roots, plans, inject=lambda *_: None):
     pending = encode(
         {
             "targets": list(map(str, roots)),
+            "transaction": uuid4().hex,
+            "state": "preparing",
+            "obsolete": [row[2] for row in plans],
             "created": [row[1] for row in plans],
             "changes": [
                 [
@@ -243,7 +296,11 @@ def apply(roots, plans, inject=lambda *_: None):
             ],
         }
     )
+    doc = json.loads(pending[0])
     write(roots[0], PENDING, None, pending)
+    for root in roots[1:]:
+        write(root, PENDING, None, marker(doc))
+    pending = transition(roots, doc, pending, "active")
     try:
         for root, (_, dirs, _, _) in zip(roots, plans, strict=True):
             for path in dirs:
@@ -256,12 +313,14 @@ def apply(roots, plans, inject=lambda *_: None):
             require(
                 tx.read(roots[i], path) == after, f"提交时目标改变 {roots[i] / path}"
             )
-        write(roots[0], PENDING, tx.signature(pending), None)
+        require(
+            all(tx.read(root, PENDING) == marker(doc) for root in roots[1:]),
+            "批次标记发生变化",
+        )
     except (Exception, KeyboardInterrupt):
-        rollback(roots, pending)
+        recover_batch(roots, False)
         raise
-    for root, (_, _, obsolete, _) in zip(roots, plans, strict=True):
-        prune(root, obsolete)
+    cleanup(roots, transition(roots, doc, pending, "committed"))
 
 
 def sync(
@@ -273,10 +332,7 @@ def sync(
                 fd = os.open(parent, tx.DIR_FLAGS)
                 stack.callback(os.close, fd)
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        pending = tx.read(roots[0], PENDING)
-        if pending:
-            require(not preview, "存在中断事务，请先用原目标恢复")
-            rollback(roots, pending)
+        recover_batch(roots, preview)
         selected = sorted(NAMES if remove else packages)
         if skill:
             require(skill in selected, "未知入口")
@@ -286,13 +342,10 @@ def sync(
             created = []
             try:
                 for root, (items, *_) in zip(roots, plans, strict=True):
-                    if items and not root.exists():
+                    if any(row[0] for row in plans) and not root.exists():
                         root.mkdir()
                         created.append(root)
                 if any(row[0] for row in plans):
-                    if not roots[0].exists():
-                        roots[0].mkdir()
-                        created.append(roots[0])
                     apply(roots, plans, inject)
             finally:
                 for root in created:

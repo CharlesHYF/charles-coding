@@ -333,8 +333,50 @@ def scaffold(target, stack, name, ci=False, docker=False):
             ".editorconfig": "root = true\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true",
             ".gitattributes": "* text=auto eol=lf",
             ".charles/project.yaml": f"name: {name}\nstack: {stack}",
-            ".githooks/commit-msg": '#!/bin/sh\nset -eu\ngrep -Eq "^[a-z]+(\\([^)]+\\))?!?: .+" "$1"\n! grep -Ei "^co-authored-by:.*(bot|openai|claude|copilot)" "$1"',
-            ".githooks/pre-push": '#!/bin/sh\nset -eu\nwhile read -r ref sha remote old; do\n case "$ref" in refs/heads/agents/feature/*) exit 1;; esac\n test "$sha" = "$(git rev-parse HEAD)" || exit 1\ndone\ntest -z "$(git status --porcelain)"\nexec make verify',
+            ".githooks/commit-msg": r"""#!/usr/bin/env python3
+import re
+import sys
+from pathlib import Path
+
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+subject = text.partition("\n")[0]
+match = re.fullmatch(r"(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^()\r\n]+\))?!?: (.+)", subject)
+if not match or not re.search(r"[\u3400-\u9fff]", match[1]):
+    sys.exit("提交首行需要规范类型和中文摘要")
+for line in text.splitlines():
+    if re.match(r"\s*co-authored-by\s*:", line, re.I) and re.search(
+        r"chatgpt|openai|claude|copilot|codex|gemini|cursor|anthropic|deepseek|\b(?:ai|bot)\b|\[bot\]", line, re.I
+    ):
+        sys.exit("禁止 AI 联合署名")
+""",
+            ".githooks/pre-push": """#!/bin/sh
+set -eu
+remote=${1:?缺少远端名称}
+head=$(git rev-parse HEAD)
+default=$(git symbolic-ref -q "refs/remotes/$remote/HEAD" || :)
+prefix="refs/remotes/$remote/"
+case "$default" in
+  "$prefix"*) default=${default#"$prefix"} ;;
+  '') default=$(git config --get charles.defaultBranch || :) ;;
+  *) exit 1 ;;
+esac
+git check-ref-format "refs/heads/$default" || exit 1
+seen=no
+while read -r local_ref sha target old; do
+  case "$target" in
+    "refs/heads/$default"|refs/heads/agents/feature/*) exit 1 ;;
+    refs/heads/feature/?*) ;;
+    *) exit 1 ;;
+  esac
+  test "$sha" = "$head" || exit 1
+  seen=yes
+done
+test "$seen" = yes || exit 1
+test -z "$(git status --porcelain)" || exit 1
+make verify
+test "$head" = "$(git rev-parse HEAD)"
+test -z "$(git status --porcelain)"
+""",
             "scripts/check.py": """import pathlib,ast,sys
 root=pathlib.Path(".")
 for name in ("README.md","AGENTS.md","Makefile",".charles/project.yaml","scripts/test.sh"):
@@ -379,7 +421,13 @@ clean:
         }.get(stack)
         files[".github/workflows/ci.yml"] = (
             """name: checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:

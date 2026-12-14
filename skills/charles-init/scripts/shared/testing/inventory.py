@@ -258,6 +258,7 @@ def ci_matrix(configs: dict, gaps: list) -> list:
                         "source": path,
                         "job": label(key),
                         "systems": systems,
+                        "runnerAxis": match[1] if match else None,
                         "matrix": axes,
                         "status": "待核实必需性和选区",
                         "location": "CI",

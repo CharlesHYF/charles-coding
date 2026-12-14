@@ -37,7 +37,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          bcc531d0347628e02d18dbf2d31710fb9d5472e0ab8e1deb8d7e09705d166c24  tools/verify.py
+          a2274bd6e199a0fd470599e9d225174d1590ee8ae5f53dbd7ff4ace7d8d39f10  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
           464359290f0540064f6926615f9fa35db397574d920972513d763ad24e2f17e1  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt

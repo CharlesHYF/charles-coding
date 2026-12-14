@@ -324,8 +324,6 @@ def _execute(root, request, review, ledger, *, stop, notify, checks):
     }
     if prior:
         report["gaps"].append(prior)
-    if policy["intent"] == "delivery" and plan["ci"]:
-        report["gaps"].append("另核 CI 矩阵")
     # 同一物理入口可能既被聚合命令引用，又单独出现在原生清单。
     report["_occupied"] = {
         (row["app"], row["layer"], row["environment"], tuple(leaf))
@@ -394,6 +392,9 @@ def _execute(root, request, review, ledger, *, stop, notify, checks):
             if policy["intent"] == "delivery"
             else "未完成",
         )
+    if policy["intent"] == "delivery":
+        report["gaps"] = sorted(set(report["gaps"] + report["assessment"]["gaps"]))
+    report["next"] = phase(policy["stage"], report["status"])
     return report
 
 
