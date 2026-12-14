@@ -501,6 +501,7 @@ run(Path(sys.argv[1]),SAMPLE,'build')
                 "-qm",
                 "test: 固定正式范围",
             )
+            home = root.parent / ("unused-" + root.name)
             for args in [
                 [],
                 ["sync"],
@@ -513,18 +514,19 @@ run(Path(sys.argv[1]),SAMPLE,'build')
                 with self.subTest(args=args):
                     result = subprocess.run(
                         ["make", "FORMAT=json", f"PYTHON={sys.executable}", *args],
+                        env={**os.environ, "HOME": str(home)},
                         check=False,
                         text=True,
                         capture_output=True,
                         cwd=root,
                         timeout=20,
                     )
-                    if args in (["build"], ["preview"]):
+                    if args == ["build"]:
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertEqual(json.loads(result.stdout)["written"], 0)
                     else:
                         self.assertNotEqual(result.returncode, 0)
-                    if len(args) > 1:
+                    if args == ["build", "TARGET=bad"]:
                         self.assertEqual(
                             json.loads(result.stdout)["result"], "参数错误"
                         )

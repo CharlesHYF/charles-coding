@@ -50,6 +50,10 @@ SUITES = {
         3,
         "777ca188503f028d85ceedf7eaad6cd9640fd55d834543be1dbbee51e57baca3",
     ),
+    "test_sync": (
+        9,
+        "061a6764a5ef88f313e22edafd655a6520cdfb471fbbe414f229a062af89f0e0",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",
