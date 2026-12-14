@@ -104,9 +104,17 @@ def compare_instances(
     retired: dict | None = None,
 ) -> dict:
     """仅比较同应用、阶段、环境、套件和选区。审批及等价依据由调用者核实。"""
-    actual = set(labels(found))
-    expected = set(labels(required))
-    old = set(labels(prior)) if prior is not None and same_scope else set()
+
+    def instance_ids(values):
+        if not isinstance(values, list) or not all(
+            isinstance(k, str) and k for k in values
+        ):
+            raise ValueError("实例标识无效")
+        return set(values)
+
+    actual = instance_ids(found)
+    expected = instance_ids(required)
+    old = instance_ids(prior) if prior is not None and same_scope else set()
     missing = (expected | old) - actual
     explained = {}
     for key in sorted((missing & old) - expected):

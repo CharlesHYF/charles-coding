@@ -17,7 +17,9 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     __package__ = Path(__file__).resolve().parent.name
 
+from .evidence import assess
 from .inventory import config
+from .journal import Journal, directory, recover, safe
 from .process import run_leaf
 from .snapshot import prepare
 
@@ -208,8 +210,47 @@ def suite(snap, row, review, ledger, report, stop, emit, cache):
 
 
 def execute(
-    root, request, review, ledger, *, stop=lambda: False, notify=lambda *args: None
+    root,
+    request,
+    review,
+    ledger,
+    *,
+    stop=lambda: False,
+    notify=lambda *args: None,
+    storage=None,
+    checks=None,
 ):
+    from contextlib import ExitStack
+
+    with ExitStack() as stack:
+        journal = None
+
+        def emit(event, record):
+            nonlocal journal
+            if (
+                event == "计划"
+                and storage
+                and review.get("persist") is True
+                and not request.get("noPersist")
+            ):
+                journal = stack.enter_context(
+                    Journal(directory(storage, root, record["task"], record["run"]))
+                )
+            if journal:
+                journal.append(event, record)
+            if event != "计划":
+                notify(event, safe(record))
+
+        result = _execute(
+            root, request, review, ledger, stop=stop, notify=emit, checks=checks or {}
+        )
+        if journal:
+            journal.append("结束", result)
+        result["persistent"] = bool(journal)
+        return safe(result)
+
+
+def _execute(root, request, review, ledger, *, stop, notify, checks):
     if (
         request.get("intent") not in {"run", "add", "delivery"}
         or request.get("noWrite")
@@ -262,6 +303,19 @@ def execute(
         report["gaps"].append("计划、授权、隔离或任务记录未核实")
     if report["gaps"] or not rows:
         return report
+    if ledger.get("valid") is False or ledger.get("intact") is False:
+        report["gaps"].append("恢复依据失效")
+        return report
+    emit(
+        "计划",
+        {
+            "task": task,
+            "run": report["run"],
+            "planDigest": plan["planDigest"],
+            "selected": list(rows),
+            "snapshot": snap.identity,
+        },
+    )
     prior = history_gap(ledger["retries"])
     affected = {
         r.get("instance")
@@ -326,17 +380,45 @@ def execute(
         next=phase(policy["stage"], status),
         retries=copy.deepcopy(ledger["retries"]),
     )
+    report["assessment"] = assess(plan, report, checks)
+    if report["exit"] == 0 and (
+        report["assessment"]["request"] != "通过"
+        or (
+            policy["intent"] == "delivery"
+            and report["assessment"]["delivery"] != "通过"
+        )
+    ):
+        report.update(
+            exit=1 if report["assessment"]["delivery"] == "失败" else 2,
+            status=report["assessment"]["delivery"]
+            if policy["intent"] == "delivery"
+            else "未完成",
+        )
     return report
 
 
 def main():
     cli = argparse.ArgumentParser(description="V02 预检，指定 --run 后核对计划再执行")
     cli.add_argument("project", type=Path)
-    cli.add_argument("--run", action="store_true")
+    modes = cli.add_mutually_exclusive_group()
+    modes.add_argument("--run", action="store_true")
+    modes.add_argument("--recover", action="store_true")
     args = cli.parse_args()
     try:
         body = config(sys.stdin.read())
-        if args.run:
+        if args.recover:
+            if body["review"].get("reconcile") is not True:
+                raise ValueError
+            plan = prepare(args.project, body["request"]).report
+            result = recover(
+                body["storage"],
+                args.project,
+                plan["policy"]["task"],
+                body["run"],
+                plan["planDigest"],
+            )
+            result["exit"] = 0 if result["valid"] else 2
+        elif args.run:
             stopped = False
 
             def cancel(*_):
@@ -351,6 +433,8 @@ def main():
                 body["review"],
                 body["ledger"],
                 stop=lambda: stopped,
+                storage=body.get("storage"),
+                checks=body.get("checks"),
             )
         else:
             result = prepare(args.project, body["request"]).report
@@ -364,7 +448,7 @@ def main():
         subprocess.SubprocessError,
     ) as exc:
         result = {"status": "阻塞", "reason": type(exc).__name__, "exit": 2}
-    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    print(json.dumps(safe(result), ensure_ascii=False, sort_keys=True))
     return result.get("exit", 0)
 
 

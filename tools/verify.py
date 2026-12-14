@@ -42,6 +42,10 @@ SUITES = {
         35,
         "14d88eb575c27da70c1c39c32e2dbfdfeeaf3f38db612998ebee36a84a27eff9",
     ),
+    "test_evidence": (
+        14,
+        "00c859a479945935e1bc2fa6ef4e8772f64f79743de1ea0beeb2c75138c80981",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",
