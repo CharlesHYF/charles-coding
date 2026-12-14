@@ -45,7 +45,7 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 ## 需求评审顺序
 1. [charles-init](charles-init.md) 已复审通过，需求定稿。尚未进入实现。
 2. [charles-feature](charles-feature.md) 已复审通过，需求定稿。尚未进入实现。
-3. [charles-debug](charles-debug.md) 前三轮已确认，第四轮讨论修复范围、同类问题、历史数据、回归测试与防止复发。
+3. [charles-debug](charles-debug.md) 前四轮已确认，第五轮讨论故障编号、复盘、调试进度、Git 与 CI、修复失败和交付。
 
 其余专业 Skill 逐个定稿，最后详细对齐 [charles-mode](charles-mode.md)。
 
