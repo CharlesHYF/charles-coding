@@ -1,5 +1,5 @@
 # charles-prd-legacy
-**2026-12-14 Charles 已确认 D01 至 D12、[首审](../reviews/charles-prd-legacy.md) R1 和 R2 采用 B，采纳 R3 至 R9。** PL01 至 PL56 为验收场景，待 Charles 定稿。未授权编码或对任何存量产品执行补录。
+**需求已定稿（2026-12-14）。** D01 至 D12 已确认，已纳入[首审](../reviews/charles-prd-legacy.md)九项修订并通过[第二次正式需求复审](../reviews/charles-prd-legacy-recheck.md)。保留 PL01 至 PL56，自复审以来仅更新本段状态。未授权编码或对任何存量产品执行补录。
 
 ## 已确认的共同边界
 遵循[工具包约定](toolkit.md)、[PRD 公共约定](prd.md)、[文档工程与阅读页](charles-prd-reader.md)、[原型规范](charles-prototype.md)及[迁移映射](sync.md)。默认单 Agent，仅显式调用 charles-auto 才编排团队。直接调用与经 [charles-mode](charles-mode.md) 进入保持相同目标、已答问题、授权范围和停止位置。公共规范由 make 分发，独立安装无需另装新产品、原型或第三方 Skill。
