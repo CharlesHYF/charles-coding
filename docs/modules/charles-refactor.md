@@ -1,5 +1,5 @@
 # charles-refactor
-**五轮选择和首轮评审修订已确认，待 Charles 定稿。** 详见[首次需求评审](../reviews/charles-refactor.md)与[需求复审](../reviews/charles-refactor-recheck.md)。尚未授权实现。
+**需求已定稿（2026-12-14）。** Charles 已确认[首次需求评审](../reviews/charles-refactor.md)修订结果并在[需求复审](../reviews/charles-refactor-recheck.md)通过后定稿。自复审以来仅更新本段状态。RF01 至 RF46 为验收条件，实际能力以各项验证记录为准。
 
 ## 已确认的共同约束
 沿用[工具包约定](toolkit.md)与项目 AGENTS.md。重构保持对外行为和原测试断言，交付时给出等价性证据。默认单 Agent，仅显式调用 charles-auto 才启动团队。重构可豁免新增模块文档，提交或 PR 说明理由。新增功能或新模块仍需先写文档并通过评审。交付前全量实跑必需测试，无需另行调用 charles-test。
