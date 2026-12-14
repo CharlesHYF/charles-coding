@@ -1,0 +1,100 @@
+{
+  "role": "task-verifier",
+  "verified_sha": "1c38fb2401485dabd4624f0b87511a4c8e275259",
+  "base_sha": "bebd52158af67d75d324f298a509760f8401fa50",
+  "verified_tree": "e72c7f3811e4ac556c6b00a37262b08867f659b7",
+  "merge_sha": "6791335ea6fa7602005ea667d0688b9d8dfa99a6",
+  "task": "toolkit-1",
+  "repository": "CharlesHYF/charles-coding",
+  "pr": 1,
+  "mode": "auto independent review only",
+  "target_branch": "main",
+  "source_branch": "feature/toolkit-1",
+  "author": {
+    "agent_id": "/root"
+  },
+  "verifier": {
+    "agent_id": "/root/verifier",
+    "isolation": "independent local clone, detached HEAD, non-author"
+  },
+  "verdict": "pass",
+  "ci": {
+    "exit_code": 0,
+    "scope": "Independent local verification of head and PR merge commit, each 237/237. Local exit code only. GitHub Toolkit CI tracked separately, with the independent note check pending rerun. No assertion of remote completion.",
+    "runs": [
+      49322044023,
+      49322058579
+    ]
+  },
+  "commands": [
+    {
+      "cmd": "make verify SNAPSHOT=commit REV=1c38fb2401485dabd4624f0b87511a4c8e275259 VERIFY_BASE=bebd52158af67d75d324f298a509760f8401fa50 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "make verify SNAPSHOT=commit REV=6791335ea6fa7602005ea667d0688b9d8dfa99a6 VERIFY_BASE=bebd52158af67d75d324f298a509760f8401fa50 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "make acceptance",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "actionlint .github/workflows/ci.yml",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "python3 -B ../probe.py",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "PYTHONPATH=. python3 -B ../race_matrix.py",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "python3 ../audit-final.py",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    },
+    {
+      "cmd": "NODE_PATH=\"$PWD/../browser-c3/node_modules\" CHROME_BIN=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" node tests/browser/check.cjs \"$PWD/..\"",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true
+    }
+  ],
+  "evidence_sha256": {
+    "verify-final.json": "c58ecd6dc58dcd38a9efc8cb9ed3709a008c7db9b36e78dfff2f4afefde26f32",
+    "verify-merge.json": "0f2fc2371a1d80448ac98f99f983deaf1341810d4e7af882a2d00df0d920f65f",
+    "acceptance-final.json": "eab5f2dd532088a779cfec9d3586214f40cc0c185da5d498b328770edc1b8a4b",
+    "platform-before-note.json": "cb486e217c06a7a95aec37445b6364faec9f1d8013ab7b1e25284bde1f2d8ddb",
+    "probe-final.log": "bf51e44c3e2a6bd1f2a7d063f416abad097243d8adfaa1982bb8088ba1202646",
+    "race_matrix-final.log": "3dc525347de946e65f83fccaf46322228475aa5ad84943d50c98585b1460a036",
+    "audit-final.log": "991bab77d874c6bd4cf2a756b0f9b27182ce7306a3623df782c865e795cec945",
+    "browser-final.log": "4b43b96911f694bd909918964deeba993679b2589b04ac661bd4b09823bd8b18",
+    "results.tsv": "f5aadaca216f9687e6cd9b877595f99b815cc93dff798589605cafdaf7cecdf1",
+    "probe.py": "9ef569eb20295f97af02f7cf60f83a86d809aaca1ac0e920aed3e4c3b8584a4f",
+    "race_matrix.py": "2007baf9044de89bfb83cbf7f2bdad0b827d96fcc673568b7d75893598745fd0",
+    "audit-final.py": "53bdb199d1dc86544d546144042b1fad35241588a9c9a130c7f36600a1eee039"
+  },
+  "scope": "Full base..head PR for local trial, including sync recovery, init, distribution, routing, browser and acceptance bookkeeping. Checked 803 unique additions against missing IDs, independently assessed 121 auto/mode records. Original concurrent edit data loss reproduced, then verified rejection with contents preserved on uninstall, upgrade and repeat across two targets. Chrome offline at 1360/820/390/360. No release or merge authorization.",
+  "findings": [
+    {
+      "severity": "limitation",
+      "summary": "The 803 new evidence records include 42 isolated passes, 624 static checks, 133 partial checks, and 4 blocked (I40, I43, MO46, MO84). This verdict does not certify all 946 requirements or replace approval. Real host selection, model costs, isolated engine restart, migration environment, Android and legacy parity remain outside verified scope. See docs/m0/independent.md."
+    }
+  ]
+}
