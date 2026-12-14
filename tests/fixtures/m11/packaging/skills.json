@@ -1,0 +1,105 @@
+{
+  "entries": [
+    {
+      "name": "charles-init",
+      "state": "规划",
+      "root": "skills/charles-init",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-feature",
+      "state": "规划",
+      "root": "skills/charles-feature",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-debug",
+      "state": "规划",
+      "root": "skills/charles-debug",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-refactor",
+      "state": "规划",
+      "root": "skills/charles-refactor",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-review",
+      "state": "规划",
+      "root": "skills/charles-review",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-test",
+      "state": "规划",
+      "root": "skills/charles-test",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-auto",
+      "state": "规划",
+      "root": "skills/charles-auto",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-graph",
+      "state": "规划",
+      "root": "skills/charles-graph",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-prototype",
+      "state": "规划",
+      "root": "skills/charles-prototype",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-prd-new",
+      "state": "规划",
+      "root": "skills/charles-prd-new",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-prd-legacy",
+      "state": "规划",
+      "root": "skills/charles-prd-legacy",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-prd-update",
+      "state": "规划",
+      "root": "skills/charles-prd-update",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-prd-review",
+      "state": "规划",
+      "root": "skills/charles-prd-review",
+      "groups": [],
+      "capabilities": []
+    },
+    {
+      "name": "charles-mode",
+      "state": "规划",
+      "root": "skills/charles-mode",
+      "groups": [],
+      "capabilities": []
+    }
+  ],
+  "groups": [],
+  "files": [],
+  "licenses": []
+}

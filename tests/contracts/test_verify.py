@@ -238,7 +238,7 @@ class SnapshotTests(unittest.TestCase):
             .decode()
             .strip()
         )
-        manifest = (REPO / "packaging/skills.json").read_bytes()
+        manifest = (REPO / "tests/fixtures/m11/packaging/skills.json").read_bytes()
         batch = (
             git(self.root, "hash-object", "-w", "--stdin", stdin=manifest)
             .decode()
@@ -298,7 +298,7 @@ class SnapshotTests(unittest.TestCase):
                 "hash-object",
                 "-w",
                 "--stdin",
-                stdin=(REPO / "packaging/skills.json").read_bytes(),
+                stdin=(REPO / "tests/fixtures/m11/packaging/skills.json").read_bytes(),
             )
             .decode()
             .strip()
@@ -473,7 +473,7 @@ class Gates(unittest.TestCase):
     def test_c10_planning(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            shutil.copytree(REPO / "packaging", root / "packaging")
+            shutil.copytree(REPO / "tests/fixtures/m11/packaging", root / "packaging")
             self.assertEqual(compare(root)["entries"], 0)
             (root / PACKAGE).mkdir(parents=True)
             with self.assertRaises(Invalid):

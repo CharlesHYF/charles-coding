@@ -67,7 +67,7 @@ class Contracts(unittest.TestCase):
 
     def test_c01_planning_without_yaml(self) -> None:
         with patch.dict(sys.modules, {"yaml": None}):
-            self.assertEqual(resolve(ROOT), {})
+            self.assertEqual(resolve(ROOT / "tests/fixtures/m11"), {})
             with self.assertRaises(MissingParser):
                 resolve(self.root, SAMPLE)
 
@@ -324,7 +324,12 @@ class Contracts(unittest.TestCase):
     def test_c01_cli(self) -> None:
         import subprocess
 
-        for options, code in [(["-S"], 0), (["-S", "--sample"], 2), (["--sample"], 0)]:
+        for options, code in [
+            (["-S"], 2),
+            ([], 0),
+            (["-S", "--sample"], 2),
+            (["--sample"], 0),
+        ]:
             with self.subTest(options=options):
                 args = [sys.executable, "-B"] + (["-S"] if "-S" in options else [])
                 args.extend(["-m", "tools.resources"])

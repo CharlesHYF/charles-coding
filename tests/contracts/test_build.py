@@ -51,7 +51,6 @@ class BuildTests(unittest.TestCase):
         return self._testMethodName not in {
             "test_c04_missing_notice",
             "test_c07_lock",
-            "test_c05_make",
         }
 
     def setUp(self) -> None:
@@ -484,8 +483,24 @@ run(Path(sys.argv[1]),SAMPLE,'build')
                 "test: 建立空基点",
             )
             shutil.copy(repo / "Makefile", root)
-            for directory in ("tools", "packaging"):
+            for directory in ("tools", "packaging", "skills", "standards"):
                 shutil.copytree(repo / directory, root / directory)
+            shutil.copy(repo / "LICENSE", root)
+            git(root, "add", ".")
+            git(
+                root,
+                "-c",
+                "user.name=Charles",
+                "-c",
+                "user.email=w1400214654@outlook.com",
+                "-c",
+                "core.hooksPath=" + os.devnull,
+                "-c",
+                "commit.gpgSign=false",
+                "commit",
+                "-qm",
+                "test: 固定正式范围",
+            )
             for args in [
                 [],
                 ["sync"],

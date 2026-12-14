@@ -11,7 +11,7 @@ from ..report import ArgumentError, Parser, emit
 from . import transaction as tx
 from .checks import MissingParser, Paths, local
 from .manifest import KINDS, Invalid, Row, parse, require
-from .resolve import PLANNING, Scope, resolve
+from .resolve import CURRENT, Scope, resolve
 from .snapshot import GitPath, committed, digest, encode, identity
 
 
@@ -271,7 +271,7 @@ def _run(
 
 def run(
     root: Path,
-    scope: Scope = PLANNING,
+    scope: Scope = CURRENT,
     operation: str = "preview",
     repair: tuple[str, ...] = (),
     approval: str = "",
@@ -322,7 +322,7 @@ def main() -> int:
     try:
         result = run(
             Path(__file__).resolve().parents[2],
-            PLANNING,
+            CURRENT,
             args.operation,
             tuple(args.path),
             args.approve,

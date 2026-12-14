@@ -1,0 +1,15 @@
+---
+name: charles-test
+description: 设计或补充测试、运行已有测试、核对覆盖和交付证据、恢复中断验证，或在单独授权下评估负载。业务修复和 CI 发布不属于测试授权。
+---
+
+# 测试与验证
+
+读[授权边界](references/shared/common/boundaries.md)，区分「怎么测」「补测试」「跑测试」「接着跑」「能否交付」和「能扛多少」。先给风险最大的可观察结果与验证范围。不要以缺少 Charles 配置为由要求初始化。
+
+- 设计或补测读[计划](references/shared/testing/planning.md)。只设计时不跑发现、不写文件，直接列出用例、预期、风险和缺口。获准补测才写测试，失败原样保留。
+- 本地执行读[隔离执行](references/shared/testing/execution.md)。用当前目录下的 [预检与运行器](scripts/shared/testing/execute.py)，先预检再核权，按批准选区执行。未知脚本、共享写入或无法隔离时阻塞相关入口，继续独立项。
+- 恢复、覆盖、验收或汇报时读[结果](references/shared/testing/results.md)。先读摘要，核对运行身份与执行证据，不拼接历史结果。定向成功也要说明全量缺口。
+- 只有明确评估负载时读[压测](references/shared/testing/stress.md)。普通执行不自动发压。
+
+脚本使用 Python 3.10 以上，执行需要 POSIX 进程组及 waitid。Node 测试基准为 Node 24，YAML 解析使用 PyYAML 6.0.3。缺依赖不自行下载。静态辅助见[计划器](scripts/shared/testing/plan.py)。相对路径均从本 Skill 根目录解析。

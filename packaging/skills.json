@@ -37,10 +37,114 @@
     },
     {
       "name": "charles-test",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-test",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "testing"
+      ],
+      "capabilities": [
+        "markdown",
+        "python",
+        "node"
+      ],
+      "evidenceRef": "V04",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/commands.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/evidence.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/execute.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/inventory.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/journal.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/load.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/node_reporter.mjs"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/plan.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/process.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/snapshot.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/unittest_worker.py"
+          ],
+          "scene": "testing",
+          "check": "V04"
+        }
+      ]
     },
     {
       "name": "charles-auto",
@@ -99,7 +203,265 @@
       "capabilities": []
     }
   ],
-  "groups": [],
-  "files": [],
-  "licenses": []
+  "groups": [
+    {
+      "id": "common",
+      "audience": "通用",
+      "requires": [],
+      "files": [
+        "common-LICENSE",
+        "common-boundaries-md"
+      ],
+      "scenes": [
+        "common"
+      ]
+    },
+    {
+      "id": "testing",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "testing-commands-py",
+        "testing-evidence-py",
+        "testing-execute-py",
+        "testing-execution-md",
+        "testing-inventory-py",
+        "testing-journal-py",
+        "testing-load-py",
+        "testing-node_reporter-mjs",
+        "testing-plan-py",
+        "testing-planning-md",
+        "testing-process-py",
+        "testing-results-md",
+        "testing-snapshot-py",
+        "testing-stress-md",
+        "testing-unittest_worker-py"
+      ],
+      "scenes": [
+        "testing"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "id": "common-LICENSE",
+      "source": "standards/common/LICENSE",
+      "kind": "资产",
+      "path": "common/LICENSE",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "common-boundaries-md",
+      "source": "standards/common/boundaries.md",
+      "kind": "规则",
+      "path": "common/boundaries.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-commands-py",
+      "source": "standards/testing/commands.py",
+      "kind": "脚本",
+      "path": "testing/commands.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-evidence-py",
+      "source": "standards/testing/evidence.py",
+      "kind": "脚本",
+      "path": "testing/evidence.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-execute-py",
+      "source": "standards/testing/execute.py",
+      "kind": "脚本",
+      "path": "testing/execute.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-execution-md",
+      "source": "standards/testing/execution.md",
+      "kind": "规则",
+      "path": "testing/execution.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-inventory-py",
+      "source": "standards/testing/inventory.py",
+      "kind": "脚本",
+      "path": "testing/inventory.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-journal-py",
+      "source": "standards/testing/journal.py",
+      "kind": "脚本",
+      "path": "testing/journal.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-load-py",
+      "source": "standards/testing/load.py",
+      "kind": "脚本",
+      "path": "testing/load.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-node_reporter-mjs",
+      "source": "standards/testing/node_reporter.mjs",
+      "kind": "脚本",
+      "path": "testing/node_reporter.mjs",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-plan-py",
+      "source": "standards/testing/plan.py",
+      "kind": "脚本",
+      "path": "testing/plan.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-planning-md",
+      "source": "standards/testing/planning.md",
+      "kind": "规则",
+      "path": "testing/planning.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-process-py",
+      "source": "standards/testing/process.py",
+      "kind": "脚本",
+      "path": "testing/process.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-results-md",
+      "source": "standards/testing/results.md",
+      "kind": "规则",
+      "path": "testing/results.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-snapshot-py",
+      "source": "standards/testing/snapshot.py",
+      "kind": "脚本",
+      "path": "testing/snapshot.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-stress-md",
+      "source": "standards/testing/stress.md",
+      "kind": "规则",
+      "path": "testing/stress.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "testing-unittest_worker-py",
+      "source": "standards/testing/unittest_worker.py",
+      "kind": "脚本",
+      "path": "testing/unittest_worker.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    }
+  ],
+  "licenses": [
+    {
+      "id": "own",
+      "origin": "charles-coding",
+      "evidence": "LICENSE",
+      "terms": "MIT",
+      "uses": [
+        "分发"
+      ],
+      "notices": [
+        "assets/shared/common/LICENSE"
+      ]
+    }
+  ]
 }

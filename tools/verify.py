@@ -46,6 +46,10 @@ SUITES = {
         14,
         "00c859a479945935e1bc2fa6ef4e8772f64f79743de1ea0beeb2c75138c80981",
     ),
+    "test_package": (
+        3,
+        "777ca188503f028d85ceedf7eaad6cd9640fd55d834543be1dbbee51e57baca3",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",
@@ -446,11 +450,11 @@ def run_group(snapshot: Frozen, group: str, base: Path) -> Row:
         and report["result"] == "通过"
         and (
             report.get("declared") != 14
-            or report.get("entries") != 0
+            or report.get("entries") != len(ACTIVE)
             or report.get("differences") != []
         )
     ):
-        report.update(result="失败", reason="M1.1 正式规划集合不符")
+        report.update(result="失败", reason="正式候选集合不符")
     if group == "cache" and report["result"] == "通过":
         trials = report.get("trials")
         if (
@@ -471,6 +475,9 @@ def run_group(snapshot: Frozen, group: str, base: Path) -> Row:
 # 固定首次引入前的主干和批准清单的 blob。Squash 合并不会保留任务提交号。
 ORIGIN = "bebd52158af67d75d324f298a509760f8401fa50"
 BATCH = "b196601560b3a8c6c3b0f1b7b3b1358a59630575"
+
+
+ACTIVE = {"charles-test"}
 
 
 def _levels(data: bytes) -> dict[str, str]:
@@ -529,7 +536,18 @@ def basis(root: Path, snap: Frozen) -> Row:
             history.remove(target)
         for prior in sorted(set(history) | {base}):
             if git(root, "ls-tree", prior, "--", "skills"):
-                raise Blocked("历史已有实体，禁止降回规划")
+                prior_names = set(
+                    git(root, "ls-tree", "--name-only", prior + ":skills")
+                    .decode()
+                    .splitlines()
+                )
+                levels = _levels(git(root, "show", prior + ":packaging/skills.json"))
+                if not prior_names <= ACTIVE or levels != {
+                    **expected,
+                    **dict.fromkeys(prior_names, "可试用"),
+                }:
+                    raise Blocked("历史已有实体，禁止降回规划")
+                continue
             if git(root, "ls-tree", prior, "--", "packaging/skills.json"):
                 if (
                     _levels(git(root, "show", prior + ":packaging/skills.json"))
@@ -540,6 +558,7 @@ def basis(root: Path, snap: Frozen) -> Row:
                 raise Blocked("历史清单丢失，须重新核实批次")
     except Blocked as exc:
         raise Blocked(f"比较基点核验失败 · {exc}") from exc
+    expected.update(dict.fromkeys(ACTIVE, "可试用"))
     return {"base": base, "batch": BATCH, "origin": ORIGIN, "minimum": expected}
 
 

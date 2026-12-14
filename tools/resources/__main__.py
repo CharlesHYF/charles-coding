@@ -6,11 +6,11 @@ from pathlib import Path
 
 from ..report import ArgumentError, Parser, emit
 from .checks import MissingParser
-from .resolve import PLANNING, SAMPLE, resolve
+from .resolve import CURRENT, SAMPLE, resolve
 
 
 def main() -> int:
-    """只允许本仓库规划或固定样本，不从清单切换到试用模式。"""
+    """只允许本仓库候选或固定样本，不从清单切换到试用模式。"""
     parser = Parser(description="检查清单与依赖，不生成副本")
     parser.add_argument("--sample", action="store_true", help="单独检查隔离样本")
     try:
@@ -22,7 +22,7 @@ def main() -> int:
             "resolve", {"result": "参数错误", "reason": str(exc)}, diagnostic=True
         )
     root = Path(__file__).resolve().parents[2]
-    scope = PLANNING
+    scope = CURRENT
     if args.sample:
         root = root / "tests/fixtures/b01"
         scope = SAMPLE
@@ -43,7 +43,7 @@ def main() -> int:
             "result": "失败",
             "reason": exc.strerror if isinstance(exc, OSError) else str(exc),
         }
-    label = "隔离样本" if args.sample else "M1.1 规划"
+    label = "隔离样本" if args.sample else "试用候选"
     row.update(scope=label, 范围=label)
     return emit("resolve", row, diagnostic=True)
 

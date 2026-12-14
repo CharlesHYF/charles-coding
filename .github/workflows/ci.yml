@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   resources:
-    name: 资源构建、独立校验与 V01–V03 测试计划和执行
+    name: 资源构建、独立校验与 V01–V04 测试计划和执行
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -37,7 +37,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          6796012ec8355d24f4d2032ed3b6db4c37b76dec19d31f63a04b69da42d3a178  tools/verify.py
+          365117329bbd27473b8c871c0721955365a87b9a1f02beefa0ea3f294cb60056  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
           e889e441d43120d404b73a67fe9701951cb7f4c731158f7d9c1fa2c1bb094158  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
@@ -45,7 +45,7 @@ jobs:
       - name: 准备锁定的 YAML 校验器
         run: >-
           python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt
-      - name: 校验实际检出组合并运行 B01–B03 与 V01–V03
+      - name: 校验实际检出组合并运行 B01–B03 与 V01–V04
         if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
         env:
           TARGET_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .checks import MissingParser, local
 from .manifest import Invalid, Row, require
-from .resolve import PLANNING, SAMPLE, Scope, resolve
+from .resolve import CURRENT, PLANNING, SAMPLE, Scope, resolve
 from .snapshot import digest, encode
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -273,7 +273,7 @@ def main() -> int:
     sys.path.insert(0, str(contracts))
     try:
         if group == "resources":
-            result = compare(ROOT)
+            result = compare(ROOT, CURRENT)
         elif group == "cache":
             result = cache_matrix(ROOT)
         else:
