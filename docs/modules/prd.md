@@ -18,7 +18,7 @@ Charles 已确认按场景拆分 PRD，原型和阅读页都重做，优先原�
 
 新建、补录、迭代三个写入入口按需生成阅读页。原型入口可独立调用。比如给已发布产品补文档时用 legacy，给文档齐全的发布版加需求时用 update。缺少判断依据时先核实版本状态。
 
-也可从 [charles-mode](charles-mode.md) 按意图进入，保留已确认的范围和停止条件。直接调用无需经过路由。需求澄清方法以[新产品 D13 至 D18](charles-prd-new.md)为依据，公共部分在 standards/prd/ 维护，按入口职责取用。只读评审不因发现问题转为写入。人类阅读视图共用[阅读页专项草案](charles-prd-reader.md)，不新增 Skill。
+也可从 [charles-mode](charles-mode.md) 按意图进入，保留已确认的范围和停止条件。直接调用无需经过路由。需求澄清方法以[新产品 D13 至 D18](charles-prd-new.md)为依据，公共部分在 standards/prd/ 维护，按入口职责取用。只读评审不因发现问题转为写入。各入口按职责共用[文档工程规范与阅读页专项](charles-prd-reader.md)，不新增 Skill。
 
 ## 全系列字体商用要求（已确认）
 Charles 已确认五个入口共同遵守[原型需求 D11、D12](charles-prototype.md)的字体许可与交付要求。规则覆盖 PRD 样式和模板、需求阅读页、原型、图表、截图、标注、PDF、可编辑源文件和离线包。实现阶段以 standards/prd/ 的同一份规则为准，由 make 随各入口分发，使用者无需另装原型 Skill。用户自行选用的 Markdown 阅读器字体不计入工具包分发内容。
