@@ -4,6 +4,7 @@ import hashlib
 import json
 import runpy
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +64,61 @@ class Toolkit(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     mod["scaffold"](dest, stack, "demo")
                 self.assertEqual((dest / "README.md").read_text(), "keep")
+
+    def test_local_config(self):
+        mod = self.load("init", "init/scaffold.py")
+        dest = self.work.resolve() / "project"
+        mod["scaffold"](dest, "go", "demo", True, True)
+
+        def git(*args):
+            return subprocess.check_output(
+                ["git", *args], cwd=dest, text=True
+            ).splitlines()
+
+        git("init", "-q")
+        private = [
+            ".charles/local.yaml",
+            ".charles/cache/x",
+            ".charles/backups/x",
+            ".charles/runs/x",
+            ".env.test",
+        ]
+        shared = [
+            ".charles/project.yaml",
+            ".charles/managed.yaml",
+            ".env.example",
+            ".env.test.example",
+        ]
+        self.assertEqual(git("check-ignore", *private, *shared), private)
+        for name in private + [".env.test.example"]:
+            file = dest / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch()
+        git("add", "-f", *private, *shared)
+        self.assertEqual(
+            set(git("ls-files", "-ci", "--exclude-standard")), set(private)
+        )
+        doc = json.loads((dest / ".charles/project.yaml").read_text())
+        self.assertEqual(doc["cache"], "~/.cache/go-build")
+        self.assertTrue(doc["ci"] and doc["dockerCache"])
+        self.assertNotIn("version", doc)
+        self.assertEqual(doc["defaultBranch"], "main")
+
+        adopt = runpy.run_path(str(self.work / "init/scripts/shared/init/adopt.py"))
+        key = ".charles/project.yaml"
+        source = self.work / "template"
+        mod["scaffold"](source, "go", "demo")
+        doc["user"] = {"retain": True}
+        config = dest / key
+        config.write_text(json.dumps(doc))
+        _, approval = adopt["plan"](dest, source, [key])
+        adopt["apply"](dest, source, [key], approval, self.work / "previous")
+        upgraded = json.loads(config.read_text())
+        self.assertFalse(upgraded["ci"])
+        self.assertEqual(upgraded["user"], doc["user"])
+        self.assertFalse(adopt["plan"](dest, source, [key])[0]["changes"])
+        config.write_text(json.dumps(upgraded | {"defaultBranch": "custom"}))
+        self.assertIn(key, adopt["plan"](dest, source, [key])[0]["conflicts"])
 
     def test_graph(self):
         render = self.load("graph", "graph/render.py")["render"]

@@ -270,6 +270,37 @@ def inspect_bundle(folder, formats, forbidden):
             screen(f.read_text(), forbidden)
 
 
+def local_scenes(doc, folder):
+    """仅为内置演示场景复制包内资源，绝不读取正文中的文件路径。"""
+    allowed = {
+        "orders": {"partial", "failure", "timeout"},
+        "shop": {"late", "sold", "price"},
+        "article": {"direct", "missing"},
+    }
+    scenes = {}
+    for key, row in doc["items"].items():
+        for match in re.finditer(
+            r"(?:场景\s+|\]\((?:\.\./prototype/|prototype/)?)(orders|shop|article)\.html(?:\?case=([a-z]+))?(?=[\s。），)、]|$)",
+            row["body"],
+        ):
+            name, case = match.groups()
+            if case and case not in allowed[name]:
+                continue
+            source = ASSETS / "prototype" / (name + ".html")
+            if not source.is_file() or source.is_symlink():
+                continue
+            target = folder / "prototype" / source.name
+            target.parent.mkdir(exist_ok=True)
+            target.write_text(
+                source.read_text().replace("../handoff/bridge.woff2", "../bridge.woff2")
+            )
+            url = "prototype/" + source.name + ("?case=" + case if case else "")
+            scenes.setdefault(key, [])
+            if url not in scenes[key]:
+                scenes[key].append(url)
+    return scenes
+
+
 def publish(source, draft, out, *, formats=(), approved=(), audience=None, policy=None):
     original = parse(source, draft)
     scoped = audience in ("external", "review")
@@ -294,7 +325,13 @@ def publish(source, draft, out, *, formats=(), approved=(), audience=None, polic
         if scoped and list(doc["items"]) != policy["items"]:
             raise ValueError("派生范围不符")
         body = json.dumps(doc, ensure_ascii=False).replace("<", "\\u003c")
-        page = (ASSETS / "product/reader.html").read_text().replace("__DATA__", body)
+        scenes = {} if scoped else local_scenes(doc, tmp)
+        page = (
+            (ASSETS / "product/reader.html")
+            .read_text()
+            .replace("__SCENES__", json.dumps(scenes))
+            .replace("__DATA__", body)
+        )
         for name in ("bridge.woff2", "OFL.txt"):
             shutil.copyfile(ASSETS / "handoff" / name, tmp / name)
         (tmp / "index.json").write_text(body)

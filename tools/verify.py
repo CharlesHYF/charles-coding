@@ -51,12 +51,12 @@ SUITES = {
         "777ca188503f028d85ceedf7eaad6cd9640fd55d834543be1dbbee51e57baca3",
     ),
     "test_sync": (
-        10,
-        "a5b47a9b8b99fedf2ffc12eb561cb376247e5f404acc79ceeb97d0bb17056f69",
+        11,
+        "18b63babbd4ba7fe958f64cabfb457247bc45ab58c9860df0ccf33190f05a45b",
     ),
     "test_toolkit": (
-        7,
-        "fe7b788a1126569d875e8c3dab9fe10fc8719abf45a5e5c7f99a11537aa66ab9",
+        8,
+        "03b92dbc3c0a235127e18c74ae328e58f792ae98ccd6784dfaa9467adf654889",
     ),
     "test_remediation": (
         8,

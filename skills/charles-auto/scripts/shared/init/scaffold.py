@@ -117,7 +117,23 @@ class Check(unittest.TestCase):
         test = "go test -count=1 ./..."
         dev = "go run ."
     elif stack == "fastapi":
-        files["requirements.txt"] = "fastapi\nuvicorn\nhttpx"
+        files["requirements.txt"] = """annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+click==8.5.1
+fastapi==0.168.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.22
+opentelemetry-api==1.46.1
+pydantic==2.14.4
+pydantic_core==2.50.5
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.57.0"""
         files["main.py"] = (
             'from fastapi import FastAPI\napp=FastAPI()\n@app.get("/health")\ndef health(): return {"status":"ok"}'
         )
@@ -333,10 +349,9 @@ def scaffold(target, stack, name, ci=False, docker=False):
         {
             "AGENTS.md": "先确认范围，新模块文档评审后实现。交付前实跑 make verify。禁止提交凭据。",
             "README.md": f"# {name}\n\n{stack} 工程。运行 make setup 准备工具，make verify 构建和测试，make dev 启动。钩子在获准后以 git config core.hooksPath .githooks 注册。依赖安装完成后核验并提交锁文件。make format 仅处理清单内源码的换行和文件尾空白，Go、Rust 另用原生格式化工具。",
-            ".gitignore": ".env\n.env.*\n!.env.example\n.venv/\n__pycache__/\n*.pyc\n.DS_Store\n.idea/\n.vscode/\n.charles/runs/\nnode_modules/\n.next/\n.gradle/\nvolumes/\n*.log\n/target/\n/dist/\n/build/\n/app",
+            ".gitignore": ".env\n.env.*\n!.env.example\n!.env.*.example\n.venv/\n__pycache__/\n*.pyc\n.DS_Store\n.idea/\n.vscode/\n.charles/local.yaml\n.charles/cache/\n.charles/backups/\n.charles/runs/\nnode_modules/\n.next/\n.gradle/\nvolumes/\n*.log\n/target/\n/dist/\n/build/\n/app",
             ".editorconfig": "root = true\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true",
             ".gitattributes": "* text=auto eol=lf",
-            ".charles/project.yaml": f"name: {name}\nstack: {stack}",
             ".githooks/commit-msg": r"""#!/usr/bin/env python3
 import re
 import sys
@@ -428,6 +443,7 @@ clean:
 """,
         }
     )
+    cache = None
     if ci:
         files[".github/pull_request_template.md"] = (
             "## 目标与范围\n\n## 验证及证据\n\n## 风险与回退"
@@ -459,6 +475,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    name: ci
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -466,6 +483,14 @@ jobs:
         with:
           persist-credentials: false
 """
+            + (
+                """      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+"""
+                if stack in ("python-cli", "fastapi")
+                else ""
+            )
             + (
                 """      - uses: actions/setup-node@v6
         with:
@@ -530,6 +555,28 @@ jobs:
         condition: service_healthy
     command: ["redis-cli", "-h", "cache", "ping"]"""
         files[".env.example"] = "APP_ENV=dev\nINSTANCE=default"
+    kind = (
+        "cli"
+        if stack.endswith("-cli")
+        else "web"
+        if stack in {"react", "vue", "next", "static"}
+        else stack
+        if stack in {"skill", "toolkit", "android"}
+        else "service"
+    )
+    files[".charles/project.yaml"] = json.dumps(
+        {
+            "name": name,
+            "stack": stack,
+            "kind": kind,
+            "defaultBranch": "main",
+            "mergeStrategy": "squash",
+            "ci": ci,
+            "cache": cache,
+            "dockerCache": docker,
+        },
+        indent=2,
+    )
     target.mkdir()
     for key, text in files.items():
         path = target / key

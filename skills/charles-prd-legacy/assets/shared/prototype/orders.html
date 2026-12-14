@@ -14,6 +14,9 @@ main{max-width:1220px;margin:auto;padding:34px 3.5vw}h1{font-size:24px;letter-sp
 #rows{max-height:45vh;overflow:auto}#note{margin-top:14px}
 @media(max-width:740px){td small.party{display:block;white-space:normal}dialog{max-width:94vw}#rows{max-height:34vh}}
 @media(min-width:741px){td small.party{display:none}}
+#rows .line span,td:nth-child(2){overflow-wrap:anywhere;min-width:0}
+#warning,.action,#note{overflow-wrap:anywhere}dialog{max-height:90vh;overflow:auto}
+@media(max-width:740px){.filters{flex-wrap:wrap}.tools input{min-width:0}.action{flex-wrap:wrap}td:last-child{white-space:normal;overflow-wrap:anywhere}#rows .line{flex-wrap:wrap}}
 </style>
 <header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#255ce5"/><path d="M6 12l10-5 10 5-10 5zm0 7 10 5 10-5" stroke="white" fill="none" stroke-width="2.5" stroke-linejoin="round"/></svg>栈桥采购</div><span>工作台　 /　采购管理　 /　订单</span><select id="role" aria-label="当前角色"><option>审批岗</option><option>采购岗</option></select></header>
 <main><div class="line"><h1>订单管理</h1><button id="reset">重置样例</button></div><p>查看采购进度，处理待审批和处理中的订单。</p>
@@ -26,7 +29,7 @@ main{max-width:1220px;margin:auto;padding:34px 3.5vw}h1{font-size:24px;letter-sp
 <script>
 const $=id=>document.getElementById(id), fmt=n=>'¥'+(n/100).toFixed(2),states=['待审批','处理中','已完成','已作废'],cfg=new URLSearchParams(location.search);
 const seed=[['青禾纸品',12830,0],['松林文具',7170,1],['明川印务',84000,2],['野岸设计',32100,0],['松林文具',156000,2],['明川印务',62000,1],['青禾纸品',121000,3],['知行家居',78900,0],['千岛包装',22050,1],['青禾纸品',68100,2],['野岸设计',28500,0],['千岛包装',148900,3]];
-let orders,selected=new Set(),filter=-1,page=0,batch=[],pending=false,unknown=false,scenario;
+let revision=0,orders,selected=new Set(),filter=-1,page=0,batch=[],pending=false,unknown=false,scenario;
 const can=o=>o.s<2&&!o.paid&&!o.unknown&&$('role').selectedIndex===0;
 const total=items=>fmt(items.reduce((n,o)=>n+o.amount,0));
 function draw(){
@@ -37,12 +40,14 @@ function draw(){
  $('list').innerHTML=visible.map(o=>'<tr><td><input type="checkbox" aria-label="选择 '+o.id+'" data-id="'+o.i+'" '+(can(o)?'':'disabled ')+(selected.has(o)?'checked':'')+'></td><td>'+o.id+'<small>'+o.date+'</small><small class="party">'+o.name+' · '+(o.paid?'已付款':'未付款')+'</small></td><td>'+o.name+'</td><td>'+(o.paid?'已付款':'未付款')+'</td><td><span class="pill s'+o.s+'">'+(o.unknown?'结果未知':states[o.s])+'</span></td><td>'+fmt(o.amount)+'</td></tr>').join('')||'<tr><td colspan="6">没有匹配订单，试试清空筛选</td></tr>';
  $('all').disabled=!allowed.length;$('all').checked=allowed.length>0&&allowed.every(o=>selected.has(o));$('all').indeterminate=!$('all').checked&&allowed.some(o=>selected.has(o));
  $('all').onchange=()=>{allowed.forEach(o=>$('all').checked?selected.add(o):selected.delete(o));draw();};
+ $('check').hidden=$('role').selectedIndex!==0||!orders.some(o=>o.unknown);
  $('bar').hidden=$('role').selectedIndex!==0;$('bar').style.display=$('bar').hidden?'none':'flex';
  $('sum').innerHTML='已选 '+selected.size+' 笔　合计 <strong>'+total([...selected])+'</strong>';
  $('cancelOrders').disabled=!selected.size;$('page').textContent='第 '+(page+1)+' / '+Math.max(1,Math.ceil(shown.length/7))+' 页';
  $('prev').disabled=!page;$('next').disabled=(page+1)*7>=shown.length;
 }
 function reset(){
+ revision++;
  orders=seed.map(([name,amount,s],i)=>({name,amount,s,i,paid:s===2,id:'PO-202612-'+(1058-i),date:'12 月 '+(14-i)+' 日'}));
  unknown=false;$('check').hidden=true;page=0;filter=-1;selected.clear();$('role').selectedIndex=0;$('search').value='';scenario=cfg.get('case');$('note').textContent='已付款订单需要先退款。切换页面或筛选将清空选择。';draw();
 }
@@ -50,7 +55,12 @@ function navigate(n){page=n;selected.clear();draw()}
 $('list').onchange=e=>{const o=orders[e.target.dataset.id];if(can(o)){e.target.checked?selected.add(o):selected.delete(o);draw();$('list').querySelector('[data-id="'+o.i+'"]').focus()}};
 $('tabs').onclick=e=>{if(e.target.dataset.filter){filter=+e.target.dataset.filter;navigate(0);$('tabs').querySelector('.active').focus()}};
 $('clear').onclick=()=>{filter=-1;$('search').value='';navigate(0)};
-$('prev').onclick=()=>navigate(page-1);$('next').onclick=()=>navigate(page+1);$('role').onchange=$('search').oninput=()=>navigate(0);$('reset').onclick=reset;
+$('prev').onclick=()=>navigate(page-1);$('next').onclick=()=>navigate(page+1);$('role').onchange=()=>{
+ revision++;if(pending){batch.forEach(o=>o.unknown=true);$('check').hidden=false}
+ pending=$('cancel').disabled=$('submit').disabled=false;
+ $('modal').close();batch=[];$('rows').replaceChildren();$('warning').textContent='';
+ $('note').textContent='';$('search').value='';filter=-1;navigate(0)
+};$('search').oninput=()=>navigate(0);$('reset').onclick=reset;
 function review(error=''){
  $('rows').innerHTML=batch.map(o=>'<div class="line"><span>'+o.id+'</span><b>'+fmt(o.amount)+'</b></div>').join('')+'<div class="line">共 '+batch.length+' 笔<b>'+total(batch)+'</b></div>';
  $('warning').textContent=error;$('submit').textContent=error?'重试失败项':'确认作废';
@@ -59,10 +69,11 @@ $('cancelOrders').onclick=()=>{batch=[...selected].filter(can);if(!batch.length)
 $('cancel').onclick=()=>$('modal').close();$('modal').oncancel=e=>{if(pending)e.preventDefault()};
 $('modal').onclose=()=>{if(selected.size)$('cancelOrders').focus();else $('search').focus()};
 $('submit').onclick=async()=>{
- if(pending||!batch.length||!batch.every(can))return;
- pending=$('cancel').disabled=$('submit').disabled=true;
+ if(!$('modal').open||pending||!batch.length||!batch.every(can))return;
+ const token=revision;pending=$('cancel').disabled=$('submit').disabled=true;
  $('warning').textContent='正在处理…';
  await new Promise(r=>setTimeout(r,scenario==='timeout'?10100:350));
+ if(token!==revision)return;
  const failed=batch.filter((o,i)=>scenario==='failure'||(scenario==='partial'&&i===batch.length-1));
  unknown=scenario==='timeout';$('check').hidden=!unknown;
  batch.forEach(o=>{if(unknown)o.unknown=true;else if(!failed.includes(o))o.s=3;if(!failed.includes(o))selected.delete(o)});
@@ -71,6 +82,7 @@ $('submit').onclick=async()=>{
  if(failed.length){batch=failed;review('以上订单状态同步失败，其他订单未受影响。请重试或稍后核对。')}else $('modal').close()
 };
 $('check').onclick=()=>{
+ if($('role').selectedIndex!==0)return;
  const waiting=orders.filter(o=>o.unknown);
  if(!waiting.length)return;
  for(const o of waiting){o.unknown=false;o.s=3}

@@ -122,6 +122,26 @@ async function check(browser, width) {
   await focus("open");
   assert(await p.isHidden("#extra"));
   await open("reader");
+  await p.fill("input", "AC-001");
+  await p.press("input", "Enter");
+  await p.waitForSelector("#AC-001:target:focus");
+  await p.click("#AC-001 .tool");
+  assert.match(
+    await p.inputValue("#feedback textarea"),
+    /order-launch.*reader.html#AC-001/s,
+  );
+  await p.keyboard.press("Escape");
+  await p.click("#clear");
+  const popup = p.waitForEvent("popup");
+  await p.click("#Task-001 a.scene");
+  const scenePage = await popup;
+  await scenePage.waitForSelector("#role");
+  assert.match(scenePage.url(), /prototype\/orders\.html\?case=partial$/);
+  assert.equal(
+    await scenePage.locator("#role").evaluate((e) => e.selectedIndex),
+    0,
+  );
+  await scenePage.close();
   await p.fill("input", "200.00");
   await p.press("input", "Enter");
   await p.waitForSelector("#AC-001:target:focus");

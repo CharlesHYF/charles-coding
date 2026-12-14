@@ -60,6 +60,30 @@ def inventory(root):
     return state, records
 
 
+def project_fields(data, desired, old, mode):
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("项目配置字段重复")
+        return obj
+
+    def encode(item):
+        return (json.dumps(item, indent=2, allow_nan=False) + "\n").encode()
+
+    current = json.loads(data, object_pairs_hook=unique)
+    template = json.loads(raw(desired), object_pairs_hook=unique)
+    if not isinstance(current, dict) or not isinstance(template, dict):
+        raise TypeError("配置格式待核对")
+    managed = {k: current[k] for k in template if k in current}
+    if not old or set(managed) != set(template) or digest(encode(managed)) != old:
+        raise ValueError("项目配置未登记或受管字段已手改")
+    if managed == template:
+        return [base64.b64encode(data).decode(), mode], old
+    return [base64.b64encode(encode(current | template)).decode(), mode], digest(
+        encode(template)
+    )
+
+
 def merge(key, current, desired, old):
     if current is None:
         if old:
@@ -68,6 +92,8 @@ def merge(key, current, desired, old):
     data = raw(current)
     if old and digest(data) == old:
         return [desired[0], current[1]], digest(raw(desired))
+    if key == ".charles/project.yaml":
+        return project_fields(data, desired, old, current[1])
     if key not in MIXED or (old and not old.startswith("block:")):
         raise ValueError("非受管或文件已手改")
     begin, end = MIXED[key]
@@ -113,7 +139,7 @@ def plan(root, template, keys):
         before = read(path(root, key))
         try:
             after, managed[key] = merge(key, before, incoming, managed.get(key))
-        except ValueError as exc:
+        except (ValueError, TypeError) as exc:
             conflicts[key] = str(exc)
             continue
         if before != after:

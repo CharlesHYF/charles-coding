@@ -119,7 +119,13 @@ def plan(root, packages, remove, selected):
             validate(path)
             before = tx.read(root, path)
             after = wanted.get(path)
-            require(before is None or path in owned, f"用户文件冲突 {root / path}")
+            if path in owned:
+                require(
+                    tx.signature(before) == files[path],
+                    f"清单核对后已变化 {root / path}",
+                )
+            else:
+                require(before is None, f"用户文件冲突 {root / path}")
             if before != after:
                 changes.append((path, before, after))
             if after:

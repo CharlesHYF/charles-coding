@@ -3,7 +3,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from tools.resources import transaction as tx
 from tools.sync import CLIENTS, INDEX, PENDING, sync, targets
 
 
@@ -39,6 +41,33 @@ class Sync(unittest.TestCase):
             sync(self.roots, {}, remove=True)
         self.assertTrue((self.root / "charles-test/SKILL.md").exists())
         self.assertEqual(user.read_text(), "user")
+
+    def test_edit_after_inventory(self):
+        key = "charles-mode/SKILL.md"
+        for remove in (True, False):
+            with self.subTest(remove=remove):
+                target = self.home / ("uninstall" if remove else "upgrade")
+                sync([target], self.files)
+                original = (target / INDEX).read_bytes()
+                read = tx.read
+                count = 0
+
+                def edit(root, path, read=read):
+                    nonlocal count
+                    if path == key:
+                        count += 1
+                        if count == 2:
+                            (root / key).write_bytes(b"user edit")
+                    return read(root, path)
+
+                packages = (
+                    {} if remove else {"charles-mode": {key: (b"updated", 0o644)}}
+                )
+                with patch.object(tx, "read", edit), self.assertRaises(ValueError):
+                    sync([target], packages, skill="charles-mode", remove=remove)
+                self.assertEqual((target / key).read_bytes(), b"user edit")
+                self.assertEqual((target / INDEX).read_bytes(), original)
+                self.assertFalse((target / PENDING).exists())
 
     def test_undo(self):
         sync(self.roots, self.files)
