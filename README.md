@@ -2,7 +2,9 @@
 <p align="center">把需求、编码与验证放在同一套 Skill 工具包中。</p>
 
 ## 当前阶段
-已引入原版快照并整理需求，尚未发布新版入口。请先看 [现状审查](docs/audit.md)、[编码方案](docs/modules/toolkit.md) 和 [PRD 方案](docs/modules/prd.md)。本仓库未替换本机已安装的 Skill。
+[全局需求](docs/modules/toolkit.md)和[技术架构与实施方案](docs/modules/architecture.md)已定稿。当前进入 [M0 实施准备](docs/modules/m0.md)，可查阅[迁移台账](docs/m0/migration.csv)、[验收追溯表](docs/m0/acceptance.csv)及[可行性与成本验证计划](docs/m0/validation.md)。新版入口尚未实现或发布，本仓库未替换本机已安装的 Skill。
+
+历史问题见[现状审查](docs/audit.md)，产品需求与原型约定见 [PRD 方案](docs/modules/prd.md)。
 
 ## 已确认的设计
 charles-coding 只作项目名。编码与 PRD 各场景独立调用。[公共规范与同步方案](docs/modules/sync.md) 约定通过 make 将一份公共规范分发到各入口。日常调用默认由单 Agent 完成。只有显式调用 `charles-auto` 才启动 多 Agent 编排。PRD 先重做交互原型，再重做需求阅读页。本仓库运行本地验证和 GitHub Actions CI。

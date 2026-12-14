@@ -1,6 +1,6 @@
 # charles-coding 技术架构与实施方案
 
-2026-12-14 · **Charles 已确认 A01 至 A20 全部采用 B，[首审](../reviews/architecture.md) R1、R2 已选 B，R3 至 R9 已采纳。修订稿待 Charles 定稿。尚未批准实施。** 基于[全局定稿](toolkit.md)、[同步与分发](sync.md)、[PRD 公约](prd.md)及[全局复审](../reviews/toolkit-consistency-recheck.md)。下文目录、命令执行方式和验证计划均为设计。评审意见见第九节。
+2026-12-14 · **Charles 已确认 A01 至 A20 全部采用 B，[首审](../reviews/architecture.md) R1、R2 已选 B，R3 至 R9 已采纳。技术架构与实施方案已正式定稿。已进入 [M0 实施准备](m0.md)，尚未授权编码。** 基于[全局定稿](toolkit.md)、[同步与分发](sync.md)、[PRD 公约](prd.md)及[全局复审](../reviews/toolkit-consistency-recheck.md)。下文目录、命令执行方式和验证计划均为设计。评审意见见第九节。
 
 ## 一、已确认的技术选择
 
