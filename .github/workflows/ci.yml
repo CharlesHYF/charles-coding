@@ -37,9 +37,9 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          a2274bd6e199a0fd470599e9d225174d1590ee8ae5f53dbd7ff4ace7d8d39f10  tools/verify.py
+          5c2d5452cf040e83ae26ab719e07eedcc89e9abab3feda11d9444344c256c358  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
-          464359290f0540064f6926615f9fa35db397574d920972513d763ad24e2f17e1  Makefile
+          5148bb78ac080dd30192303319d90e2e449f500dd78d6847edfe41b5619a8015  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
           CHECKS
       - name: 准备锁定的 YAML 校验器

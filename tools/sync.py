@@ -22,25 +22,20 @@ from .resources.verification import compare
 CLIENTS = ("agents", "codex", "claude", "cursor", "gemini", "trae", "rovodev")
 INDEX = ".charles-coding.json"
 PENDING = ".charles-coding.pending"
-OLD = {
-    "coding-new-project": "init",
-    "coding-legacy-project": "init",
-    "coding-new-feature": "feature",
-    "coding-bugfix": "debug",
-    "coding-refactor": "refactor",
-    "coding-review": "review",
-    "coding-standards": "公共规范",
-    "coding": "auto",
-    "coding-graph": "graph",
-    "prd-new-product": "prd-new",
-    "new-product": "prd-new",
-    "legacy-prd": "prd-legacy",
-    "prd-legacy": "prd-legacy",
-    "prd-review": "prd-review",
-    "prd-add-feature": "prd-update",
-    "prd-next-version": "prd-update",
-    "prd-standards": "公共规范",
-}
+
+
+def aliases():
+    """与单独安装的 mode 共用旧名解释，映射不参与写入目标选择。"""
+    guide = Path(__file__).resolve().parents[1] / "standards/mode/03.md"
+    result = {}
+    for row in guide.read_text().split("### 旧名迁移提示")[-1].splitlines():
+        if row.startswith("| charles-"):
+            _, old, new, _ = row.split("|")
+            old, new = old.strip(), new.strip()
+            require(old not in result and new in (*NAMES, "公共规范"), "旧称映射异常")
+            result[old] = new.removeprefix("charles-")
+    require(len(result) == 17, "缺少旧称映射")
+    return result
 
 
 def targets(home, target=None):
@@ -107,10 +102,9 @@ def inventory(root):
 def plan(root, packages, remove, selected):
     old, files, dirs = inventory(root)
     legacy = {
-        f"charles-{k}": v
-        for k, v in OLD.items()
-        if os.path.lexists(root / ("charles-" + k))
-        and not any(p.startswith("charles-" + k + "/") for p in files)
+        k: v
+        for k, v in aliases().items()
+        if os.path.lexists(root / k) and not any(p.startswith(k + "/") for p in files)
     }
     changes = []
     previous = set(dirs)

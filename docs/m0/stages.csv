@@ -25,3 +25,7 @@ ALLa,S02 S04 S07 X09,全入口,每个入口首次交付及最终十四项,各自
 ALLc,S01,全量同步,临时 HOME 与真实全集,M7,完整同步结论,默认同步幂等及规则变更前后逐包摘要,未执行
 ALLb,T05,对照,已获调用授权且可计量,M7,节省声明,冻结条件与逐轮结果或未知说明,未执行
 ENDa,S02 S04 S07 X01 X09,清理,无历史依赖最终候选,M8 删除前及清理后,清理和最终放行,独立恢复比对及完整重建安装卸载回归与 CI,未执行
+R01a,I13 I16 I21,R01,本地临时工程，仅测试生成钩子和静态工作流,R01复验,对应能力放行,test_remediation.py test_hooks、test_refspec，未推送,未执行
+R01b,TS06 TS32 TS50 X01,R01,合成矩阵与阶段回执，不代表平台执行,R01复验,对应能力放行,test_remediation.py test_ci 及 test_evidence.py test_ts32_ts33_x01,未执行
+R01c,S03 S05 S06 X08,R01,临时目录重叠批次和中断，无真实客户端写入,R01复验,对应能力放行,test_remediation.py test_overlap、test_marker_failure、test_confirmed_cleanup,未执行
+R01d,PL32 PV43,R01,内部模拟值及临时评审包，未实际外发,R01复验,对应能力放行,test_remediation.py test_scope、test_bundle_tamper 及 r01-r02.md 导出核对,未执行
