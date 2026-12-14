@@ -2,7 +2,7 @@
 <p align="center">把需求、编码与验证放在同一套 Skill 工具包中。</p>
 
 ## 当前阶段
-[全局需求](docs/modules/toolkit.md)、[技术架构](docs/modules/architecture.md)、[M0 实施准备](docs/modules/m0.md)和 [M1.1 资源构建与生成差异](docs/modules/m1.1.md)已定稿。已实现 B01 清单解析和 B02 资源生成与差异管理。14 个入口均处于规划状态，正式构建写入零项。可查阅[迁移台账](docs/m0/migration.csv)、[验收追溯表](docs/m0/acceptance.csv)和[验证计划](docs/m0/validation.md)。
+[全局需求](docs/modules/toolkit.md)、[技术架构](docs/modules/architecture.md)、[M0 实施准备](docs/modules/m0.md)和 [M1.1 资源构建与生成差异](docs/modules/m1.1.md)已定稿。已实现 B01 清单解析、B02 资源生成与差异管理和 B03 独立校验。14 个入口均处于规划状态，正式构建写入零项。可查阅[迁移台账](docs/m0/migration.csv)、[验收追溯表](docs/m0/acceptance.csv)和[验证计划](docs/m0/validation.md)。
 
 ## 预览与构建公共副本
 
@@ -15,7 +15,7 @@
 | `make build` | 预检通过后更新受管 shared 文件，保留私有内容、原始规范和 Git 暂存区 |
 | `make`、`make sync`、`make uninstall` | 同步尚未开放，返回非零，不写入客户端 |
 
-当前用例通过临时 Git 仓库验证实际生成，详见 [B02 验证记录](docs/m0/b02.md)。B03 的独立校验尚未开放。构建不会自行安装依赖、修改版本或发布。
+当前用例通过临时 Git 仓库验证实际生成，详见 [B02 验证记录](docs/m0/b02.md)。构建不会自行安装依赖、修改版本或发布。
 
 发生中断时保留本地忽略区 `.charles-coding/b02.json`。回到原工作区、原分支及原提交后运行 `make build`，先恢复未确认事务，再重新预检。若发现人工修改，保留现场和备份，核实冲突后再处理。不要直接删除记录或将其提交。
 
@@ -38,6 +38,22 @@ python3 -m venv .venv
 
 历史问题见[现状审查](docs/audit.md)，产品需求与原型约定见 [PRD 方案](docs/modules/prd.md)。
 
+## 独立校验
+
+在仓库根目录运行下列命令。默认优先选择 `.venv/bin/python`，也可用 `PYTHON=路径` 指定已安装锁定依赖的解释器。
+
+```bash
+make verify
+make verify SNAPSHOT=staged
+make verify SNAPSHOT=commit REV=HEAD FORMAT=json
+```
+
+默认检查工作区，列出范围内的未跟踪和忽略路径。暂存区取完整索引，提交校验接受 HEAD 或固定提交编号。后两种模式按 Git 对象提取工具、测试、样本和资源。未暂存的修复不会进入候选。若运行中输入发生变化，请对新对象重新校验。
+
+每组在独立临时目录运行。校验不会先执行写回构建、自动安装依赖或修改暂存区。校验会运行候选代码，临时目录不提供安全沙箱，请只运行已授权的可信候选。外层调度器来自当前工作区，调整测试集合或依赖锁时须独立复核 [批准的测试身份和锁摘要](tools/verify.py)。
+
+默认输出中文摘要，`FORMAT=json` 输出一份含输入摘要、各组结果和未验证范围的报告。非零退出时先检查缺件、差异或阻塞组。当前只验证规划集合与隔离样本，详见 [B03 验证记录](docs/m0/b03.md)。
+
 ## 已确认的设计
 charles-coding 只作项目名。编码与 PRD 各场景独立调用。[公共规范与同步方案](docs/modules/sync.md) 约定通过 make 将一份公共规范分发到各入口。日常调用默认由单 Agent 完成。只有显式调用 `charles-auto` 才启动 多 Agent 编排。PRD 先重做交互原型，再重做需求阅读页。本仓库运行本地验证和 GitHub Actions CI。
 
@@ -53,12 +69,12 @@ charles-coding 只作项目名。编码与 PRD 各场景独立调用。[公共�
 | [PRD](baseline/prd/) | charles-prd-skill 本地 main，含两笔未推送提交 | 5bb41ea160678a2546aaafdae7c0c648bbd3fefe |
 
 ## 持续集成
-[GitHub Actions](.github/workflows/ci.yml) 在推送到 main 或 feature/*、提交 PR 和手动触发时运行。B01–B02、Coding 4.0、Coding 5.0、编排与绘图、PRD、ShellCheck 六组检查并行执行。同一 Git 引用的新运行取消旧运行。独立检查失败后其他组继续执行。
+[GitHub Actions](.github/workflows/ci.yml) 在推送到 main 或 feature/*、提交 PR 和手动触发时运行。B01–B03、Coding 4.0、Coding 5.0、编排与绘图、PRD、ShellCheck 六组检查并行执行。同一 Git 引用的新运行取消旧运行。独立检查失败后其他组继续执行。
 
-PRD 按 tools/package-lock.json 缓存 npm 下载包，每次用 npm ci 按锁文件安装。B01 按 packaging/requirements.txt 缓存 pip 下载，每次核对依赖摘要并实跑测试。测试结果不进入缓存。
+PRD 按 tools/package-lock.json 缓存 npm 下载包，每次用 npm ci 按锁文件安装。资源作业按 packaging/requirements.txt 缓存 pip 下载，每次核对依赖摘要及实际检出提交，并对该提交运行独立校验。测试结果不进入缓存。
 
 ## 本地验证
-先运行上面的 B01 与 B02 检查，再从仓库根目录运行下列历史回归与静态检查。编排测试使用模拟 Agent。
+先准备上述依赖并运行 `make verify`，再从仓库根目录运行下列历史回归与静态检查。编排测试使用模拟 Agent。
 
 ```bash
 set -e

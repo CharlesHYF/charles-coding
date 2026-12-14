@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   resources:
-    name: B01–B02 资源解析与构建
+    name: M1.1 资源构建与独立校验
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -27,18 +27,14 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: packaging/requirements.txt
-      - name: 核对正式规划集合
-        run: python -B -S -m tools.resources
       - name: 准备锁定的 YAML 校验器
-        if: ${{ !cancelled() }}
         run: >-
           python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt
-      - name: 实跑隔离样本与反例
+      - name: 校验实际检出组合并运行 B01–B03
         if: ${{ !cancelled() }}
-        run: python -B -m unittest discover -s tests/contracts -p test_resources.py -v
-      - name: 实跑差异、手改保护与事务恢复
-        if: ${{ !cancelled() }}
-        run: python -B -m unittest discover -s tests/contracts -p test_build.py -v
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          make verify SNAPSHOT=commit REV="$GITHUB_SHA" FORMAT=json
 
   coding:
     name: Coding ${{ matrix.version }}
