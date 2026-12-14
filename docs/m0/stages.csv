@@ -35,3 +35,10 @@ R03c,D03 D16 D40 D41,R03,双线程订单和通知、恢复权限判定，无生�
 R03d,RF16 RF24 RF44,R03,双调用方合成行为及适配层移除条件,R03复验,对应能力放行,test_refactor,未执行
 R03e,RV37 RV38 RV46 RV47,R03,临时 Git 及合成评论回执,R03复验,对应能力放行,test_review_candidates,未执行
 R03f,TS04 TS13 TS22 TS31 TS46 TS49 TS50,R03,本地多应用、原生回执、缓存及阶段结果,R03复验,对应能力放行,test_delivery、test_native、test_missing_case、test_evidence.py 与 test_execute.py,未执行
+R04a,GR28 GR29 GR55,R04,节点与边顺序、条件、漏边和围栏语言变更,R04复验,对应能力放行,test_delivery.py test_edges、test_fences,未执行
+R04b,P03 PT28 PT29 PT30 UI28 CU19 CU20 CU22,R04,离线订单、变价、售罄、文章返回与四档宽度,R04复验,对应能力放行,tests/browser/check.cjs，超时限 390 宽度,未执行
+R04c,P01 P02 P04 PN14 PL42 PU07 PU16 PRV01,R04,四个入口只读检查、观察反查及冻结稿差异,R04复验,对应能力放行,test_delivery.py test_product、test_frozen、test_observation、test_offline,未执行
+R04d,PV04 PV41 PE04 P05,R04,全文检索、离线定位、四份样例编号与金额对照、嵌入字体,R04复验,对应能力放行,tests/browser/check.cjs 及 r04-r06.md 导出记录,未执行
+R05a,MO05 MO15 MO25 MO30 MO35 MO68,R05,结构化交接限制与自动化入口，未测模型理解,R05复验,对应能力放行,test_delivery.py test_limits、test_routes,未执行
+R05b,AU05 AU10 AU25 AU26 AU45 AU50 AU51,R05,合成任务依赖、占用、取消和接管前提,R05复验,对应能力放行,test_delivery.py test_parallel、test_held_cost、test_resume、test_independent,未执行
+R06a,S01 S02 S04 S07,R06,七个临时客户端、独立包及无历史目录检出,R06复验,对应能力放行,r04-r06.md 干净检出、test_sync.py、test_toolkit.py,未执行

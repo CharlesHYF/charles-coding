@@ -55,6 +55,47 @@ jobs:
           fi
           make verify SNAPSHOT=commit REV="$GITHUB_SHA" FORMAT=json
 
+  isolated:
+    name: 无历史目录安装与恢复
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/baseline/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: packaging/requirements.txt
+      - run: >-
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt
+      - name: 核对隔离安装、重复同步和卸载
+        run: |
+          set -eu
+          test ! -e baseline
+          HOME="$(mktemp -d)"
+          export HOME
+          clients=(.agents .codex .claude .cursor .gemini .trae .rovodev)
+          for client in "${clients[@]}"; do mkdir "$HOME/$client"; done
+          make build FORMAT=json > "$RUNNER_TEMP/build.json"
+          git diff --exit-code
+          make acceptance
+          make preview > "$RUNNER_TEMP/plan.json"
+          make sync > "$RUNNER_TEMP/install.json"
+          make sync > "$RUNNER_TEMP/repeat.json"
+          python -c 'import json,sys; rows=json.load(open(sys.argv[1]))["targets"]; assert len(rows)==7 and all(not r["changes"] and len(r["unchanged"])==14 for r in rows)' "$RUNNER_TEMP/repeat.json"
+          for client in "${clients[@]}"; do
+            diff -qr -x .charles-coding.json skills "$HOME/$client/skills"
+          done
+          make uninstall ALL=1 > "$RUNNER_TEMP/remove.json"
+          test -z "$(find "$HOME" -name SKILL.md -print -quit)"
+
   browser:
     name: 离线原型和阅读页
     runs-on: ubuntu-24.04
@@ -110,7 +151,8 @@ jobs:
 
   prd:
     name: PRD
-    runs-on: ubuntu-24.04
+    # 历史脚本使用 BSD sed 的空备份扩展参数。
+    runs-on: macos-15
     timeout-minutes: 15
     defaults:
       run:
@@ -145,7 +187,7 @@ jobs:
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [resources, browser, coding, team, prd, lint]
+    needs: [resources, isolated, browser, coding, team, prd, lint]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

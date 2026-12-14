@@ -105,6 +105,19 @@ printf '%s\n' '{"request":{"intent":"run","task":"orders","authority":"user-requ
 
 确认授权、运行器、隔离和回执状态后，按[执行协议](standards/testing/execution.md)补上 review、ledger 并追加 `--run`。支持工作区、Git 暂存区及指定提交。每次尝试独立创建副本和 HOME，外部资源无法隔离时阻塞相关项。临时目录不提供系统级沙箱。详见 [V02 验证记录](docs/m0/v02.md)。运行后依据[结果与恢复](standards/testing/results.md)核对缺口、覆盖率、阶段限制和断点。
 
+## R04 至 R06 产品、选型和整体复验
+
+[复验范围和限制](docs/m0/r04-r06.md) · [分项证据](docs/m0/evidence.csv) · [云端检查](https://github.com/CharlesHYF/charles-coding/actions)
+
+在仓库外准备浏览器依赖，避免污染工作区校验。设置 CHROME_BIN 为已安装的 Chrome 可执行文件绝对路径。在仓库根目录执行以下命令。输出包含临时预览目录和分辨率结果。
+
+```bash
+demo="$(mktemp -d)"
+cp tests/browser/package*.json "$demo/"
+npm --prefix "$demo" ci --ignore-scripts --prefer-offline --no-audit --no-fund
+NODE_PATH="$demo/node_modules" CHROME_BIN="${CHROME_BIN:?}" node tests/browser/check.cjs "$demo"
+```
+
 ## R03 工程入口复验
 
 [整改设计](docs/modules/r03.md) · [六项复验及限制](docs/m0/r03.md) · [隔离用例](tests/contracts/test_engineering.py)
