@@ -9,5 +9,6 @@
 
 ## 开发与提交
 - 新功能或新模块先在 docs/modules/ 写模块文档，评审通过后再编码。小改、Bug 修复和重构在提交或 PR 中说明豁免原因。
-- 使用 agents/feature/ 分支，作者为 Charles <w1400214654@outlook.com>，禁止 AI 联合署名。
+- agents/feature/* 只在本地开发并保留，不推送同名分支。远端通过 feature/* 开 PR，合并后保留任务分支。单 Agent 要求 CI 通过，自动化模式还需独立验证。
+- 提交作者为 Charles <w1400214654@outlook.com>，禁止 AI 联合署名。
 - baseline/ 仅在迁移期间保留。迁移完成并验证无依赖后删除，不随工具包发布。
