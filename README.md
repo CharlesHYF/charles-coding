@@ -105,6 +105,22 @@ printf '%s\n' '{"request":{"intent":"run","task":"orders","authority":"user-requ
 
 确认授权、运行器、隔离和回执状态后，按[执行协议](standards/testing/execution.md)补上 review、ledger 并追加 `--run`。支持工作区、Git 暂存区及指定提交。每次尝试独立创建副本和 HOME，外部资源无法隔离时阻塞相关项。临时目录不提供系统级沙箱。详见 [V02 验证记录](docs/m0/v02.md)。运行后依据[结果与恢复](standards/testing/results.md)核对缺口、覆盖率、阶段限制和断点。
 
+## R01 与 R02 复验
+
+[整改设计](docs/modules/r01-r02.md) · [复验记录](docs/m0/r01-r02.md) · [行为场景](tests/fixtures/behaviors.json)
+
+```bash
+make acceptance
+.venv/bin/python -B -m tools.acceptance --full
+.venv/bin/python -B -m tools.acceptance --trace /absolute/path/to/trace.json
+```
+
+`make acceptance` 只读核对条款、历史证据、入口与公共规范。使用 --full 输出逐编号 JSON，可在仓库外另存。--trace 输入脱敏事件数组，按实际调用顺序保留所有动作。模拟记录和宿主观察分开核对。轨迹符合预期只说明这次观测匹配，不能自动签收需求。完整合同回归仍用 `make verify`。
+
+同步中断时保留所有目标的 .charles-coding.pending 文件。恢复须使用同一批真实目标。确认前按备份补偿，确认后只清理。升级前先用原同步器处理旧格式中断记录。不要用缩小目标、删除标记或手改摘要的方式跳过恢复。
+
+默认阅读包仅供本地内部使用。评审及外发请遵循[接收范围说明](skills/charles-prd-new/references/shared/product/usage.md)，用 --audience 和 --policy 绑定范围。核对批准条目、实际受限字段、许可和接收者。工具只生成目录，不执行外发。
+
 ## 独立校验
 
 在仓库根目录运行下列命令。默认优先选择 `.venv/bin/python`，也可用 `PYTHON=路径` 指定已安装锁定依赖的解释器。
