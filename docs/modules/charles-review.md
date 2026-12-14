@@ -1,5 +1,5 @@
 # charles-review
-**D01 至 D12 和首轮评审修订已确认，待 Charles 定稿。** 详见[首次需求评审](../reviews/charles-review.md)与[需求复审](../reviews/charles-review-recheck.md)。未授权编码。
+**需求已定稿（2026-12-14）。** Charles 已确认[首次需求评审](../reviews/charles-review.md)修订结果并在[需求复审](../reviews/charles-review-recheck.md)通过后定稿。自复审以来仅更新本段状态。RV01 至 RV48 为验收条件，实际能力以各项验证记录为准。
 
 ## 已确认的共同边界
 按[工具包约定](toolkit.md)审查指定差异，按严重度给出可定位证据。默认只读、单 Agent，只有显式调用 charles-auto 才启动团队。可独立安装，不要求先执行 charles-init 或另行安装 charles-test。公共规范在 standards/ 维护并由 make 按需同步。以下模块链接用于需求追溯，安装后不能依赖本仓库的 docs 或 baseline。
