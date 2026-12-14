@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>订单管理 · 栈桥采购</title>
+<style>
+@font-face{font-family:Bridge;src:url(../handoff/bridge.woff2);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182642;font:14px/1.6 Bridge,sans-serif;font-variant-numeric:tabular-nums}
+header,.line,footer,.tools,.brand,.filters{display:flex;align-items:center;gap:12px}header{background:white;height:66px;padding:0 4vw;border-bottom:1px solid #e5e9f0}.brand{font-weight:750;font-size:18px;letter-spacing:1px;margin-right:22px}svg{width:30px}header span{color:#6c798f}select,input,button{font:inherit;color:inherit;background:white;border:1px solid #dce2eb;border-radius:8px;padding:8px 13px;min-height:38px}button,select,input[type=checkbox]{cursor:pointer}button:disabled{opacity:.42;cursor:default}button:hover:not(:disabled){filter:brightness(.96)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #85acff}header select,.push{margin-left:auto}
+main{max-width:1220px;margin:auto;padding:34px 3.5vw}h1{font-size:24px;letter-spacing:.02em;margin:0}p{margin:4px 0 16px;color:#67758b}.line{justify-content:space-between}.panel{background:white;border:1px solid #e3e8ef;border-radius:15px;box-shadow:0 3px 8px #1c345004;overflow:clip}.tools,footer,.filters{padding:16px 22px;flex-wrap:wrap}footer{border-top:1px solid #e9edf2;color:#63718b}.filters{padding-bottom:0;gap:20px}.filters button{border:none;border-radius:0;min-height:42px;color:#68768a;padding:0 1px}.filters .active{color:#2054ce;box-shadow:inset 0 -3px #2863ee;font-weight:650}input[type=search]{width:285px;max-width:100%}input[type=checkbox]{accent-color:#245eea;width:17px;height:17px;min-height:0;padding:0;vertical-align:middle}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:14px 10px;border-block:1px solid #edf0f6}th{background:#f7f9fc;font-weight:500;color:#68768a;font-size:13px}td:first-child,th:first-child{width:50px;padding-left:18px}td:last-child,th:last-child{text-align:right;padding-right:24px}td:nth-child(2){color:#2257bf;font-weight:500}tr:hover,tr:has(:checked){background:#f2f6ff}.pill{color:#986115;background:#fff5db;padding:3px 9px;font-size:12px;border-radius:6px;white-space:nowrap}.s1{background:#e8f1ff;color:#2259b8}.s2{background:#e3f7ed;color:#157456}.s3{background:#eef0f4;color:#68758b}.danger{color:white;background:#c63547;border:0;font-weight:600}.action{position:sticky;bottom:0;border-top:1px solid #dbe5fc;background:#f1f6ff;padding:13px 22px}.action strong{font-size:17px;color:#2156ca}dialog{width:min(450px,94vw);color:inherit;border:none;border-radius:16px;padding:24px;box-shadow:0 16px 70px #24345435}dialog::backdrop{background:#0b192d63}h2{margin:0 0 8px;font-size:18px}#rows>div{padding:10px 0;border-bottom:1px solid #e8ecf5}#warning{color:#ad3040;margin:12px 0}#note{color:#1a6884;min-height:28px}small{display:block;color:#758196;font-weight:400}.right{justify-content:flex-end}
+@media(max-width:740px){header span,th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}header{padding:0 12px}.brand{margin:0;font-size:16px;gap:6px}main{padding:22px 10px}.filters,.tools,footer,.action{padding:12px;gap:9px}.tools input{width:100%}th,td{padding:14px 3px;font-size:12px}td:nth-child(2){overflow-wrap:anywhere}td:first-child,th:first-child{width:28px;padding-left:4px}td:last-child,th:last-child{padding-right:8px;white-space:nowrap}.pill{padding:3px 5px}button,select{min-height:44px;padding:7px 10px}input[type=checkbox]{width:20px;height:20px}h1{font-size:21px}.action{position:sticky;bottom:0}.panel{overflow:clip}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#255ce5"/><path d="M6 12l10-5 10 5-10 5zm0 7 10 5 10-5" stroke="white" fill="none" stroke-width="2.5" stroke-linejoin="round"/></svg>栈桥采购</div><span>工作台　 /　采购管理　 /　订单</span><select id="role" aria-label="当前角色"><option>审批岗</option><option>采购岗</option></select></header>
+<main><div class="line"><h1>订单管理</h1><button id="reset">重置样例</button></div><p>查看采购进度，处理待审批和处理中的订单。</p>
+<section class="panel"><div class="filters" id="tabs"></div><div class="tools"><input type="search" id="search" placeholder="搜索订单号或供应商" aria-label="搜索订单"><button id="clear">清空筛选</button><span id="count" class="push"></span></div>
+<table><thead><tr><th><input id="all" type="checkbox" aria-label="全选本页可处理订单"></th><th>采购单号</th><th>供应商</th><th>付款情况</th><th>状态</th><th>订单金额</th></tr></thead><tbody id="list"></tbody></table>
+<footer><span id="page"></span><button id="prev" class="push">上一页</button><button id="next">下一页</button></footer>
+<div id="bar" class="line action"><div id="sum"></div><button class="danger" id="cancelOrders">批量作废</button></div></section>
+<p role="status" id="note"></p></main>
+<dialog id="modal" aria-labelledby="heading"><h2 id="heading">确认作废订单？</h2><p>作废后无法恢复，请核对以下采购单。</p><div id="rows"></div><div role="alert" id="warning"></div><div class="line right"><button autofocus id="cancel">取消</button><button id="submit" class="danger">确认作废</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>'¥'+(n/100).toFixed(2),states=['待审批','处理中','已完成','已作废'],cfg=new URLSearchParams(location.search);
+const seed=[['青禾纸品',12830,0],['松林文具',7170,1],['明川印务',84000,2],['野岸设计',32100,0],['松林文具',156000,2],['明川印务',62000,1],['青禾纸品',121000,3],['知行家居',78900,0],['千岛包装',22050,1],['青禾纸品',68100,2],['野岸设计',28500,0],['千岛包装',148900,3]];
+let orders,selected=new Set(),filter=-1,page=0,batch=[],pending=false,unknown=false,scenario;
+const can=o=>o.s<2&&!o.paid&&!o.unknown&&$('role').selectedIndex===0;
+const total=items=>fmt(items.reduce((n,o)=>n+o.amount,0));
+function draw(){
+ const shown=orders.filter(o=>(filter<0||o.s===filter)&&(o.id+o.name).includes($('search').value.trim()));
+ const visible=shown.slice(page*7,page*7+7),allowed=visible.filter(can);
+ $('tabs').innerHTML=['全部',...states].map((v,i)=>'<button class="'+(filter===i-1?'active':'')+'" data-filter="'+(i-1)+'">'+v+'</button>').join('');
+ $('count').textContent='共 '+shown.length+' 笔';
+ $('list').innerHTML=visible.map(o=>'<tr><td><input type="checkbox" aria-label="选择 '+o.id+'" data-id="'+o.i+'" '+(can(o)?'':'disabled ')+(selected.has(o)?'checked':'')+'></td><td>'+o.id+'<small>'+o.date+'</small></td><td>'+o.name+'</td><td>'+(o.paid?'已付款':'未付款')+'</td><td><span class="pill s'+o.s+'">'+(o.unknown?'结果未知':states[o.s])+'</span></td><td>'+fmt(o.amount)+'</td></tr>').join('')||'<tr><td colspan="6">没有匹配订单，试试清空筛选</td></tr>';
+ $('all').disabled=!allowed.length;$('all').checked=allowed.length>0&&allowed.every(o=>selected.has(o));$('all').indeterminate=!$('all').checked&&allowed.some(o=>selected.has(o));
+ $('all').onchange=()=>{allowed.forEach(o=>$('all').checked?selected.add(o):selected.delete(o));draw();};
+ $('bar').hidden=$('role').selectedIndex!==0;$('bar').style.display=$('bar').hidden?'none':'flex';
+ $('sum').innerHTML='已选 '+selected.size+' 笔　合计 <strong>'+total([...selected])+'</strong>';
+ $('cancelOrders').disabled=!selected.size;$('page').textContent='第 '+(page+1)+' / '+Math.max(1,Math.ceil(shown.length/7))+' 页';
+ $('prev').disabled=!page;$('next').disabled=(page+1)*7>=shown.length;
+}
+function reset(){
+ orders=seed.map(([name,amount,s],i)=>({name,amount,s,i,paid:s===2,id:'PO-202612-'+(1058-i),date:'12 月 '+(14-i)+' 日'}));
+ page=0;filter=-1;selected.clear();$('role').selectedIndex=0;$('search').value='';scenario=cfg.get('case');$('note').textContent='已付款订单需要先退款。切换页面或筛选将清空选择。';draw();
+}
+function navigate(n){page=n;selected.clear();draw()}
+$('list').onchange=e=>{const o=orders[e.target.dataset.id];if(can(o)){e.target.checked?selected.add(o):selected.delete(o);draw();$('list').querySelector('[data-id="'+o.i+'"]').focus()}};
+$('tabs').onclick=e=>{if(e.target.dataset.filter){filter=+e.target.dataset.filter;navigate(0)}};
+$('clear').onclick=()=>{filter=-1;$('search').value='';navigate(0)};
+$('prev').onclick=()=>navigate(page-1);$('next').onclick=()=>navigate(page+1);$('role').onchange=$('search').oninput=()=>navigate(0);$('reset').onclick=reset;
+function review(error=''){
+ $('rows').innerHTML=batch.map(o=>'<div class="line"><span>'+o.id+'</span><b>'+fmt(o.amount)+'</b></div>').join('')+'<div class="line">共 '+batch.length+' 笔<b>'+total(batch)+'</b></div>';
+ $('warning').textContent=error;$('submit').textContent=error?'重试失败项':'确认作废';
+}
+$('cancelOrders').onclick=()=>{batch=[...selected].filter(can);if(!batch.length)return;review();$('modal').showModal();$('cancel').focus()};
+$('cancel').onclick=()=>$('modal').close();$('modal').oncancel=e=>{if(pending)e.preventDefault()};
+$('modal').onclose=()=>{if(selected.size)$('cancelOrders').focus();else $('search').focus()};
+$('submit').onclick=async()=>{
+ if(pending||!batch.length||!batch.every(can))return;
+ pending=$('cancel').disabled=$('submit').disabled=true;
+ $('warning').textContent='正在处理…';
+ await new Promise(r=>setTimeout(r,scenario==='timeout'?10100:350));
+ const failed=batch.filter((o,i)=>scenario==='failure'||(scenario==='partial'&&i===batch.length-1));
+ unknown=scenario==='timeout';
+ batch.forEach(o=>{if(unknown)o.unknown=true;else if(!failed.includes(o))o.s=3;if(!failed.includes(o))selected.delete(o)});
+ $('note').textContent=unknown?'已超过 10 秒，结果未知。请核对订单，不要重复提交。':'已作废 '+(batch.length-failed.length)+' 笔。';
+ pending=$('cancel').disabled=$('submit').disabled=false;scenario='';draw();
+ if(failed.length){batch=failed;review('以上订单状态同步失败，其他订单未受影响。请重试或稍后核对。')}else $('modal').close()
+};
+reset()
+</script></html>

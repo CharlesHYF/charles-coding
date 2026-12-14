@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>看山 · 山径笔记</title>
+<style>@font-face{font-family:Bridge;src:url(../handoff/bridge.woff2);font-weight:100 900}body{font:16px/1.8 Bridge,sans-serif;color:#38352b;background:#faf8f2;max-width:660px;margin:auto;padding:18px}header{position:sticky;top:0;background:#faf8f2;padding:12px 0;display:flex;justify-content:space-between;border-bottom:1px solid #ded9ca}button,select{background:none;color:inherit;font:inherit;border:1px solid #cbc5b2;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px}article{font-size:18px;line-height:2}small{color:#777059}h1{line-height:1.4}p{scroll-margin:90px}#cover{height:150px;background:linear-gradient(165deg,#e5d7ad 55%,#849780 55% 75%,#335449 75%);border-radius:8px}</style>
+<header><button id="back">看山　/　全部文章</button><button id="size">字号 ＋</button><button id="reset">重置</button></header>
+<section id="library"><h1>山径笔记</h1><select id="filter" aria-label="主题"><option>全部</option><option>远足</option></select><p id="extra">城市　·　黄昏里的街巷</p><button id="open">远足　从雾里走到山脊　›</button></section>
+<article hidden><h1>从雾里走到山脊</h1><small>看山编辑部　 /　样稿</small><div id="cover"></div></article>
+<script>
+const $=k=>document.getElementById(k),article=document.querySelector('article'),paragraphs=['清早出发时，水珠沿着杉树的枝条往下滴。路边的木牌只露出一个朝上的箭头。','过桥后向左拐，第一段坡道比较陡。石阶布满细小的青苔，走的时候要小心。','溪水渐渐听不清了。回头看，村子已被一层层白雾遮住，只有屋顶偶尔露出来。','半山有块宽阔的石头。放下背包喝一口水，等后面的伙伴跟上，再一起走。','从这里开始，树木变得稀疏。先是一阵风，接着云层裂开，阳光落在对面的坡上。','山脊像一条窄窄的绿色地毯。我们沿着小路往前，避开刚刚冒出的花苞。','远处的河流在拐弯的地方闪着银光。最先看见桥的人把方向指给大家。','午饭就在背风处吃。面包有点硬，但配上保温杯里还热着的茶，恰到好处。','回程走另一侧的缓坡。每到一个岔路口，都停下等所有人到齐才继续。','最后一段路又钻进树林里。太阳已经偏西，树影被拉得很长。','村口的小店重新出现在眼前。坐在台阶上换鞋的时候，我们才发现鞋面都沾满了泥。','下次再来，想从溪谷的另一头出发，去看看今天站在高处看见的那座桥。'];
+article.innerHTML+=paragraphs.map((s,i)=>'<p id="p'+i+'">'+s+'</p>').join('');
+let y=0;
+$('filter').onchange=()=>$('extra').hidden=$('filter').selectedIndex===1;
+$('open').onclick=()=>{y=scrollY;$('library').hidden=true;article.hidden=false;scrollTo(0,0)};
+$('back').onclick=()=>{article.hidden=true;$('library').hidden=false;$('open').focus();scrollTo(0,y)};
+$('size').onclick=()=>{const p=[...article.querySelectorAll('p')].find(el=>el.getBoundingClientRect().bottom>100);const old=p?.getBoundingClientRect().top;const large=article.style.fontSize==='22px';article.style.fontSize=large?'18px':'22px';$('size').textContent=large?'字号 ＋':'字号 －';if(p)scrollBy(0,p.getBoundingClientRect().top-old)};
+$('reset').onclick=()=>{location.href=location.pathname};
+if(location.search.includes('missing'))$('cover').hidden=true;
+if(location.search.includes('direct'))$('open').click()
+</script></html>

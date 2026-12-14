@@ -54,6 +54,10 @@ SUITES = {
         9,
         "061a6764a5ef88f313e22edafd655a6520cdfb471fbbe414f229a062af89f0e0",
     ),
+    "test_toolkit": (
+        7,
+        "fe7b788a1126569d875e8c3dab9fe10fc8719abf45a5e5c7f99a11537aa66ab9",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",
@@ -481,7 +485,24 @@ ORIGIN = "bebd52158af67d75d324f298a509760f8401fa50"
 BATCH = "b196601560b3a8c6c3b0f1b7b3b1358a59630575"
 
 
-ACTIVE = {"charles-test"}
+ACTIVE = frozenset(
+    [
+        "charles-auto",
+        "charles-debug",
+        "charles-feature",
+        "charles-graph",
+        "charles-init",
+        "charles-mode",
+        "charles-prd-legacy",
+        "charles-prd-new",
+        "charles-prd-review",
+        "charles-prd-update",
+        "charles-prototype",
+        "charles-refactor",
+        "charles-review",
+        "charles-test",
+    ]
+)
 
 
 def _levels(data: bytes) -> dict[str, str]:

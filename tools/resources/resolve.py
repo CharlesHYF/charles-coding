@@ -105,7 +105,7 @@ class Scope:
 # M1.1 首次引入，正式入口与测试夹具的范围绝不合并。
 PLANNING = Scope.for_batch({}, dict.fromkeys(NAMES, "规划"), {}, frozenset())
 CURRENT = Scope.for_batch(
-    PLANNING.minimum, {"charles-test": "可试用"}, {}, frozenset({"V04", "M7"})
+    PLANNING.minimum, dict.fromkeys(NAMES, "可试用"), {}, frozenset({"V04", "M7"})
 )
 SAMPLE = Scope.for_batch({}, {"charles-test": "可试用"}, {}, frozenset({"C01", "C04"}))
 

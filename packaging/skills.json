@@ -2,38 +2,620 @@
   "entries": [
     {
       "name": "charles-init",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-init",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "engineering",
+        "init",
+        "testing"
+      ],
+      "capabilities": [
+        "markdown",
+        "python",
+        "node"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/init/scaffold.py"
+          ],
+          "scene": "init",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/commands.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/evidence.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/execute.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/inventory.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/journal.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/load.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/node_reporter.mjs"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/plan.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/process.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/snapshot.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/unittest_worker.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-feature",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-feature",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "engineering",
+        "feature",
+        "testing",
+        "graph",
+        "handoff"
+      ],
+      "capabilities": [
+        "markdown",
+        "python",
+        "node"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/graph/render.py"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/OFL.txt"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/bridge.woff2"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/commands.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/evidence.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/execute.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/inventory.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/journal.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/load.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/node_reporter.mjs"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/plan.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/process.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/snapshot.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/unittest_worker.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-debug",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-debug",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "engineering",
+        "debug",
+        "testing",
+        "graph"
+      ],
+      "capabilities": [
+        "markdown",
+        "python",
+        "node"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/graph/render.py"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/commands.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/evidence.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/execute.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/inventory.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/journal.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/load.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/node_reporter.mjs"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/plan.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/process.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/snapshot.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/unittest_worker.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-refactor",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-refactor",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "engineering",
+        "refactor",
+        "testing",
+        "graph"
+      ],
+      "capabilities": [
+        "markdown",
+        "python",
+        "node"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/graph/render.py"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/commands.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/evidence.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/execute.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/inventory.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/journal.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/load.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/node_reporter.mjs"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/plan.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/process.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/snapshot.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/unittest_worker.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-review",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-review",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "engineering",
+        "review",
+        "testing"
+      ],
+      "capabilities": [
+        "markdown",
+        "python",
+        "node"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/commands.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/evidence.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/execute.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/inventory.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/journal.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/load.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/node_reporter.mjs"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/plan.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/process.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/snapshot.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/unittest_worker.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-test",
@@ -148,62 +730,597 @@
     },
     {
       "name": "charles-auto",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-auto",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "engineering",
+        "init",
+        "feature",
+        "debug",
+        "review",
+        "refactor",
+        "graph",
+        "testing",
+        "handoff",
+        "auto"
+      ],
+      "capabilities": [
+        "markdown",
+        "python",
+        "node"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/auto/control.py"
+          ],
+          "scene": "auto",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/graph/render.py"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/OFL.txt"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/bridge.woff2"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/init/scaffold.py"
+          ],
+          "scene": "init",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/commands.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/evidence.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/execute.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/inventory.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/journal.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/load.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/node_reporter.mjs"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/plan.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/process.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/snapshot.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/testing/unittest_worker.py"
+          ],
+          "scene": "testing",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-graph",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-graph",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "graph"
+      ],
+      "capabilities": [
+        "markdown",
+        "python"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/graph/render.py"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-prototype",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-prototype",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "handoff",
+        "prototype"
+      ],
+      "capabilities": [
+        "markdown",
+        "python"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/OFL.txt"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/bridge.woff2"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/article.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/orders.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/shop.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-prd-new",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-prd-new",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "handoff",
+        "prototype",
+        "product",
+        "prd-new"
+      ],
+      "capabilities": [
+        "markdown",
+        "python"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/OFL.txt"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/bridge.woff2"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/product/publish.py"
+          ],
+          "scene": "product",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/product/reader.html"
+          ],
+          "scene": "product",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/article.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/orders.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/shop.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-prd-legacy",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-prd-legacy",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "handoff",
+        "prototype",
+        "product",
+        "prd-legacy"
+      ],
+      "capabilities": [
+        "markdown",
+        "python"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/OFL.txt"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/bridge.woff2"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/product/publish.py"
+          ],
+          "scene": "product",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/product/reader.html"
+          ],
+          "scene": "product",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/article.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/orders.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/shop.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-prd-update",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-prd-update",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "handoff",
+        "prototype",
+        "product",
+        "prd-update"
+      ],
+      "capabilities": [
+        "markdown",
+        "python"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/OFL.txt"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/bridge.woff2"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/product/publish.py"
+          ],
+          "scene": "product",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/product/reader.html"
+          ],
+          "scene": "product",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/article.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/orders.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/prototype/shop.html"
+          ],
+          "scene": "prototype",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-prd-review",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-prd-review",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "handoff",
+        "product",
+        "prd-review"
+      ],
+      "capabilities": [
+        "markdown",
+        "python"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/OFL.txt"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/bridge.woff2"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/product/publish.py"
+          ],
+          "scene": "product",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/product/reader.html"
+          ],
+          "scene": "product",
+          "check": "M7"
+        }
+      ]
     },
     {
       "name": "charles-mode",
-      "state": "规划",
+      "state": "可试用",
       "root": "skills/charles-mode",
-      "groups": [],
-      "capabilities": []
+      "groups": [
+        "mode"
+      ],
+      "capabilities": [
+        "markdown"
+      ],
+      "evidenceRef": "M7",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": []
     }
   ],
   "groups": [
+    {
+      "id": "auto",
+      "audience": "团队专用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "auto-01-md",
+        "auto-02-md",
+        "auto-03-md",
+        "auto-04-md",
+        "auto-control-md",
+        "auto-control-py",
+        "auto-guide-md"
+      ],
+      "scenes": [
+        "auto"
+      ]
+    },
     {
       "id": "common",
       "audience": "通用",
@@ -214,6 +1331,278 @@
       ],
       "scenes": [
         "common"
+      ]
+    },
+    {
+      "id": "debug",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "debug-01-md",
+        "debug-02-md",
+        "debug-03-md",
+        "debug-04-md",
+        "debug-05-md",
+        "debug-guide-md"
+      ],
+      "scenes": [
+        "debug"
+      ]
+    },
+    {
+      "id": "engineering",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "engineering-records-md",
+        "engineering-workflow-md"
+      ],
+      "scenes": [
+        "engineering"
+      ]
+    },
+    {
+      "id": "feature",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "feature-01-md",
+        "feature-02-md",
+        "feature-03-md",
+        "feature-04-md",
+        "feature-05-md",
+        "feature-06-md",
+        "feature-07-md",
+        "feature-guide-md",
+        "feature-module-md"
+      ],
+      "scenes": [
+        "feature"
+      ]
+    },
+    {
+      "id": "graph",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "graph-01-md",
+        "graph-02-md",
+        "graph-03-md",
+        "graph-04-md",
+        "graph-guide-md",
+        "graph-render-py",
+        "graph-usage-md"
+      ],
+      "scenes": [
+        "graph"
+      ]
+    },
+    {
+      "id": "handoff",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "handoff-OFL-txt",
+        "handoff-bridge-woff2",
+        "handoff-contract-md",
+        "handoff-fonts-md"
+      ],
+      "scenes": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "init",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "init-01-md",
+        "init-02-md",
+        "init-03-md",
+        "init-04-md",
+        "init-05-md",
+        "init-guide-md",
+        "init-scaffold-py",
+        "init-templates-md"
+      ],
+      "scenes": [
+        "init"
+      ]
+    },
+    {
+      "id": "mode",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "mode-01-md",
+        "mode-02-md",
+        "mode-03-md",
+        "mode-04-md",
+        "mode-05-md",
+        "mode-guide-md"
+      ],
+      "scenes": [
+        "mode"
+      ]
+    },
+    {
+      "id": "prd-legacy",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "prd-legacy-01-md",
+        "prd-legacy-02-md",
+        "prd-legacy-03-md",
+        "prd-legacy-guide-md"
+      ],
+      "scenes": [
+        "prd-legacy"
+      ]
+    },
+    {
+      "id": "prd-new",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "prd-new-01-md",
+        "prd-new-02-md",
+        "prd-new-03-md",
+        "prd-new-04-md",
+        "prd-new-guide-md"
+      ],
+      "scenes": [
+        "prd-new"
+      ]
+    },
+    {
+      "id": "prd-review",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "prd-review-01-md",
+        "prd-review-02-md",
+        "prd-review-03-md",
+        "prd-review-guide-md"
+      ],
+      "scenes": [
+        "prd-review"
+      ]
+    },
+    {
+      "id": "prd-update",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "prd-update-01-md",
+        "prd-update-02-md",
+        "prd-update-03-md",
+        "prd-update-guide-md"
+      ],
+      "scenes": [
+        "prd-update"
+      ]
+    },
+    {
+      "id": "product",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "product-01-md",
+        "product-02-md",
+        "product-example-md",
+        "product-guide-md",
+        "product-publish-py",
+        "product-reader-html",
+        "product-usage-md"
+      ],
+      "scenes": [
+        "product"
+      ]
+    },
+    {
+      "id": "prototype",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "prototype-01-md",
+        "prototype-02-md",
+        "prototype-03-md",
+        "prototype-04-md",
+        "prototype-05-md",
+        "prototype-article-html",
+        "prototype-consumer-01-md",
+        "prototype-consumer-02-md",
+        "prototype-examples-md",
+        "prototype-guide-md",
+        "prototype-orders-html",
+        "prototype-shop-html",
+        "prototype-ui-01-md",
+        "prototype-ui-02-md",
+        "prototype-ui-03-md"
+      ],
+      "scenes": [
+        "prototype"
+      ]
+    },
+    {
+      "id": "refactor",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "refactor-01-md",
+        "refactor-02-md",
+        "refactor-03-md",
+        "refactor-04-md",
+        "refactor-05-md",
+        "refactor-guide-md"
+      ],
+      "scenes": [
+        "refactor"
+      ]
+    },
+    {
+      "id": "review",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "review-01-md",
+        "review-02-md",
+        "review-03-md",
+        "review-04-md",
+        "review-guide-md"
+      ],
+      "scenes": [
+        "review"
       ]
     },
     {
@@ -246,6 +1635,90 @@
   ],
   "files": [
     {
+      "id": "auto-01-md",
+      "source": "standards/auto/01.md",
+      "kind": "规则",
+      "path": "auto/01.md",
+      "license": "own",
+      "audience": "团队专用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "auto-02-md",
+      "source": "standards/auto/02.md",
+      "kind": "规则",
+      "path": "auto/02.md",
+      "license": "own",
+      "audience": "团队专用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "auto-03-md",
+      "source": "standards/auto/03.md",
+      "kind": "规则",
+      "path": "auto/03.md",
+      "license": "own",
+      "audience": "团队专用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "auto-04-md",
+      "source": "standards/auto/04.md",
+      "kind": "规则",
+      "path": "auto/04.md",
+      "license": "own",
+      "audience": "团队专用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "auto-control-md",
+      "source": "standards/auto/control.md",
+      "kind": "规则",
+      "path": "auto/control.md",
+      "license": "own",
+      "audience": "团队专用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "auto-control-py",
+      "source": "standards/auto/control.py",
+      "kind": "脚本",
+      "path": "auto/control.py",
+      "license": "own",
+      "audience": "团队专用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "auto-guide-md",
+      "source": "standards/auto/guide.md",
+      "kind": "规则",
+      "path": "auto/guide.md",
+      "license": "own",
+      "audience": "团队专用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
       "id": "common-LICENSE",
       "source": "standards/common/LICENSE",
       "kind": "资产",
@@ -262,6 +1735,1110 @@
       "source": "standards/common/boundaries.md",
       "kind": "规则",
       "path": "common/boundaries.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "debug-01-md",
+      "source": "standards/debug/01.md",
+      "kind": "规则",
+      "path": "debug/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "debug-02-md",
+      "source": "standards/debug/02.md",
+      "kind": "规则",
+      "path": "debug/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "debug-03-md",
+      "source": "standards/debug/03.md",
+      "kind": "规则",
+      "path": "debug/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "debug-04-md",
+      "source": "standards/debug/04.md",
+      "kind": "规则",
+      "path": "debug/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "debug-05-md",
+      "source": "standards/debug/05.md",
+      "kind": "规则",
+      "path": "debug/05.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "debug-guide-md",
+      "source": "standards/debug/guide.md",
+      "kind": "规则",
+      "path": "debug/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "engineering-records-md",
+      "source": "standards/engineering/records.md",
+      "kind": "规则",
+      "path": "engineering/records.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "engineering-workflow-md",
+      "source": "standards/engineering/workflow.md",
+      "kind": "规则",
+      "path": "engineering/workflow.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-01-md",
+      "source": "standards/feature/01.md",
+      "kind": "规则",
+      "path": "feature/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-02-md",
+      "source": "standards/feature/02.md",
+      "kind": "规则",
+      "path": "feature/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-03-md",
+      "source": "standards/feature/03.md",
+      "kind": "规则",
+      "path": "feature/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-04-md",
+      "source": "standards/feature/04.md",
+      "kind": "规则",
+      "path": "feature/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-05-md",
+      "source": "standards/feature/05.md",
+      "kind": "规则",
+      "path": "feature/05.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-06-md",
+      "source": "standards/feature/06.md",
+      "kind": "规则",
+      "path": "feature/06.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-07-md",
+      "source": "standards/feature/07.md",
+      "kind": "规则",
+      "path": "feature/07.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-guide-md",
+      "source": "standards/feature/guide.md",
+      "kind": "规则",
+      "path": "feature/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "feature-module-md",
+      "source": "standards/feature/module.md",
+      "kind": "规则",
+      "path": "feature/module.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "graph-01-md",
+      "source": "standards/graph/01.md",
+      "kind": "规则",
+      "path": "graph/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "graph-02-md",
+      "source": "standards/graph/02.md",
+      "kind": "规则",
+      "path": "graph/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "graph-03-md",
+      "source": "standards/graph/03.md",
+      "kind": "规则",
+      "path": "graph/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "graph-04-md",
+      "source": "standards/graph/04.md",
+      "kind": "规则",
+      "path": "graph/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "graph-guide-md",
+      "source": "standards/graph/guide.md",
+      "kind": "规则",
+      "path": "graph/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "graph-render-py",
+      "source": "standards/graph/render.py",
+      "kind": "脚本",
+      "path": "graph/render.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "graph-usage-md",
+      "source": "standards/graph/usage.md",
+      "kind": "规则",
+      "path": "graph/usage.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "handoff-OFL-txt",
+      "source": "standards/handoff/OFL.txt",
+      "kind": "资产",
+      "path": "handoff/OFL.txt",
+      "license": "noto",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "handoff-bridge-woff2",
+      "source": "standards/handoff/bridge.woff2",
+      "kind": "资产",
+      "path": "handoff/bridge.woff2",
+      "license": "noto",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "handoff-contract-md",
+      "source": "standards/handoff/contract.md",
+      "kind": "规则",
+      "path": "handoff/contract.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "handoff-fonts-md",
+      "source": "standards/handoff/fonts.md",
+      "kind": "规则",
+      "path": "handoff/fonts.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "init-01-md",
+      "source": "standards/init/01.md",
+      "kind": "规则",
+      "path": "init/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "init-02-md",
+      "source": "standards/init/02.md",
+      "kind": "规则",
+      "path": "init/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "init-03-md",
+      "source": "standards/init/03.md",
+      "kind": "规则",
+      "path": "init/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "init-04-md",
+      "source": "standards/init/04.md",
+      "kind": "规则",
+      "path": "init/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "init-05-md",
+      "source": "standards/init/05.md",
+      "kind": "规则",
+      "path": "init/05.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "init-guide-md",
+      "source": "standards/init/guide.md",
+      "kind": "规则",
+      "path": "init/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "init-scaffold-py",
+      "source": "standards/init/scaffold.py",
+      "kind": "脚本",
+      "path": "init/scaffold.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "init-templates-md",
+      "source": "standards/init/templates.md",
+      "kind": "规则",
+      "path": "init/templates.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "mode-01-md",
+      "source": "standards/mode/01.md",
+      "kind": "规则",
+      "path": "mode/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "mode-02-md",
+      "source": "standards/mode/02.md",
+      "kind": "规则",
+      "path": "mode/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "mode-03-md",
+      "source": "standards/mode/03.md",
+      "kind": "规则",
+      "path": "mode/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "mode-04-md",
+      "source": "standards/mode/04.md",
+      "kind": "规则",
+      "path": "mode/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "mode-05-md",
+      "source": "standards/mode/05.md",
+      "kind": "规则",
+      "path": "mode/05.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "mode-guide-md",
+      "source": "standards/mode/guide.md",
+      "kind": "规则",
+      "path": "mode/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-legacy-01-md",
+      "source": "standards/prd-legacy/01.md",
+      "kind": "规则",
+      "path": "prd-legacy/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-legacy-02-md",
+      "source": "standards/prd-legacy/02.md",
+      "kind": "规则",
+      "path": "prd-legacy/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-legacy-03-md",
+      "source": "standards/prd-legacy/03.md",
+      "kind": "规则",
+      "path": "prd-legacy/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-legacy-guide-md",
+      "source": "standards/prd-legacy/guide.md",
+      "kind": "规则",
+      "path": "prd-legacy/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-new-01-md",
+      "source": "standards/prd-new/01.md",
+      "kind": "规则",
+      "path": "prd-new/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-new-02-md",
+      "source": "standards/prd-new/02.md",
+      "kind": "规则",
+      "path": "prd-new/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-new-03-md",
+      "source": "standards/prd-new/03.md",
+      "kind": "规则",
+      "path": "prd-new/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-new-04-md",
+      "source": "standards/prd-new/04.md",
+      "kind": "规则",
+      "path": "prd-new/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-new-guide-md",
+      "source": "standards/prd-new/guide.md",
+      "kind": "规则",
+      "path": "prd-new/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-review-01-md",
+      "source": "standards/prd-review/01.md",
+      "kind": "规则",
+      "path": "prd-review/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-review-02-md",
+      "source": "standards/prd-review/02.md",
+      "kind": "规则",
+      "path": "prd-review/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-review-03-md",
+      "source": "standards/prd-review/03.md",
+      "kind": "规则",
+      "path": "prd-review/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-review-guide-md",
+      "source": "standards/prd-review/guide.md",
+      "kind": "规则",
+      "path": "prd-review/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-update-01-md",
+      "source": "standards/prd-update/01.md",
+      "kind": "规则",
+      "path": "prd-update/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-update-02-md",
+      "source": "standards/prd-update/02.md",
+      "kind": "规则",
+      "path": "prd-update/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-update-03-md",
+      "source": "standards/prd-update/03.md",
+      "kind": "规则",
+      "path": "prd-update/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prd-update-guide-md",
+      "source": "standards/prd-update/guide.md",
+      "kind": "规则",
+      "path": "prd-update/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-01-md",
+      "source": "standards/product/01.md",
+      "kind": "规则",
+      "path": "product/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-02-md",
+      "source": "standards/product/02.md",
+      "kind": "规则",
+      "path": "product/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-example-md",
+      "source": "standards/product/example.md",
+      "kind": "规则",
+      "path": "product/example.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-guide-md",
+      "source": "standards/product/guide.md",
+      "kind": "规则",
+      "path": "product/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-publish-py",
+      "source": "standards/product/publish.py",
+      "kind": "脚本",
+      "path": "product/publish.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-reader-html",
+      "source": "standards/product/reader.html",
+      "kind": "资产",
+      "path": "product/reader.html",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-usage-md",
+      "source": "standards/product/usage.md",
+      "kind": "规则",
+      "path": "product/usage.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-01-md",
+      "source": "standards/prototype/01.md",
+      "kind": "规则",
+      "path": "prototype/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-02-md",
+      "source": "standards/prototype/02.md",
+      "kind": "规则",
+      "path": "prototype/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-03-md",
+      "source": "standards/prototype/03.md",
+      "kind": "规则",
+      "path": "prototype/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-04-md",
+      "source": "standards/prototype/04.md",
+      "kind": "规则",
+      "path": "prototype/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-05-md",
+      "source": "standards/prototype/05.md",
+      "kind": "规则",
+      "path": "prototype/05.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-article-html",
+      "source": "standards/prototype/article.html",
+      "kind": "资产",
+      "path": "prototype/article.html",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-consumer-01-md",
+      "source": "standards/prototype/consumer-01.md",
+      "kind": "规则",
+      "path": "prototype/consumer-01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-consumer-02-md",
+      "source": "standards/prototype/consumer-02.md",
+      "kind": "规则",
+      "path": "prototype/consumer-02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-examples-md",
+      "source": "standards/prototype/examples.md",
+      "kind": "规则",
+      "path": "prototype/examples.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-guide-md",
+      "source": "standards/prototype/guide.md",
+      "kind": "规则",
+      "path": "prototype/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-orders-html",
+      "source": "standards/prototype/orders.html",
+      "kind": "资产",
+      "path": "prototype/orders.html",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-shop-html",
+      "source": "standards/prototype/shop.html",
+      "kind": "资产",
+      "path": "prototype/shop.html",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-ui-01-md",
+      "source": "standards/prototype/ui-01.md",
+      "kind": "规则",
+      "path": "prototype/ui-01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-ui-02-md",
+      "source": "standards/prototype/ui-02.md",
+      "kind": "规则",
+      "path": "prototype/ui-02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "prototype-ui-03-md",
+      "source": "standards/prototype/ui-03.md",
+      "kind": "规则",
+      "path": "prototype/ui-03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "refactor-01-md",
+      "source": "standards/refactor/01.md",
+      "kind": "规则",
+      "path": "refactor/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "refactor-02-md",
+      "source": "standards/refactor/02.md",
+      "kind": "规则",
+      "path": "refactor/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "refactor-03-md",
+      "source": "standards/refactor/03.md",
+      "kind": "规则",
+      "path": "refactor/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "refactor-04-md",
+      "source": "standards/refactor/04.md",
+      "kind": "规则",
+      "path": "refactor/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "refactor-05-md",
+      "source": "standards/refactor/05.md",
+      "kind": "规则",
+      "path": "refactor/05.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "refactor-guide-md",
+      "source": "standards/refactor/guide.md",
+      "kind": "规则",
+      "path": "refactor/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "review-01-md",
+      "source": "standards/review/01.md",
+      "kind": "规则",
+      "path": "review/01.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "review-02-md",
+      "source": "standards/review/02.md",
+      "kind": "规则",
+      "path": "review/02.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "review-03-md",
+      "source": "standards/review/03.md",
+      "kind": "规则",
+      "path": "review/03.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "review-04-md",
+      "source": "standards/review/04.md",
+      "kind": "规则",
+      "path": "review/04.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "review-guide-md",
+      "source": "standards/review/guide.md",
+      "kind": "规则",
+      "path": "review/guide.md",
       "license": "own",
       "audience": "通用",
       "executable": false,
@@ -461,6 +3038,18 @@
       ],
       "notices": [
         "assets/shared/common/LICENSE"
+      ]
+    },
+    {
+      "id": "noto",
+      "origin": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
+      "terms": "SIL OFL 1.1",
+      "evidence": "standards/handoff/OFL.txt",
+      "uses": [
+        "分发"
+      ],
+      "notices": [
+        "assets/shared/handoff/OFL.txt"
       ]
     }
   ]

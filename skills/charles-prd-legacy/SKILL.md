@@ -1,0 +1,12 @@
+---
+name: charles-prd-legacy
+description: 依据现有界面、代码、流程与访谈还原真实产品现状，补录缺失或过期的需求，保留观察依据和冲突。
+---
+
+# 存量产品补录
+
+先核对[操作边界](references/shared/common/boundaries.md)。先固定产品、环境、时间和获准查看的角色。只读盘点入口和不可达状态。用 OBS 逐条区分实测、代码线索、转述和推断，给出证据位置与缺口。冲突保留双方说法，经业务确认再映射为正式 REQ，改进建议单列。
+
+按[Markdown 与离线阅读](references/shared/product/usage.md)核对工作稿标识、索引、阅读页与交接。需要界面时先验证[原型](references/shared/prototype/examples.md)，再生成阅读页。仅授权文档时停在文档。
+
+按需查阅[分步规则](references/shared/prd-legacy/guide.md)。交接前核对[定位与商用许可](references/shared/handoff/contract.md)。

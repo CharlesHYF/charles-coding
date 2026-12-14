@@ -1,0 +1,12 @@
+---
+name: charles-prd-new
+description: 从愿望或业务想法建立新产品工作稿、功能地图、任务、需求与验收。支持续写新建工作稿和离线阅读交付。
+---
+
+# 新产品定义
+
+先核对[操作边界](references/shared/common/boundaries.md)。先问谁在什么场景完成什么，拿一个真实例子检验理解。沿价值、替代方式、失败代价和反例挑战假设，已知事实不重复问。先确认最小闭环与明确不做的范围，再展开功能地图。未决规则记录责任人与影响。用户只想梳理时不生成实现。
+
+按[Markdown 与离线阅读](references/shared/product/usage.md)核对工作稿标识、索引、阅读页与交接。需要界面时先验证[原型](references/shared/prototype/examples.md)，再生成阅读页。仅授权文档时停在文档。
+
+按需查阅[分步规则](references/shared/prd-new/guide.md)。交接前核对[定位与商用许可](references/shared/handoff/contract.md)。

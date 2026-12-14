@@ -1,0 +1,485 @@
+"""生成新工程的独立基线，已有目录一律只读。
+创建日期：2026-12-14
+修改日期：2026-12-14
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+STACKS = [
+    "skill",
+    "toolkit",
+    "python-cli",
+    "static",
+    "go",
+    "gin",
+    "fastapi",
+    "rust-cli",
+    "rust-service",
+    "node",
+    "vue",
+    "react",
+    "next",
+    "java",
+    "kotlin",
+    "android",
+]
+
+
+def sources(stack, name):
+    files = {}
+    setup = "python3 --version"
+    build = "python3 scripts/check.py"
+    test = "python3 -m unittest discover -s tests"
+    dev = build
+    if stack in ("skill", "toolkit"):
+        for role in (
+            [name] if stack == "skill" else [name + "-create", name + "-review"]
+        ):
+            root = ("skills/" if stack == "toolkit" else "") + role + "/"
+            files[root + "SKILL.md"] = (
+                f"---\nname: {role}\ndescription: {'检查' if role.endswith('-review') else '整理'} {name} 的输入与输出。\n---\n\n按[输入规则](references/input.md)核对用户材料。调用 scripts/check.py 读取标准输入，报告非空行数。\n"
+            )
+            files[root + "references/input.md"] = (
+                "只处理用户提供的文本。缺输入时请求材料，不编造记录。"
+            )
+            files[root + "scripts/check.py"] = (
+                "import sys\nprint(sum(bool(line.strip()) for line in sys.stdin))"
+            )
+        files["tests/test_entry.py"] = """import unittest,subprocess,sys
+from pathlib import Path
+class Check(unittest.TestCase):
+    def test_install(self):
+        entries=list(Path(".").glob("*/SKILL.md"))+list(Path(".").glob("skills/*/SKILL.md"))
+        self.assertTrue(entries)
+        for entry in entries:
+            self.assertIn("name: "+entry.parent.name,entry.read_text())
+            self.assertTrue((entry.parent/"references/input.md").is_file())
+            self.assertEqual(subprocess.check_output([sys.executable,entry.parent/"scripts/check.py"],input=b"one\\n\\ntwo").strip(),b"2")"""
+    elif stack == "python-cli":
+        files["main.py"] = (
+            'import argparse\ncli=argparse.ArgumentParser()\ncli.add_argument("name")\nprint("Hello",cli.parse_args().name)'
+        )
+        build = "python3 -m py_compile main.py"
+        dev = "python3 main.py World"
+        files["tests/test_cli.py"] = """import sys,subprocess,unittest
+class Check(unittest.TestCase):
+    def test_args(self):
+        cmd=[sys.executable,"main.py"]
+        self.assertEqual(subprocess.check_output(cmd+["World"]),b"Hello World\\n")
+        self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)"""
+    elif stack == "static":
+        files.update(
+            {
+                "index.html": '<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>计数</title><link rel="stylesheet" href="main.css"><button>0</button><script src="main.js"></script></html>',
+                "main.css": "body{margin:0}button{box-sizing:border-box;margin:20vh 35vw;width:30vw;padding:2rem;font-size:2rem}",
+                "main.js": "const b=document.querySelector('button');b.onclick=()=>b.textContent=Number(b.textContent)+1;",
+            }
+        )
+        files["test.cjs"] = (
+            "const vm=require('node:vm'),assert=require('node:assert/strict');const b={textContent:0};vm.runInNewContext(require('fs').readFileSync('main.js','utf8'),{document:{querySelector:()=>b}});b.onclick();assert.equal(b.textContent,1)"
+        )
+        test = "node --test test.cjs"
+        build = "node --check main.js"
+        dev = "python3 -m http.server 8000 --bind 127.0.0.1"
+    elif stack in ("go", "gin"):
+        gin = stack == "gin"
+        setup = "go mod tidy" if gin else "go version"
+        files["go.mod"] = (
+            "module example.com/"
+            + name
+            + "\n\ngo 1.24\n"
+            + ("require github.com/gin-gonic/gin v1.11.0" if gin else "")
+        )
+        files["main.go"] = (
+            'package main\nimport ("net/http";"log";"os"'
+            + (';"github.com/gin-gonic/gin"' if gin else "")
+            + ")\nfunc handler() http.Handler {"
+            + (
+                'm:=gin.New();m.GET("/health",func(c *gin.Context){c.String(200,"ok")})'
+                if gin
+                else 'm:=http.NewServeMux();m.HandleFunc("GET /health",func(w http.ResponseWriter,r *http.Request){w.Write([]byte("ok"))})'
+            )
+            + ';return m}\nfunc main(){p:=os.Getenv("PORT");if p==""{p="8080"};log.Fatal(http.ListenAndServe("127.0.0.1:"+p,handler()))}'
+        )
+        files["main_test.go"] = (
+            'package main\nimport ("testing";"net/http/httptest")\nfunc TestStatus(t *testing.T){for path,code:=range map[string]int{"/health":200,"/missing":404}{w:=httptest.NewRecorder();handler().ServeHTTP(w,httptest.NewRequest("GET",path,nil));if w.Code!=code{t.Fatal(path)}}}'
+        )
+        build = "go build -o app ."
+        test = "go test -count=1 ./..."
+        dev = "go run ."
+    elif stack == "fastapi":
+        files["requirements.txt"] = "fastapi\nuvicorn\nhttpx"
+        files["main.py"] = (
+            'from fastapi import FastAPI\napp=FastAPI()\n@app.get("/health")\ndef health(): return {"status":"ok"}'
+        )
+        files["tests/test_api.py"] = """import unittest
+from fastapi.testclient import TestClient
+from main import app
+class API(unittest.TestCase):
+    def test_health(self):
+        with TestClient(app) as c:
+            self.assertEqual(c.get("/health").json(),{"status":"ok"})
+            self.assertEqual(c.get("/missing").status_code,404)"""
+        setup = "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt"
+        test = ".venv/bin/python -m unittest discover -s tests"
+        dev = ".venv/bin/python -m uvicorn main:app"
+        build = ".venv/bin/python -m py_compile main.py"
+    elif stack.startswith("rust-"):
+        files["Cargo.toml"] = f'[package]\nname="{name}"\nedition="2021"'
+        files["src/main.rs"] = (
+            """fn greet(who:&str)->String {format!("Hello {who}")}
+fn main(){let a:Vec<_>=std::env::args().collect();if a.len()!=2{std::process::exit(2)}println!("{}",greet(&a[1]));}
+#[test] fn greeting(){assert_eq!(greet("World"),"Hello World");}"""
+            if stack == "rust-cli"
+            else r"""use std::{io::{Read,Write},net::TcpListener};
+fn status(s:&str)->&str{if s.starts_with("GET /health "){ "200 OK" }else{"404 Not Found"}}
+fn main()->std::io::Result<()>{
+    let port=std::env::var("PORT").unwrap_or("8080".into());
+    for stream in TcpListener::bind(format!("127.0.0.1:{port}"))?.incoming(){
+        let mut client=stream?;let mut buf=[0;4096];
+        client.set_read_timeout(Some(std::time::Duration::from_secs(3)))?;
+        if let Ok(n)=client.read(&mut buf){let s=status(&String::from_utf8_lossy(&buf[..n])).to_owned();
+        let _=write!(client,"HTTP/1.1 {s}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{s}",s.len());}
+    } Ok(())
+}
+#[test] fn health(){assert_eq!(status("GET /health HTTP/1.1"),"200 OK");assert_eq!(status("GET /x HTTP/1.1"),"404 Not Found");}"""
+        )
+        setup = "cargo generate-lockfile"
+        build = "cargo build"
+        test = "cargo test"
+        dev = "cargo run" + (" -- World" if stack == "rust-cli" else "")
+    elif stack in ("node", "react", "vue", "next"):
+        deps = {"react": "19.3.1", "react-dom": "19.3.1"}
+        commands = {"dev": "vite", "build": "vite build"}
+        if stack == "node":
+            deps = {"@types/node": "26.6.5", "typescript": "6.0.3"}
+            commands = {
+                "dev": "node server.ts",
+                "build": "tsc server.ts --target es2022 --module nodenext --types node --outDir dist",
+            }
+            files["server.ts"] = """import {createServer} from 'node:http';
+export const server=createServer((req,res)=>{const ok=req.url==='/health';res.writeHead(ok?200:404);res.end(ok?'ok':'missing')});
+if(!process.env.TEST_ONLY)server.listen(Number(process.env.PORT||8080),'127.0.0.1');"""
+            files[
+                "test.mjs"
+            ] = """import assert from 'node:assert/strict';import {test} from 'node:test';
+test('health',async t=>{process.env.TEST_ONLY='1';const {server}=await import('./dist/server.js');await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());const url='http://127.0.0.1:'+server.address().port;assert.equal((await fetch(url+'/health')).status,200);assert.equal((await fetch(url+'/unknown')).status,404)})"""
+        else:
+            react = """import React,{useState} from 'react';
+export default function Home(){const [n,set]=useState(0);return <button onClick={()=>set(n+1)}>{n}</button>}"""
+            if stack == "next":
+                deps["next"] = "16.5.1"
+                commands = {
+                    "dev": "next dev",
+                    "build": "next build",
+                    "start": "next start",
+                }
+                files["pages/index.jsx"] = react
+            else:
+                if stack == "vue":
+                    deps = {"vue": "3.5.47"}
+                    files["main.js"] = (
+                        "import {createApp,h,ref} from 'vue';createApp({setup(){const n=ref(0);return ()=>h('button',{onClick:()=>n.value++},String(n.value))}}).mount('#app')"
+                    )
+                else:
+                    files["main.jsx"] = (
+                        react
+                        + "\nimport {createRoot} from 'react-dom/client';createRoot(document.getElementById('app')).render(<Home/>);"
+                    )
+                deps["vite"] = "8.3.8"
+                files["index.html"] = (
+                    '<meta charset="utf-8"><div id="app"></div><script type="module" src="/main.'
+                    + ("js" if stack == "vue" else "jsx")
+                    + '"></script>'
+                )
+            deps["playwright"] = "1.65.1"
+            files["test.mjs"] = (
+                """import {test} from 'node:test';import assert from 'node:assert/strict';import {chromium} from 'playwright';import {spawn} from 'node:child_process';
+test('click',async t=>{const port=process.env.TEST_PORT||'4173';const server=spawn('node_modules/.bin/"""
+                + ("next" if stack == "next" else "vite")
+                + "',"
+                + (
+                    "['start','-p',port,'-H','127.0.0.1']"
+                    if stack == "next"
+                    else "['preview','--port',port,'--strictPort','--host','127.0.0.1']"
+                )
+                + """);t.after(()=>server.kill());const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});t.after(()=>browser.close());const page=await browser.newPage();for(let i=0;i<60;i++){if(server.exitCode!==null)throw Error('server exited');try{await page.goto('http://127.0.0.1:'+port);break}catch{await page.waitForTimeout(150)}}const button=page.locator('button');await button.click();await page.waitForFunction(()=>document.querySelector('button').textContent==='1');assert.equal(await button.textContent(),'1')})"""
+            )
+        files["package.json"] = json.dumps(
+            {
+                "name": name,
+                "private": True,
+                "type": "module",
+                "scripts": {**commands, "test": "node --test test.mjs"},
+                "dependencies": deps,
+            },
+            indent=2,
+        )
+        setup = "if test -f package-lock.json; then npm ci; else npm install; fi"
+        test = "npm test"
+        dev = "npm run dev"
+        build = "npm run build"
+    elif stack in ("java", "kotlin"):
+        kotlin = stack == "kotlin"
+        lang = "kotlin" if kotlin else "java"
+        suffix = "kt" if kotlin else "java"
+        files["pom.xml"] = (
+            """<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>4.1.2</version></parent><groupId>demo</groupId><artifactId>"""
+            + name
+            + """</artifactId><version>working</version><properties><java.version>21</java.version></properties><dependencies>"""
+            + "".join(
+                "<dependency><groupId>"
+                + g
+                + "</groupId><artifactId>"
+                + a
+                + "</artifactId></dependency>"
+                for g, a in [
+                    ("org.springframework.boot", "spring-boot-starter-web"),
+                    ("org.springframework.boot", "spring-boot-starter-test"),
+                ]
+                + (
+                    [
+                        ("org.jetbrains.kotlin", "kotlin-reflect"),
+                        ("org.jetbrains.kotlin", "kotlin-stdlib"),
+                    ]
+                    if kotlin
+                    else []
+                )
+            )
+            + """</dependencies><build>"""
+            + (
+                """<sourceDirectory>src/main/kotlin</sourceDirectory><testSourceDirectory>src/test/kotlin</testSourceDirectory>"""
+                if kotlin
+                else ""
+            )
+            + """<plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>"""
+            + (
+                """<plugin><groupId>org.jetbrains.kotlin</groupId><artifactId>kotlin-maven-plugin</artifactId><extensions>true</extensions></plugin>"""
+                if kotlin
+                else ""
+            )
+            + """</plugins></build></project>"""
+        )
+        files[f"src/main/{lang}/demo/App.{suffix}"] = (
+            """package demo
+import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.boot.runApplication
+import org.springframework.web.bind.annotation.*
+@SpringBootApplication(proxyBeanMethods=false)
+@RestController
+class App { @GetMapping("/health") fun health()="ok" }
+fun main(args:Array<String>){runApplication<App>(*args)}"""
+            if kotlin
+            else """package demo;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+@SpringBootApplication @RestController public class App {
+    public static void main(String[] args){ SpringApplication.run(App.class,args); }
+    @GetMapping("/health") public String health(){return "ok";}
+}"""
+        )
+        files[f"src/test/{lang}/demo/AppTest.{suffix}"] = (
+            "package demo; import org.junit.jupiter.api.Test; import org.junit.jupiter.api.Assertions;\n"
+            + (
+                'class AppTest { @Test fun check(){Assertions.assertEquals("ok",App().health())} }'
+                if kotlin
+                else 'class AppTest { @Test void check(){Assertions.assertEquals("ok",new App().health());} }'
+            )
+        )
+        setup = "mvn -v"
+        build = "mvn package"
+        test = "mvn -DfailIfNoTests=true test"
+        dev = "mvn spring-boot:run"
+    else:
+        files["settings.gradle.kts"] = (
+            'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositories { google(); mavenCentral() } }\nrootProject.name="'
+            + name
+            + '"'
+        )
+        files["build.gradle.kts"] = (
+            'plugins { id("com.android.application") version "8.9.1"; kotlin("android") version "2.1.20" }\nandroid { namespace="demo.app"; compileSdk=35; defaultConfig { applicationId="demo.app"; minSdk=26; targetSdk=35 } }\ndependencies { testImplementation("junit:junit:4.13.2") }'
+        )
+        files["src/main/AndroidManifest.xml"] = (
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="Demo"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>'
+        )
+        files["src/main/java/demo/app/MainActivity.kt"] = (
+            'package demo.app\nfun greeting()="Hello"\nclass MainActivity:android.app.Activity(){override fun onCreate(state:android.os.Bundle?){super.onCreate(state); setContentView(android.widget.TextView(this).apply{text=greeting()})}}'
+        )
+        files["src/test/java/demo/app/ViewTest.kt"] = (
+            'package demo.app\nclass ViewTest { @org.junit.Test fun showsGreeting(){ org.junit.Assert.assertEquals("Hello",greeting()) } }'
+        )
+        setup = "gradle --version"
+        dev = "gradle installDebug && adb shell am start -n demo.app/.MainActivity"
+        build = "gradle assembleDebug"
+        test = "gradle testDebugUnitTest"
+    return files, setup, dev, build, test
+
+
+def scaffold(target, stack, name, ci=False, docker=False):
+    if not re.fullmatch("[a-z][a-z0-9-]{1,48}", name) or stack not in STACKS:
+        raise ValueError("名称或技术栈无效")
+    files, setup, dev, build, test = sources(stack, name)
+    files.update(
+        {
+            "AGENTS.md": "先确认范围，新模块文档评审后实现。交付前实跑 make verify。禁止提交凭据。",
+            "README.md": f"# {name}\n\n{stack} 工程。运行 make setup 准备工具，make verify 构建和测试，make dev 启动。钩子在获准后以 git config core.hooksPath .githooks 注册。依赖安装完成后核验并提交锁文件。",
+            ".gitignore": ".env\n.env.*\n!.env.example\n.venv/\n__pycache__/\n*.pyc\n.DS_Store\n.idea/\n.vscode/\n.charles/runs/\nnode_modules/\n.next/\n.gradle/\nvolumes/\n*.log\n/target/\n/dist/\n/build/\n/app",
+            ".editorconfig": "root = true\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true",
+            ".gitattributes": "* text=auto eol=lf",
+            ".charles/project.yaml": f"name: {name}\nstack: {stack}",
+            ".githooks/commit-msg": '#!/bin/sh\nset -eu\ngrep -Eq "^[a-z]+(\\([^)]+\\))?!?: .+" "$1"\n! grep -Ei "^co-authored-by:.*(bot|openai|claude|copilot)" "$1"',
+            ".githooks/pre-push": '#!/bin/sh\nset -eu\nwhile read -r ref sha remote old; do\n case "$ref" in refs/heads/agents/feature/*) exit 1;; esac\n test "$sha" = "$(git rev-parse HEAD)" || exit 1\ndone\ntest -z "$(git status --porcelain)"\nexec make verify',
+            "scripts/check.py": """import pathlib,ast,sys
+root=pathlib.Path(".")
+for name in ("README.md","AGENTS.md","Makefile",".charles/project.yaml","scripts/test.sh"):
+    if not (root/name).read_text().strip():sys.exit(name)
+for f in [*root.glob("*.py"),*root.glob("scripts/*.py"),*root.glob("tests/*.py")]:
+    ast.parse(f.read_text())
+""",
+            "scripts/setup.sh": "#!/bin/sh\nset -eu\n" + setup,
+            "scripts/test.sh": "#!/bin/sh\nset -eu\n" + test,
+            "scripts/verify.sh": '#!/bin/sh\nset -eu\nresult=0\nfor task in lint build test; do make "$task" || result=1; done\nexit "$result"',
+            "Makefile": ".PHONY: help setup build test dev lint lint-all format verify ci clean\nhelp:\n\t@echo 'make setup dev build test lint lint-all format verify ci clean'\nsetup:\n\tsh scripts/setup.sh\nbuild:\n\t"
+            + build
+            + "\ntest:\n\tsh scripts/test.sh\ndev:\n\t"
+            + dev
+            + """\nlint:
+	python3 scripts/check.py
+lint-all: lint
+	git diff --check
+format:
+	git -c core.whitespace=trailing-space diff --check
+verify ci:
+	sh scripts/verify.sh
+clean:
+	python3 -c 'from pathlib import Path; [p.unlink() for p in Path("__pycache__").glob("*.pyc") if not p.is_symlink()]'
+""",
+        }
+    )
+    if ci:
+        files[".github/pull_request_template.md"] = (
+            "## 目标与范围\n\n## 验证及证据\n\n## 风险与回退"
+        )
+        cache = {
+            "node": "~/.npm",
+            "react": "~/.npm",
+            "vue": "~/.npm",
+            "next": "~/.npm",
+            "java": "~/.m2/repository",
+            "kotlin": "~/.m2/repository",
+            "fastapi": "~/.cache/pip",
+            "gin": "~/go/pkg/mod",
+            "android": "~/.gradle/caches/modules-2",
+        }.get(stack)
+        files[".github/workflows/ci.yml"] = (
+            """name: checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+"""
+            + (
+                """      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+"""
+                if stack in ("node", "react", "vue", "next")
+                else ""
+            )
+            + (
+                """      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+"""
+                if stack in ("java", "kotlin")
+                else ""
+            )
+            + (
+                """      - uses: actions/cache@v5
+        with:
+          path: """
+                + cache
+                + """
+          key: ${{ runner.os }}-${{ runner.arch }}-"""
+                + stack
+                + """-${{ hashFiles('**/*.lock','**/package-lock.json','**/requirements.txt','**/go.sum','**/pom.xml','**/*.gradle.kts','scripts/setup.sh') }}
+"""
+                if cache
+                else ""
+            )
+            + """      - run: make setup
+"""
+            + (
+                "      - run: npx playwright install --with-deps chromium\n"
+                if stack in ("vue", "next", "react")
+                else ""
+            )
+            + "      - run: make ci"
+        )
+    if docker:
+        files["compose.yaml"] = """services:
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - ./volumes/${APP_ENV:-dev}/${INSTANCE:-default}/cache:/data
+    logging:
+      options: {max-size: 10m, max-file: "3"}
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  probe:
+    profiles: ["test"]
+    image: redis:7-alpine
+    restart: "no"
+    depends_on:
+      cache:
+        condition: service_healthy
+    command: ["redis-cli", "-h", "cache", "ping"]"""
+        files[".env.example"] = "APP_ENV=dev\nINSTANCE=default"
+    target.mkdir()
+    for key, text in files.items():
+        path = target / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text.rstrip() + "\n")
+        if key.endswith(".sh") or key.startswith(".githooks/"):
+            path.chmod(0o755)
+    (target / ".charles/managed.yaml").write_text(
+        json.dumps(
+            {k: hashlib.sha256((target / k).read_bytes()).hexdigest() for k in files},
+            indent=2,
+        )
+        + "\n"
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("target", type=Path)
+    p.add_argument("stack", choices=STACKS)
+    p.add_argument("--name", default="demo")
+    p.add_argument("--ci", action="store_true")
+    p.add_argument("--docker-cache", action="store_true")
+    a = p.parse_args()
+    try:
+        scaffold(a.target, a.stack, a.name, a.ci, a.docker_cache)
+    except (OSError, ValueError) as exc:
+        sys.exit(str(exc))

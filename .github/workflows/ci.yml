@@ -10,12 +10,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   resources:
-    name: 资源构建、独立校验与 V01–V04 测试计划和执行
+    name: 14 个 Skill 构建、同步与独立校验
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -37,7 +37,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          1268d91724001712db2605483fa4ab485e98096b136034fdf51b066646e45094  tools/verify.py
+          00a50f134655f0a03b9c214c678e916031334e613ca0662b25c10be9bf994ec2  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
           464359290f0540064f6926615f9fa35db397574d920972513d763ad24e2f17e1  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
