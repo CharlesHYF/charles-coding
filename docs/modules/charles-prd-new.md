@@ -1,5 +1,5 @@
 # charles-prd-new
-**2026-12-14 Charles 已确认 D01 至 D18、首审 R1 和 R2 采用 B，采纳 R3 至 R9。** PN01 至 PN62 为验收场景。与[文档工程规范 E01 和阅读页 V01 至 V12](charles-prd-reader.md)统一复审，待 Charles 定稿。本次未授权编码、生成原型或发布。
+**需求已定稿（2026-12-14）。** D01 至 D18 与[文档工程规范及阅读页](charles-prd-reader.md)已通过[第二次统一复审](../reviews/charles-prd-new-recheck.md)。保留 PN01 至 PN62，自复审以来仅更新本段状态。未授权编码。
 
 ## 已确认的共同边界
 遵循[工具包约定](toolkit.md)和[PRD 公共约定](prd.md)。默认单 Agent，显式调用 charles-auto 才启动团队。独立安装，公共规则在 standards/prd/ 维护并由 make 按需分发。按[迁移映射](sync.md)替代新产品旧入口，不注册 PRD 总入口，不要求先初始化或安装其他专业入口。文档链接仅用于需求追溯，安装后不依赖本仓库或历史快照。
