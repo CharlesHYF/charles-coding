@@ -105,6 +105,11 @@ printf '%s\n' '{"request":{"intent":"run","task":"orders","authority":"user-requ
 
 确认授权、运行器、隔离和回执状态后，按[执行协议](standards/testing/execution.md)补上 review、ledger 并追加 `--run`。支持工作区、Git 暂存区及指定提交。每次尝试独立创建副本和 HOME，外部资源无法隔离时阻塞相关项。临时目录不提供系统级沙箱。详见 [V02 验证记录](docs/m0/v02.md)。运行后依据[结果与恢复](standards/testing/results.md)核对缺口、覆盖率、阶段限制和断点。
 
+## R03 工程入口复验
+
+[整改设计](docs/modules/r03.md) · [六项复验及限制](docs/m0/r03.md) · [隔离用例](tests/contracts/test_engineering.py)
+
+
 ## R01 与 R02 复验
 
 [整改设计](docs/modules/r01-r02.md) · [复验记录](docs/m0/r01-r02.md) · [行为场景](tests/fixtures/behaviors.json)

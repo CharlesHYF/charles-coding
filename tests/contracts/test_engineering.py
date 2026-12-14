@@ -72,6 +72,42 @@ class Engineering(unittest.TestCase):
         ]:
             self.assertFalse(evaluate(body, case, scope, ready, action)["allowed"])
 
+        for scope, end in enumerate(
+            ("analysis", "design", "implement", "commit", "pr")
+        ):
+            for index, action in enumerate(
+                ("analysis", "design", "implement", "commit", "pr")
+            ):
+                self.assertEqual(
+                    evaluate(doc, case, approval | {"scope": end}, ["schema"], action)[
+                        "allowed"
+                    ],
+                    index <= scope,
+                )
+        case["migration"] = True
+        for item, expected in [
+            ({}, False),
+            ({"rollback": "restore"}, False),
+            ({"migrationTest": "roundtrip"}, True),
+        ]:
+            case.update(item)
+            approval["digest"] = fingerprint(doc, case)
+            self.assertEqual(
+                evaluate(doc, case, approval, ["schema"], "implement")["allowed"],
+                expected,
+            )
+        import sqlite3
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("create table orders(id integer primary key)")
+        db.execute("insert into orders values (1)")
+        db.execute("savepoint migration")
+        db.execute("alter table orders add column status text default 'paid'")
+        self.assertEqual(db.execute("select * from orders").fetchall(), [(1, "paid")])
+        db.execute("rollback to migration")
+        self.assertEqual(db.execute("select * from orders").fetchall(), [(1,)])
+
     def test_adopt(self):
         from standards.init.adopt import apply, plan
 
@@ -221,6 +257,8 @@ class Engineering(unittest.TestCase):
             {"after": target[:1]},
             {"baselinePassed": False},
             {"after": run("after", 21)},
+            {"after": [target[0], target[1] | {"effects": ["sent"]}]},
+            {"after": [target[0], target[1] | {"error": "denied"}]},
             {"after": [target[0], target[1] | {"id": "renamed"}]},
         ):
             self.assertFalse(compare(plan | delta)["equivalent"])
@@ -293,6 +331,20 @@ class Engineering(unittest.TestCase):
         self.assertEqual(result["opinion"], "需修改")
         self.assertEqual(result["findings"]["exposure"]["id"], "RVW-07")
         self.assertEqual(review(data | {"base": "other"})["opinion"], "证据不足")
+        import copy
+
+        both = copy.deepcopy(data)
+        both["observed"]["worktree"].update(
+            diff=True, findings=[finding], snapshot="worktree-new"
+        )
+        both["requested"]["worktree"] = "worktree-new"
+        merged = review(both)["findings"]
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(len(merged["exposure"]["locations"]), 2)
+        both["observed"]["staged"].update(diff=False, findings=[])
+        self.assertEqual(
+            review(both)["candidates"], {"staged": "无可审查对象", "worktree": "需修改"}
+        )
         data["commentAuthorized"] = True
         for status, expected in (
             ("sent", "已发送"),
@@ -369,6 +421,36 @@ class Engineering(unittest.TestCase):
         ]
         approval.update(acceptance={"AC1": suites}, links=links)
         self.assertEqual(run()["assessment"]["delivery"], "通过")
+        spec = {
+            "instances": ["export"],
+            "app": "worker",
+            "environment": "tmp",
+            "tool": "native",
+            "attemptId": "1",
+        }
+        approval["nativeExpected"] = {"queue": spec}
+        self.assertNotEqual(run()["assessment"]["delivery"], "通过")
+        row = (
+            spec
+            | {k: baseline[k] for k in ("inputs", "stage", "task")}
+            | {
+                "actual": [["export", "pass"]],
+                "suite": "queue",
+                "clean": True,
+                "exit": 0,
+                "evidence": "receipt",
+                "found": ["export"],
+            }
+        )
+        result = execute(
+            self.root,
+            request,
+            approval,
+            {"task": "order", "retries": []},
+            checks={"native": [row]},
+        )
+        self.assertEqual(result["assessment"]["delivery"], "通过")
+        del approval["nativeExpected"]
         approval["links"] = links[:1]
         partial = run()
         self.assertNotEqual(partial["exit"], 0)

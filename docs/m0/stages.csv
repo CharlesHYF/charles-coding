@@ -29,3 +29,9 @@ R01a,I13 I16 I21,R01,本地临时工程，仅测试生成钩子和静态工作�
 R01b,TS06 TS32 TS50 X01,R01,合成矩阵与阶段回执，不代表平台执行,R01复验,对应能力放行,test_remediation.py test_ci 及 test_evidence.py test_ts32_ts33_x01,未执行
 R01c,S03 S05 S06 X08,R01,临时目录重叠批次和中断，无真实客户端写入,R01复验,对应能力放行,test_remediation.py test_overlap、test_marker_failure、test_confirmed_cleanup,未执行
 R01d,PL32 PV43,R01,内部模拟值及临时评审包，未实际外发,R01复验,对应能力放行,test_remediation.py test_scope、test_bundle_tamper 及 r01-r02.md 导出核对,未执行
+R03a,I02 I03 I16 I17 I49 I50 I53,R03,隔离旧工程、16 套工作流、Rust 缓存及 Redis 单容器,R03复验,对应能力放行,test_real_format、test_adopt、test_interrupted_upgrade 与本地模板试验,未执行
+R03b,F05 F28 F46 F54,R03,授权矩阵、SQLite 迁移及临时 Git 候选,R03复验,对应能力放行,test_scope、test_execute.py test_ts13_candidates,未执行
+R03c,D03 D16 D40 D41,R03,双线程订单和通知、恢复权限判定，无生产操作,R03复验,对应能力放行,test_debug_concurrency,未执行
+R03d,RF16 RF24 RF44,R03,双调用方合成行为及适配层移除条件,R03复验,对应能力放行,test_refactor,未执行
+R03e,RV37 RV38 RV46 RV47,R03,临时 Git 及合成评论回执,R03复验,对应能力放行,test_review_candidates,未执行
+R03f,TS04 TS13 TS22 TS31 TS46 TS49 TS50,R03,本地多应用、原生回执、缓存及阶段结果,R03复验,对应能力放行,test_delivery、test_native、test_missing_case、test_evidence.py 与 test_execute.py,未执行
