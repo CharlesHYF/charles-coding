@@ -1,0 +1,109 @@
+{
+  "role": "task-verifier",
+  "verified_sha": "b0c7ada874aaf164cd644884acbe80fa1a3c1d55",
+  "verified_tree": "c359204b9e384432a1a9d2b34f2488a03b8e1b40",
+  "base_sha": "bebd52158af67d75d324f298a509760f8401fa50",
+  "merge_sha": "eb4b363832d6e9f54e04de09ba2a045f7095bc88",
+  "repository": "CharlesHYF/charles-coding",
+  "pr": 1,
+  "task": "toolkit-1",
+  "target_branch": "main",
+  "source_branch": "feature/toolkit-1",
+  "mode": "auto independent review",
+  "author": {
+    "agent_id": "/root"
+  },
+  "participants": [
+    "/root",
+    "/root/eng",
+    "/root/prd"
+  ],
+  "verifier": {
+    "agent_id": "/root/verifier",
+    "isolation": "new independent clone and detached HEAD, non-author"
+  },
+  "verdict": "pass",
+  "ci": {
+    "exit_code": 0,
+    "scope": "Local full verification on final head and GitHub merge commit, 268/268 each. Cloud CI tracked separately."
+  },
+  "commands": [
+    {
+      "cmd": "make verify SNAPSHOT=commit REV=b0c7ada874aaf164cd644884acbe80fa1a3c1d55 VERIFY_BASE=bebd52158af67d75d324f298a509760f8401fa50 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "b0c7ada874aaf164cd644884acbe80fa1a3c1d55"
+    },
+    {
+      "cmd": "make verify SNAPSHOT=commit REV=eb4b363832d6e9f54e04de09ba2a045f7095bc88 VERIFY_BASE=bebd52158af67d75d324f298a509760f8401fa50 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "eb4b363832d6e9f54e04de09ba2a045f7095bc88"
+    },
+    {
+      "cmd": "python3 -B ../audit.py",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "b0c7ada874aaf164cd644884acbe80fa1a3c1d55"
+    },
+    {
+      "cmd": "git diff --check ce9a73d HEAD",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "b0c7ada874aaf164cd644884acbe80fa1a3c1d55"
+    },
+    {
+      "cmd": "make acceptance",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c250c36bef0aa5e97b22c7de175dd27b066772b"
+    },
+    {
+      "cmd": "python3 -B tests/check_templates.py",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c250c36bef0aa5e97b22c7de175dd27b066772b"
+    },
+    {
+      "cmd": "NODE_PATH=\"$PWD/../browser/node_modules\" CHROME_BIN=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" node tests/browser/check.cjs \"$PWD/../browser\"",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c250c36bef0aa5e97b22c7de175dd27b066772b"
+    },
+    {
+      "cmd": "CHROME_BIN=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" node ../browser/readme.cjs",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c250c36bef0aa5e97b22c7de175dd27b066772b"
+    }
+  ],
+  "evidence_sha256": {
+    "verify-final.json": "48964018e5c881a33a177bc2a4b7847b2dce193fd62bf602597430e6b089416f",
+    "verify-merge.json": "3de7199ed70a1016247ab358aa7b1622662d994f4a97ce5ee50b0fe9dd309033",
+    "audit.py": "0997ba8d8820da2f152f03628cf3e6a5091e8428f19120a5b1cb5da9b45f7c89",
+    "audit.log": "1c0b35bd439afeaf3a5cedae1d2db390ad42fb7cb3d1d6c545d34a7b479d2f60",
+    "platform.json": "d8cbdc67ff7e5ace0930c9d5664f0f0c221785c3ce547411d6bfe484689b8428",
+    "templates.log": "07d7eadc252279e323098efdec421ad5df31ad55febb2357565dd3abfa31d8f1",
+    "browser/readme.cjs": "dbf0ea3e0c878a3772dcec140b01800b5483953c27b3cd3ef0fcea8c4430676f",
+    "readme.log": "2f2b94f68b765be8e242d3b518b65d796be8250e99c77726972d128db62628f9",
+    "browser.log": "9aa2f1479edb6489263838a7f8563b3368a765c5509ed4c87c2d53c3e69b13e1",
+    "acceptance.json": "88e713bc02dd1934689e43ad8ce2e8b4f95dac22fad76c19b70202eb3f742905",
+    "prior/verify-final.json": "17e2eade5ef2340f43da5a75c65a0045a42efcfd3986c63f2ee6a0c277c41b9a",
+    "prior/verify-merge.json": "bd4b52595559ff1246504fe6d1d2cb9cd919c4891f6fcda80e47a22aebed5820"
+  },
+  "scope": "Complete base..head local trial PR. Audited Git objects, modes and paths for all 373 removed entries, 19 engineering and 9 product regression tests, note verification, 14 packages installed and compared without legacy directories, README links and workflow checks. Rechecked single-line final documentation correction. Earlier local candidate differs only by the emoji coverage description in docs/m0/regression-prd.md. Offline Chrome at four widths and README partial-retry scenario plus 16 templates tested on identical application code.",
+  "findings": [
+    {
+      "severity": "limitation",
+      "summary": "Historical implementations retired as documented in docs/m0/retirement.md. No claim of full historical behavior parity, model selection, mobile hardware or all native builds, every acceptance scenario, remote CI completion, merge or release approval."
+    }
+  ]
+}
