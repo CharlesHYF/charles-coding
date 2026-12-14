@@ -10,3 +10,14 @@ B03-local,1,B03a,S02,隔离重建与原件保护,b03.md 输入与复现,macOS �
 B03-local,1,B03a,S04,固定索引及候选变化,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C09 与 C12,候选或运行器变化,
 B03-local,1,B03a,S07,许可与遗漏依赖实物比较,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C08–09,引用或许可变化,
 B03-local,1,B03a,X09,规划范围及缓存对照,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C10–12,适用范围或锁变化,
+M11-local,1,B01a,S02,隔离样本的静态资源集合,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01–04,来源或权限变化,B01-local
+M11-local,1,B01a,S04,入口名称与依赖结构,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01–04,范围或清单变化,B01-local
+M11-local,1,B01a,S07,单入口依赖闭包与许可声明,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01–04,来源或许可变化,B01-local
+M11-local,1,B01a,X09,依赖与适用场景声明,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01–04,条件或依赖变化,B01-local
+M11-local,1,B02a,S02,共享副本生成与私有文件保护,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04–07,源内容或权限变化,B02-local
+M11-local,1,B02a,S04,三方差异与中断补偿,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04–07,候选或事务规则变化,B02-local
+M11-local,1,B02a,S07,间接依赖与许可副本,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04–07,依赖链或许可变化,B02-local
+M11-local,1,B03a,S02,隔离重建与原件保护,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,来源或权限变化,B03-local
+M11-local,1,B03a,S04,固定索引及候选变化,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,候选或运行器变化,B03-local
+M11-local,1,B03a,S07,许可与遗漏依赖实物比较,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,引用或许可变化,B03-local
+M11-local,1,B03a,X09,规划范围及缓存对照,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,适用范围或锁变化,B03-local

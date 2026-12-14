@@ -17,6 +17,13 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .report import emit
+else:
+    # -I 不导入工作目录下的模块。只使用调度器旁的报告实现。
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from report import emit
+
 # 调度端固定批次要求，候选不能通过删除测试或改变发现规则降低门槛。
 SUITES = {
     "test_resources": (
@@ -24,12 +31,12 @@ SUITES = {
         "3caa54621dd8b334cdff6f27645afb35e667011874987204c8129b56fe9579f8",
     ),
     "test_build": (
-        30,
-        "edecc72494e3956ede9937b1709b1eeceea7f0477bfa6abea1299f8bd345a4c7",
+        31,
+        "04e6c8afc69c2626a19db5f4b810a7fae5335d713d7d284d240db3351f293721",
     ),
     "test_verify": (
-        20,
-        "a428bbab9bf0192194eef2bd84d04a6ae5a4f4ba7e9a9ab6b0e4925566f2c8e2",
+        30,
+        "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",
     ),
 }
 LOCK = "0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15"
@@ -51,6 +58,7 @@ REQUIRED = {
     "packaging/skills.json",
     "packaging/requirements.txt",
     "tools/verify.py",
+    "tools/report.py",
     "tools/resources/verification.py",
     "tests/fixtures/b01/packaging/skills.json",
     *(f"tests/contracts/{name}.py" for name in SUITES),
@@ -116,6 +124,20 @@ def validate_names(rows: list[tuple[str, str, str]]) -> None:
             seen[key] = (part, directory)
 
 
+def _boundary(path: str, *, tracked: bool) -> None:
+    """在筛选输入前检查根目录别名。只查看本地状态的名称。"""
+    parts = path.split("/")
+    folded = [unicodedata.normalize("NFC", p).casefold().rstrip(" .") for p in parts]
+    if tracked and folded[0] == ".charles-coding":
+        raise Blocked(f"本地记录不得来自 Git {path}")
+    for prefix in SCOPE:
+        for actual, key, wanted in zip(parts, folded, prefix.split("/"), strict=False):
+            if key != wanted.casefold():
+                break
+            if actual != wanted:
+                raise Blocked(f"受管路径拼写冲突 {path}")
+
+
 def _selected(path: str) -> bool:
     return any(path == p or path.startswith(p + "/") for p in SCOPE)
 
@@ -130,9 +152,13 @@ def _rows(raw: bytes, index: bool) -> list[tuple[str, str, str]]:
         if index and third != "0":
             raise Blocked("索引存在未合并条目")
         path = name.decode()
-        if _selected(path):
-            rows.append((path, mode, second if index else third))
-    return rows
+        _boundary(path, tracked=True)
+        # 历史基线的链接只参与名称盘点，不展开、不执行。
+        if mode == "120000" and path.startswith("baseline/"):
+            mode = "100644"
+        rows.append((path, mode, second if index else third))
+    validate_names(rows)
+    return [row for row in rows if _selected(row[0])]
 
 
 def _blobs(
@@ -176,6 +202,13 @@ def _worktree(
         )
         return {p.decode() for p in out.split(b"\0") if p}
 
+    for directory in ("", ".github", ".github/workflows"):
+        folder = root / directory
+        if folder.is_symlink():
+            raise Blocked(f"工作区链接 {directory}")
+        if folder.is_dir():
+            for entry in folder.iterdir():
+                _boundary(entry.relative_to(root).as_posix(), tracked=False)
     untracked = others(False)
     ignored = others(True)
     names = untracked | {p for p, _, _ in rows}
@@ -256,9 +289,7 @@ def freeze(root: Path, kind: str, rev: str = "") -> Frozen:
         oid = git(root, "rev-parse", "--verify", rev + "^{commit}").decode().strip()
         tree = git(root, "rev-parse", oid + "^{tree}").decode().strip()
         info.update(commit=oid, tree=tree)
-        files = _blobs(
-            root, _rows(git(root, "ls-tree", "-rz", oid, "--", *SCOPE), False)
-        )
+        files = _blobs(root, _rows(git(root, "ls-tree", "-rz", oid), False))
     else:
         rows = _rows(index, True)
         if kind == "staged":
@@ -366,15 +397,21 @@ def run_group(snapshot: Frozen, group: str, base: Path) -> Row:
         "import sys; sys.path.insert(0, '.'); from tools.resources.verification import main; sys.exit(main())",
         group,
     ]
+    if sha(snapshot.files.get("packaging/requirements.txt", ("", b""))[1]) != LOCK:
+        command.append("unlocked")
     started = time.monotonic()
     report = child(
         command, dest, base / (group + "-home"), 150 if group == "test_build" else 60
     )
     report["seconds"] = round(time.monotonic() - started, 3)
-    if type(report.get("ran", 0)) is not int or not all(
-        isinstance(report.get(k, []), list)
-        and all(isinstance(s, str) for s in report.get(k, []))
-        for k in ("passed", "failed", "skipped")
+    if (
+        type(report.get("ran", 0)) is not int
+        or report.get("ran", 0) < 0
+        or not all(
+            isinstance(report.get(k, []), list)
+            and all(isinstance(s, str) for s in report.get(k, []))
+            for k in ("passed", "failed", "skipped", "blocked")
+        )
     ):
         return {"result": "失败", "reason": "测试回执字段无效"}
     if group in SUITES and report["result"] == "通过":
@@ -386,6 +423,7 @@ def run_group(snapshot: Frozen, group: str, base: Path) -> Row:
             or report.get("ran") != count
             or report.get("failed")
             or sha("\n".join(sorted(passed)).encode()) != expected
+            or report.get("blocked")
             or report.get("skipped")
         ):
             report.update(result="失败", reason="实跑实例与批准集合不符")
@@ -416,11 +454,94 @@ def run_group(snapshot: Frozen, group: str, base: Path) -> Row:
     return report
 
 
+# 固定首次引入前的主干和批准清单的 blob。Squash 合并不会保留任务提交号。
+ORIGIN = "bebd52158af67d75d324f298a509760f8401fa50"
+BATCH = "b196601560b3a8c6c3b0f1b7b3b1358a59630575"
+
+
+def _levels(data: bytes) -> dict[str, str]:
+    try:
+        entries = json.loads(data)["entries"]
+        return {item["name"]: item["state"] for item in entries}
+    except (KeyError, ValueError, TypeError) as exc:
+        raise Blocked("无法核实清单状态") from exc
+
+
+def basis(root: Path, snap: Frozen) -> Row:
+    """批次和比较对象分开验证。跨批次晋级或退役须另行登记。"""
+    target = snap.info.get("commit", snap.info["head"])
+    if git(root, "rev-parse", "--is-shallow-repository").strip() != b"false":
+        raise Blocked("浅克隆缺少可信比较基点，请取得完整历史")
+    try:
+        git(root, "merge-base", "--is-ancestor", ORIGIN, target)
+        if git(root, "ls-tree", ORIGIN, "--", "skills", "packaging/skills.json"):
+            raise Blocked("首次引入依据不符")
+        expected = _levels(git(root, "cat-file", "blob", BATCH))
+        if len(expected) != 14 or set(expected.values()) != {"规划"}:
+            raise Blocked("批次清单不符")
+        base = target
+        if snap.info["snapshot"] == "commit":
+            parents = (
+                git(root, "rev-list", "--parents", "-1", target).decode().split()[1:]
+            )
+            supplied = os.getenv("VERIFY_BASE", "")
+            if supplied:
+                if not re.fullmatch("[0-9a-f]{40}", supplied) or supplied == target:
+                    raise Blocked("比较基点无效")
+                if len(parents) > 1 and supplied != parents[0]:
+                    raise Blocked("合并提交目标基点与第一父提交不符")
+                git(root, "merge-base", "--is-ancestor", ORIGIN, supplied)
+                git(root, "merge-base", "--is-ancestor", supplied, target)
+                base = supplied
+            elif len(parents) == 1:
+                base = parents[0]
+            else:
+                raise Blocked("合并提交须指定目标基点 VERIFY_BASE")
+        # 即使在候选里同时撤销清单和实体，也不能抹掉此前已建立的范围。
+        history = (
+            git(
+                root,
+                "rev-list",
+                "--full-history",
+                f"{ORIGIN}..{target}",
+                "--",
+                "skills",
+                "packaging/skills.json",
+            )
+            .decode()
+            .splitlines()
+        )
+        if snap.info["snapshot"] == "commit" and target in history:
+            history.remove(target)
+        for prior in sorted(set(history) | {base}):
+            if git(root, "ls-tree", prior, "--", "skills"):
+                raise Blocked("历史已有实体，禁止降回规划")
+            if git(root, "ls-tree", prior, "--", "packaging/skills.json"):
+                if (
+                    _levels(git(root, "show", prior + ":packaging/skills.json"))
+                    != expected
+                ):
+                    raise Blocked("历史入口状态不同，须重新核实批次")
+            elif prior in history:
+                raise Blocked("历史清单丢失，须重新核实批次")
+    except Blocked as exc:
+        raise Blocked(f"比较基点核验失败 · {exc}") from exc
+    return {"base": base, "batch": BATCH, "origin": ORIGIN, "minimum": expected}
+
+
 def verify(root: Path, kind: str, rev: str) -> Row:
     guard = workspace_guard(root)
     snap = freeze(root, kind, rev)
+    policy = basis(root, snap)
     required = REQUIRED - snap.files.keys()
     issues = []
+    if policy and "packaging/skills.json" in snap.files:
+        try:
+            current = _levels(snap.files["packaging/skills.json"][1])
+        except Blocked:
+            current = None
+        if current != policy["minimum"]:
+            issues.append("候选与批次最低集合不符")
     if required:
         issues.append("必需文件缺失 " + "、".join(sorted(required)))
     lock = sha(snap.files.get("packaging/requirements.txt", ("", b""))[1])
@@ -437,13 +558,6 @@ def verify(root: Path, kind: str, rev: str) -> Row:
                     "attempts": 0,
                 }
                 continue
-            if lock != LOCK and group in ("test_resources", "test_build"):
-                groups[group] = {
-                    "result": "阻塞",
-                    "reason": "未核实 YAML 依赖锁",
-                    "attempts": 0,
-                }
-                continue
             try:
                 groups[group] = run_group(snap, group, Path(folder))
             except KeyboardInterrupt:
@@ -453,7 +567,8 @@ def verify(root: Path, kind: str, rev: str) -> Row:
                 groups[group] = {"result": "失败", "reason": type(exc).__name__}
             groups[group]["attempts"] = 1
     try:
-        stable = freeze(root, kind, rev).info == snap.info
+        final = freeze(root, kind, rev)
+        stable = final.info == snap.info and basis(root, final) == policy
     except (Blocked, OSError, subprocess.SubprocessError):
         stable = False
     if not stable:
@@ -468,11 +583,16 @@ def verify(root: Path, kind: str, rev: str) -> Row:
         if all(s == "通过" for s in statuses)
         else "阻塞"
     )
+    if status != "通过":
+        for name, item in groups.items():
+            if item["result"] != "通过":
+                issues.append(f"{name} {item.get('reason') or item['result']}")
     tests = [groups[name] for name in SUITES]
     ran = sum(g.get("ran", 0) for g in tests)
     required_count = sum(n for n, _ in SUITES.values())
     return {
         **snap.info,
+        **policy,
         "result": status,
         "reason": "，".join(issues),
         "groups": groups,
@@ -491,6 +611,9 @@ def verify(root: Path, kind: str, rev: str) -> Row:
         "passed": sum(len(g.get("passed", [])) for g in tests),
         "failed": sum(len(g.get("failed", [])) for g in tests),
         "skipped": sum(len(g.get("skipped", [])) for g in tests),
+        "blocked": sum(len(g.get("blocked", [])) for g in tests),
+        "attempts": sum(g["attempts"] for g in groups.values()),
+        "notStartedGroups": [k for k, g in groups.items() if not g["attempts"]],
         "blockedGroups": [k for k, g in groups.items() if g["result"] == "阻塞"],
         "unverified": ["真实入口运行", "客户端同步", "远端放行"],
     }
@@ -509,6 +632,14 @@ def main() -> int:
         fmt not in ("text", "json")
         or kind not in ("worktree", "staged", "commit")
         or bool(rev) != (kind == "commit")
+        or (rev and not re.fullmatch(r"[0-9a-fA-F]{7,64}|HEAD", rev))
+        or (
+            os.getenv("VERIFY_BASE")
+            and (
+                kind != "commit"
+                or not re.fullmatch("[a-f0-9]{40}", os.environ["VERIFY_BASE"])
+            )
+        )
         or any(os.getenv(k) for k in ("TARGET", "SKILL", "ALL", "ACTION"))
     )
     try:
@@ -526,35 +657,27 @@ def main() -> int:
             "result": "阻塞",
             "reason": str(exc) if isinstance(exc, Blocked) else type(exc).__name__,
         }
-    result.update(
-        operation="verify",
-        recovery="不适用",
-        exit=0 if result["result"] == "通过" else 1,
+    result.setdefault(
+        "snapshot", kind if kind in ("worktree", "staged", "commit") else "未知"
     )
-    if fmt == "json":
-        print(json.dumps(result, ensure_ascii=False, sort_keys=True))
-    else:
-        print(
-            f"{result['result']} · {result.get('scope', 'B03')} · {kind} {result.get('reason', '')}"
+    resources = result.get("groups", {}).get("resources", {})
+    result["entries"] = resources.get("entries")
+    result["declared"] = resources.get("declared")
+    if "groups" not in result:
+        total = sum(count for count, _ in SUITES.values())
+        result.update(
+            required=total,
+            ran=0,
+            passed=0,
+            failed=0,
+            skipped=0,
+            blocked=0,
+            notStarted=total,
+            attempts=0,
+            blockedGroups=list(GROUPS) if result["result"] == "阻塞" else [],
+            notStartedGroups=list(GROUPS),
         )
-        if "groups" in result:
-            print(
-                f"输入 {result['inputs']} · 实跑 {result['ran']}/{result['required']} · 通过 {result['passed']} · 失败 {result['failed']} · 跳过 {result['skipped']}"
-            )
-            if result["groups"].get("resources", {}).get("entries") == 0:
-                print("零个可安装包，仅验证构建机制")
-            for name, item in result["groups"].items():
-                print(
-                    name,
-                    item["result"],
-                    item.get("reason", ""),
-                    item.get("failed", []),
-                    item.get("differences", []),
-                )
-            for field in ("untracked", "ignored"):
-                if result[field]:
-                    print(field, *result[field])
-    return result["exit"]
+    return emit("verify", result)
 
 
 if __name__ == "__main__":

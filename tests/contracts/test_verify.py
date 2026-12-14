@@ -45,6 +45,14 @@ def seed(root: Path) -> None:
 class SnapshotTests(unittest.TestCase):
     """冻结前后真实 Git 对象与未暂存副本的差异。"""
 
+    @property
+    def needs_yaml(self) -> bool:
+        return self._testMethodName in {
+            "test_c08_compare_untouched",
+            "test_c08_ignored_vendor",
+            "test_c08_shared_omission",
+        }
+
     def setUp(self) -> None:
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -162,6 +170,184 @@ class SnapshotTests(unittest.TestCase):
             )
         self.assertEqual(result["marker"], "staged")
 
+    def test_c09_root_alias(self) -> None:
+        git(
+            self.root,
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644,"
+            + git(self.root, "rev-parse", "HEAD:.gitignore").decode().strip()
+            + ",Skills/charles-coding/SKILL.md",
+        )
+        with self.assertRaisesRegex(verify.Blocked, "Skills"):
+            verify.freeze(self.root, "staged")
+
+    def test_c09_collision(self) -> None:
+        oid = git(self.root, "rev-parse", "HEAD:.gitignore").decode().strip()
+        for name in ("tools/verify.py", "Tools/verify.py"):
+            git(
+                self.root,
+                "-c",
+                "core.ignorecase=false",
+                "update-index",
+                "--add",
+                "--cacheinfo",
+                f"100644,{oid},{name}",
+            )
+        git(self.root, "commit", "-qm", "test: 路径碰撞")
+        with self.assertRaisesRegex(verify.Blocked, "Tools"):
+            verify.freeze(self.root, "commit", "HEAD")
+
+    def test_c09_local_record(self) -> None:
+        path = self.root / ".charles-coding/b02.json"
+        path.parent.mkdir()
+        path.write_text("private")
+        git(self.root, "add", "-f", ".charles-coding")
+        for kind in ("staged", "worktree"):
+            with (
+                self.subTest(kind=kind),
+                self.assertRaisesRegex(verify.Blocked, "本地记录"),
+            ):
+                verify.freeze(self.root, kind)
+        git(self.root, "commit", "-qm", "test: 本地记录")
+        with self.assertRaisesRegex(verify.Blocked, "本地记录"):
+            verify.freeze(self.root, "commit", "HEAD")
+
+    def test_c09_worktree_alias(self) -> None:
+        (self.root / "Tools").mkdir()
+        with self.assertRaisesRegex(verify.Blocked, "Tools"):
+            verify.freeze(self.root, "worktree")
+
+    def test_c09_history_downgrade(self) -> None:
+        # 以独立空树模拟首次引入。曾经存在的实体不能靠后续删除抹掉。
+        origin = (
+            git(
+                self.root,
+                "commit-tree",
+                git(self.root, "mktree").decode().strip(),
+                "-m",
+                "test: 空树",
+            )
+            .decode()
+            .strip()
+        )
+        tree = git(self.root, "rev-parse", "HEAD^{tree}").decode().strip()
+        active = (
+            git(self.root, "commit-tree", tree, "-p", origin, "-m", "test: 曾有实体")
+            .decode()
+            .strip()
+        )
+        manifest = (REPO / "packaging/skills.json").read_bytes()
+        batch = (
+            git(self.root, "hash-object", "-w", "--stdin", stdin=manifest)
+            .decode()
+            .strip()
+        )
+        with (
+            patch.object(verify, "ORIGIN", origin),
+            patch.object(verify, "BATCH", batch),
+        ):
+            candidate = (
+                git(
+                    self.root,
+                    "commit-tree",
+                    git(self.root, "mktree").decode().strip(),
+                    "-p",
+                    active,
+                    "-m",
+                    "test: 清退",
+                )
+                .decode()
+                .strip()
+            )
+            snap = verify.freeze(self.root, "commit", candidate)
+            with self.assertRaisesRegex(verify.Blocked, "历史已有实体"):
+                verify.basis(self.root, snap)
+
+    def test_c09_merge_basis(self) -> None:
+        tree = git(self.root, "mktree").decode().strip()
+        origin = (
+            git(self.root, "commit-tree", tree, "-m", "test: 首次引入前")
+            .decode()
+            .strip()
+        )
+        branch = (
+            git(self.root, "commit-tree", tree, "-p", origin, "-m", "test: 任务")
+            .decode()
+            .strip()
+        )
+        merge = (
+            git(
+                self.root,
+                "commit-tree",
+                tree,
+                "-p",
+                origin,
+                "-p",
+                branch,
+                "-m",
+                "test: 合并",
+            )
+            .decode()
+            .strip()
+        )
+        batch = (
+            git(
+                self.root,
+                "hash-object",
+                "-w",
+                "--stdin",
+                stdin=(REPO / "packaging/skills.json").read_bytes(),
+            )
+            .decode()
+            .strip()
+        )
+        snap = verify.freeze(self.root, "commit", merge)
+        with (
+            patch.object(verify, "ORIGIN", origin),
+            patch.object(verify, "BATCH", batch),
+        ):
+            for base in ("", branch, merge):
+                with (
+                    self.subTest(base=base),
+                    patch.dict(os.environ, VERIFY_BASE=base),
+                    self.assertRaises(verify.Blocked),
+                ):
+                    verify.basis(self.root, snap)
+            with patch.dict(os.environ, VERIFY_BASE=origin):
+                self.assertEqual(verify.basis(self.root, snap)["base"], origin)
+
+    def test_c09_missing_basis(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(
+                [
+                    "git",
+                    "clone",
+                    "--quiet",
+                    "--no-local",
+                    "--depth=1",
+                    str(self.root),
+                    tmp,
+                ],
+                check=True,
+            )
+            with self.assertRaisesRegex(verify.Blocked, "基点"):
+                verify.verify(Path(tmp), "commit", "HEAD")
+
+    def test_c08_shared_omission(self) -> None:
+        from tools.resources.resolve import resolve
+
+        missing = "references/shared/common/report.md"
+        plans = resolve(self.root, SAMPLE)
+        del plans["charles-test"][missing]
+        self.report.unlink()
+        with (
+            patch("tools.resources.verification.resolve", return_value=plans),
+            self.assertRaisesRegex(Invalid, "独立预期"),
+        ):
+            compare(self.root, SAMPLE)
+
     def test_c09_conflict(self) -> None:
         name = self.report.relative_to(self.root).as_posix()
         oid = git(self.root, "rev-parse", "HEAD:" + name).decode().strip()
@@ -188,7 +374,10 @@ class SnapshotTests(unittest.TestCase):
             git(self.root, "add", self.report.relative_to(self.root).as_posix())
             return {"result": "通过"}
 
-        with patch.object(verify, "run_group", side_effect=change):
+        with (
+            patch.object(verify, "basis", return_value={}),
+            patch.object(verify, "run_group", side_effect=change),
+        ):
             result = verify.verify(self.root, "staged", "")
         self.assertEqual(result["result"], "失败")
         self.assertIn("快照发生变化", result["reason"])
@@ -209,6 +398,7 @@ class Gates(unittest.TestCase):
             {"SNAPSHOT": "unknown"},
             {"SNAPSHOT": "commit"},
             {"REV": "HEAD"},
+            {"SNAPSHOT": "commit", "REV": "invalid"},
             {"SKILL": "x"},
         ]:
             with self.subTest(args=args):
@@ -222,6 +412,63 @@ class Gates(unittest.TestCase):
                 )
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(json.loads(result.stdout)["result"], "参数错误")
+
+    def test_c10_text_json(self) -> None:
+        for command, env in [
+            (["tools/verify.py"], {"SNAPSHOT": "commit", "REV": "invalid"}),
+            (["-m", "tools.resources.build", "preview"], {"SNAPSHOT": "staged"}),
+            (["-m", "tools.resources.build", "build"], {"TARGET": "bad"}),
+            (["-m", "tools.resources", "--bad"], {}),
+        ]:
+            with self.subTest(command=command):
+                results = [
+                    subprocess.run(
+                        [sys.executable, "-B", *command],
+                        cwd=REPO,
+                        env={"PATH": os.environ["PATH"], "FORMAT": fmt, **env},
+                        capture_output=True,
+                        text=True,
+                        timeout=10,
+                        check=False,
+                    )
+                    for fmt in ("json", "text")
+                ]
+                machine, text = results
+                row = json.loads(machine.stdout)
+                self.assertEqual(machine.returncode, text.returncode)
+                self.assertEqual(row["exit"], 2)
+                self.assertEqual(row["result"], "参数错误")
+                self.assertEqual(row["attempts"], 0)
+                for field in ("operation", "result", "reason", "recovery"):
+                    self.assertIn(row[field], text.stdout + text.stderr)
+                self.assertNotIn(str(REPO), machine.stdout + text.stdout + text.stderr)
+
+    def test_c10_without_yaml(self) -> None:
+        # 只驱动清单组，避免递归启动 verify。
+        item = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "-S",
+                "-c",
+                "from tools.resources.verification import main; raise SystemExit(main())",
+                "test_resources",
+            ],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        report = json.loads(item.stdout)
+        self.assertNotEqual(item.returncode, 0)
+        self.assertEqual(report["result"], "阻塞")
+        self.assertIn(
+            "test_resources.Contracts.test_c01_planning_without_yaml", report["passed"]
+        )
+        self.assertIn("test_resources.Contracts.test_c02_oracle", report["blocked"])
+        self.assertEqual(report["failed"], [])
+        self.assertEqual(report["skipped"], [])
 
     def test_c10_planning(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -297,6 +544,7 @@ class Gates(unittest.TestCase):
 
         with (
             patch.object(verify, "LOCK", verify.sha(b"")),
+            patch.object(verify, "basis", return_value={}),
             patch.object(verify, "freeze", return_value=snap),
             patch.object(verify, "run_group", side_effect=runner),
         ):
@@ -310,6 +558,7 @@ class Gates(unittest.TestCase):
         )
         with (
             patch.object(verify, "LOCK", verify.sha(b"")),
+            patch.object(verify, "basis", return_value={}),
             patch.object(verify, "freeze", return_value=snap),
             patch.object(verify, "run_group", side_effect=KeyboardInterrupt) as runner,
         ):

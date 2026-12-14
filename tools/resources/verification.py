@@ -7,11 +7,12 @@ import sys
 import tempfile
 import time
 import unittest
+from collections.abc import Iterator
 from pathlib import Path
 
 from .checks import MissingParser, local
 from .manifest import Invalid, Row, require
-from .resolve import PLANNING, Scope, resolve
+from .resolve import PLANNING, SAMPLE, Scope, resolve
 from .snapshot import digest, encode
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,6 +57,22 @@ def compare(root: Path, scope: Scope = PLANNING) -> Row:
                     dest.write_bytes(p.read_bytes())
                     dest.chmod(p.stat().st_mode & 0o777)
         plans = resolve(source, scope)
+        if scope == SAMPLE:
+            from tests.contracts.test_resources import EXPECTED, NAME, REPORT
+
+            plan = plans.get(NAME, {})
+            require(
+                bool(EXPECTED)
+                and {p: x["sha256"] for p, x in plan.items()} == EXPECTED
+                and plan[REPORT]["chains"]
+                == [[NAME, "report", "report"], [NAME, "testing", "report", "report"]]
+                and all(
+                    item["executable"] == path.startswith("scripts/")
+                    and (item["license"], item["uses"]) == ("own", ["分发"])
+                    for path, item in plan.items()
+                ),
+                "样本与独立预期不符",
+            )
         for name, items in plans.items():
             for target, item in items.items():
                 rel = f"skills/{name}/{target}"
@@ -156,7 +173,7 @@ def cache_trial(
 
 def cache_matrix(root: Path) -> Row:
     """用独立预期表的二进制样本做冷、热、换锁和损坏恢复对照。"""
-    from test_resources import EXPECTED
+    from tests.contracts.test_resources import EXPECTED
 
     lock = (root / "packaging/requirements.txt").read_bytes()
     src = root / "tests/fixtures/b01/standards/testing/sample.bin"
@@ -198,20 +215,52 @@ class Results(unittest.TextTestResult):
         super().addError(test, err)
 
 
-def suite_result(suite: unittest.TestSuite) -> Row:
+def cases(suite: unittest.TestSuite) -> Iterator[unittest.TestCase]:
+    for test in suite:
+        if isinstance(test, unittest.TestSuite):
+            yield from cases(test)
+        else:
+            yield test
+
+
+def parser_reason() -> str:
+    if "unlocked" in sys.argv[2:]:
+        return "未核实 YAML 依赖锁"
+    try:
+        import yaml
+    except ImportError:
+        return "缺少 PyYAML 6.0.3"
+    return "" if yaml.__version__ == "6.0.3" else "YAML 校验器版本不匹配"
+
+
+def suite_result(suite: unittest.TestSuite, reason: str = "") -> Row:
+    blocked = []
+    runnable = unittest.TestSuite()
+    for test in cases(suite):
+        if reason and getattr(test, "needs_yaml", False):
+            blocked.append(test.id())
+        else:
+            runnable.addTest(test)
     result = unittest.TextTestRunner(stream=io.StringIO(), resultclass=Results).run(
-        suite
+        runnable
     )
     failed = [test.id() for test, _ in result.failures + result.errors]
     skipped = [test.id() for test, _ in result.skipped + result.expectedFailures]
     status = "通过"
     if not result.wasSuccessful():
         status = "失败"
-    elif not result.testsRun or skipped or len(result.passed) != result.testsRun:
+    elif (
+        blocked
+        or not result.testsRun
+        or skipped
+        or len(result.passed) != result.testsRun
+    ):
         status = "阻塞"
     return {
         "result": status,
         "ran": result.testsRun,
+        "blocked": blocked,
+        "reason": reason if blocked else "",
         "passed": result.passed,
         "failed": failed,
         "skipped": skipped,
@@ -228,17 +277,10 @@ def main() -> int:
         elif group == "cache":
             result = cache_matrix(ROOT)
         else:
-            if group in ("test_build", "test_resources"):
-                try:
-                    import yaml
-                except ImportError as exc:
-                    raise MissingParser("缺少 PyYAML 6.0.3") from exc
-                if yaml.__version__ != "6.0.3":
-                    raise MissingParser("YAML 校验器版本不匹配")
             suite = unittest.defaultTestLoader.discover(
                 str(contracts), pattern=group + ".py"
             )
-            result = suite_result(suite)
+            result = suite_result(suite, parser_reason())
     except MissingParser as exc:
         result = {"result": "阻塞", "reason": str(exc)}
     except Invalid as exc:

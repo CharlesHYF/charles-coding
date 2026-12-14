@@ -1,7 +1,5 @@
 """B02 对整个范围做三方比较。预览与应用共享一个计划，源文件永远只读。"""
 
-import argparse
-import json
 import os
 import subprocess
 import sys
@@ -9,6 +7,7 @@ from collections import Counter
 from contextlib import nullcontext
 from pathlib import Path
 
+from ..report import ArgumentError, Parser, emit
 from . import transaction as tx
 from .checks import MissingParser, Paths, local
 from .manifest import KINDS, Invalid, Row, parse, require
@@ -287,22 +286,40 @@ def run(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="B02 工作区资源构建，不操作客户端")
+    parser = Parser(description="B02 工作区资源构建，不操作客户端")
     parser.add_argument("operation", choices=["preview", "build", "repair"])
     parser.add_argument("--path", action="append", default=[])
     parser.add_argument("--approve", default="")
-    args = parser.parse_args()
     try:
-        require(
-            os.getenv("FORMAT", "text") in ("json", "text"), "格式仅支持 text 或 json"
+        args = parser.parse_args()
+        if os.getenv("FORMAT", "text") not in ("json", "text") or any(
+            os.getenv(k)
+            for k in (
+                "TARGET",
+                "SKILL",
+                "ALL",
+                "ACTION",
+                "SNAPSHOT",
+                "REV",
+                "VERIFY_BASE",
+            )
+        ):
+            raise ArgumentError("请核对 FORMAT，构建不接受局部范围、同步或快照参数")
+        if (
+            args.operation != "repair"
+            and (args.path or args.approve)
+            or args.operation == "repair"
+            and not args.path
+        ):
+            raise ArgumentError("仅 repair 接受修复选项且须指定路径")
+    except ArgumentError as exc:
+        return emit(
+            sys.argv[1]
+            if sys.argv[1:2] in (["preview"], ["build"], ["repair"])
+            else "build",
+            {"result": "参数错误", "reason": str(exc)},
         )
-        require(
-            not any(
-                os.getenv(k)
-                for k in ("TARGET", "SKILL", "ALL", "ACTION", "SNAPSHOT", "REV")
-            ),
-            "B02 不接受局部范围、同步或快照参数",
-        )
+    try:
         result = run(
             Path(__file__).resolve().parents[2],
             PLANNING,
@@ -333,30 +350,7 @@ def main() -> int:
             "reason": reason,
             "recovery": recovery,
         }
-    if os.getenv("FORMAT") == "json":
-        print(json.dumps(result, ensure_ascii=False, sort_keys=True))
-    else:
-        print(f"{args.operation} · {result['result']} · 仅构建范围，客户端未检查")
-        if result.get("reason"):
-            print(result["reason"], file=sys.stderr)
-        if "entries" not in result:
-            print("恢复状态", result["recovery"], file=sys.stderr)
-        elif not result["entries"]:
-            print(f"{result['declared']} 个规划入口，0 个可构建项")
-        else:
-            print(
-                result["packages"],
-                "包体变化",
-                result["sizeDelta"],
-                "字节，正文变化",
-                result["bodyDelta"],
-                "字节",
-            )
-            for item in result["files"]:
-                print(json.dumps(item, ensure_ascii=False))
-            if args.operation == "repair":
-                print("修复计划摘要", result["approvalDigest"])
-    return int(result["result"] in ("失败", "阻塞"))
+    return emit(args.operation, result)
 
 
 if __name__ == "__main__":

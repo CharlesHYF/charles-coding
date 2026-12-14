@@ -46,6 +46,14 @@ def workspace(root: Path) -> None:
 class BuildTests(unittest.TestCase):
     """每个场景都在新仓库开始，交付范围由 SAMPLE 约束。"""
 
+    @property
+    def needs_yaml(self) -> bool:
+        return self._testMethodName not in {
+            "test_c04_missing_notice",
+            "test_c07_lock",
+            "test_c05_make",
+        }
+
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -281,6 +289,16 @@ class BuildTests(unittest.TestCase):
         git(self.root, "switch", "-q", "main")
         self.assertEqual(self.build()["recovery"], "已恢复")
 
+    def test_c07_other_workspace(self) -> None:
+        self.interrupt()
+        with tempfile.TemporaryDirectory() as tmp:
+            other = Path(tmp).resolve()
+            shutil.copytree(self.root, other, dirs_exist_ok=True)
+            before = (other / tx.STATE).read_bytes()
+            with self.assertRaisesRegex(Invalid, "另一工作区"):
+                run(other, SAMPLE, "build")
+            self.assertEqual(before, (other / tx.STATE).read_bytes())
+
     def test_c07_lock(self) -> None:
         with tx.lock(self.root), self.assertRaisesRegex(Invalid, "已有构建"):
             self.build()
@@ -491,6 +509,10 @@ run(Path(sys.argv[1]),SAMPLE,'build')
                         self.assertEqual(json.loads(result.stdout)["written"], 0)
                     else:
                         self.assertNotEqual(result.returncode, 0)
+                    if len(args) > 1:
+                        self.assertEqual(
+                            json.loads(result.stdout)["result"], "参数错误"
+                        )
                     self.assertFalse((root / ".charles-coding").exists())
 
     def test_c07_interrupted_link(self) -> None:

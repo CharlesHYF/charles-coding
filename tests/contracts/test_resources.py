@@ -33,6 +33,23 @@ EXPECTED = {
 class Contracts(unittest.TestCase):
     """每个破坏性用例均从完整样本开始。"""
 
+    @property
+    def needs_yaml(self) -> bool:
+        return self._testMethodName in {
+            "test_c01_cli",
+            "test_c01_metadata",
+            "test_c01_malformed_agent",
+            "test_c02_dropped_edge",
+            "test_c02_oracle",
+            "test_c04_missing_dynamic",
+            "test_c04_missing_license",
+            "test_c04_private_exception",
+            "test_c04_renamed_team",
+            "test_c04_unexpected_execution",
+            "test_c04_unregistered_check",
+            "test_c04_unsupported_reference",
+        }
+
     def setUp(self) -> None:
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
