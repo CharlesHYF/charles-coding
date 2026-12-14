@@ -37,7 +37,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          8f08df58a44ead5792223b521a737dcd4262cd8afa1d83a31f2d747bd7ec5d7f  tools/verify.py
+          513ee108860a966b7d9917eb0678037f23cd3082624a08cb9d1afdc0a27889dd  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
           5148bb78ac080dd30192303319d90e2e449f500dd78d6847edfe41b5619a8015  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
@@ -54,6 +54,23 @@ jobs:
             export VERIFY_BASE="$TARGET_BASE"
           fi
           make verify SNAPSHOT=commit REV="$GITHUB_SHA" FORMAT=json
+
+  browser:
+    name: 离线原型和阅读页
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+        working-directory: tests/browser
+      - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/check.cjs "$RUNNER_TEMP"
 
   coding:
     name: Coding ${{ matrix.version }}
@@ -128,7 +145,7 @@ jobs:
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [resources, coding, team, prd, lint]
+    needs: [resources, browser, coding, team, prd, lint]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

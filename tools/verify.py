@@ -70,6 +70,10 @@ SUITES = {
         13,
         "2c1712b136e00d0904b88a4f00b826b03a21b5659877b814537ea18747d3dc56",
     ),
+    "test_delivery": (
+        6,
+        "014746805948ca6a4b8ac19f96801478285da9e19db111cc506077a32a02211d",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",

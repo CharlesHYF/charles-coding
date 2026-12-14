@@ -8,7 +8,7 @@ const $=k=>document.getElementById(k),article=document.querySelector('article'),
 article.innerHTML+=paragraphs.map((s,i)=>'<p id="p'+i+'">'+s+'</p>').join('');
 let y=0;
 $('filter').onchange=()=>$('extra').hidden=$('filter').selectedIndex===1;
-$('open').onclick=()=>{y=scrollY;$('library').hidden=true;article.hidden=false;scrollTo(0,0)};
+$('open').onclick=()=>{y=scrollY;$('library').hidden=true;article.hidden=false;$('back').focus();scrollTo(0,0)};
 $('back').onclick=()=>{article.hidden=true;$('library').hidden=false;$('open').focus();scrollTo(0,y)};
 $('size').onclick=()=>{const p=[...article.querySelectorAll('p')].find(el=>el.getBoundingClientRect().bottom>100);const old=p?.getBoundingClientRect().top;const large=article.style.fontSize==='22px';article.style.fontSize=large?'18px':'22px';$('size').textContent=large?'字号 ＋':'字号 －';if(p)scrollBy(0,p.getBoundingClientRect().top-old)};
 $('reset').onclick=()=>{location.href=location.pathname};

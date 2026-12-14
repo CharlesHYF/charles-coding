@@ -10,3 +10,5 @@ description: 只读检查需求完整性、原型一致性、开发交接与验�
 按[Markdown 与离线阅读](references/shared/product/usage.md)核对工作稿标识、索引、阅读页与交接。
 
 按需查阅[分步规则](references/shared/prd-review/guide.md)。交接前核对[定位与商用许可](references/shared/handoff/contract.md)。
+
+需要结构复核时，按[场景检查](references/shared/product/usage.md)使用 `--audit review`。只读检查不生成派生文件。

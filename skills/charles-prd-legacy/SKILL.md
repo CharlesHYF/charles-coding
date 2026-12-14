@@ -10,3 +10,5 @@ description: 依据现有界面、代码、流程与访谈还原真实产品现�
 按[Markdown 与离线阅读](references/shared/product/usage.md)核对工作稿标识、索引、阅读页与交接。需要界面时先验证[原型](references/shared/prototype/examples.md)，再生成阅读页。仅授权文档时停在文档。
 
 按需查阅[分步规则](references/shared/prd-legacy/guide.md)。交接前核对[定位与商用许可](references/shared/handoff/contract.md)。
+
+需要结构复核时，按[场景检查](references/shared/product/usage.md)使用 `--audit legacy`。只读检查不生成派生文件。

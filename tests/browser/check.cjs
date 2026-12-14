@@ -1,0 +1,150 @@
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+const { pathToFileURL } = require("node:url");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const dir = fs.mkdtempSync(path.join(process.argv[2], "preview-"));
+const reader = path.join(dir, "view");
+execFileSync(process.env.PYTHON || "python3", [
+  "skills/charles-prd-new/scripts/shared/product/publish.py",
+  "standards/product/example.md",
+  "order-launch",
+  "--out",
+  reader,
+]);
+async function check(browser, width) {
+  const p = await browser.newPage({
+    viewport: { width, height: 880 },
+    offline: true,
+  });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("request", (r) => {
+    if (!r.url().startsWith("file:")) errors.push(r.url());
+  });
+  p.setDefaultTimeout(3500);
+  const click = (id) => p.click("#" + id);
+  const text = (id) => p.textContent("#" + id);
+  async function open(name, scene = "") {
+    const file =
+      name === "reader"
+        ? path.join(reader, "reader.html")
+        : path.resolve(
+            "skills/charles-prototype/assets/shared/prototype",
+            name + ".html",
+          );
+    await p.goto(pathToFileURL(file).href + "?case=" + scene);
+    await p.evaluate(() => document.fonts.ready);
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      name + " overflow " + width,
+    );
+    if (!scene)
+      await p.screenshot({ path: path.join(dir, name + width + ".png") });
+  }
+  const focus = async (id) =>
+    assert.equal(await p.evaluate(() => document.activeElement.id), id);
+  async function pick() {
+    await p.click('[data-id="0"]');
+    await p.click('[data-id="1"]');
+    assert.match(await text("sum"), /200\.00/);
+    await click("cancelOrders");
+    await focus("cancel");
+  }
+  await open("orders");
+  await pick();
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#modal", { state: "hidden" });
+  await focus("cancelOrders");
+  assert.equal(await p.locator("#list :checked").count(), 2);
+  await click("cancelOrders");
+  await click("submit");
+  await p.waitForSelector("#modal", { state: "hidden" });
+  assert.match(await text("note"), /已作废 2/);
+  await p.selectOption("#role", { index: 1 });
+  assert(await p.isHidden("#bar"));
+  await open("orders", "partial");
+  await pick();
+  await click("submit");
+  await p.waitForFunction(() =>
+    document.querySelector("#submit").textContent.includes("重试"),
+  );
+  assert.match(await text("rows"), /71\.70/);
+  assert.doesNotMatch(await text("rows"), /128\.30/);
+  await click("submit");
+  await p.waitForSelector("#modal", { state: "hidden" });
+  if (width === 390) {
+    await open("orders", "timeout");
+    await pick();
+    await click("submit");
+    await p.waitForSelector("#check", { timeout: 14000 });
+    assert.match(await text("note"), /未知/);
+    assert(await p.isDisabled('[data-id="0"]'));
+    await click("check");
+    assert.match(await text("note"), /已核对 2/);
+  }
+  await open("shop");
+  for (const scene of ["price", "late", "sold"]) {
+    await open("shop", scene);
+    await click("B");
+    if (scene === "sold") {
+      await p.waitForFunction(() =>
+        document.querySelector("#stock").textContent.includes("售罄"),
+      );
+      assert(await p.isDisabled("#buy"));
+      await click("A");
+    }
+    if (scene === "late") {
+      await p.waitForTimeout(850);
+      assert.match(await text("price"), /299/);
+    }
+    await click("buy");
+    await focus("edit");
+    if (scene === "price") {
+      assert.match(await text("delta"), /299.*319/);
+      await click("edit");
+      await focus("buy");
+      await click("buy");
+      assert.match(await text("total"), /319/);
+    }
+    await click("confirm");
+    await focus("again");
+    assert(await p.isVisible("#receipt"));
+  }
+  await open("article");
+  await p.selectOption("#filter", { index: 1 });
+  await click("open");
+  await click("size");
+  await click("back");
+  await focus("open");
+  assert(await p.isHidden("#extra"));
+  await open("reader");
+  await p.fill("input", "200.00");
+  await p.press("input", "Enter");
+  await p.waitForSelector("#AC-001:target:focus");
+  await focus("AC-001");
+  await p.fill("input", "no-such-item");
+  assert(await p.isVisible("#empty"));
+  await p.press("input", "Escape");
+  assert.equal(await p.locator("nav a:visible").count(), 5);
+  assert.deepEqual(errors, []);
+  await p.close();
+  console.log(width, "OK");
+}
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_BIN,
+  });
+  try {
+    console.log(dir, browser.version());
+    for (const width of [1360, 820, 390, 360]) await check(browser, width);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

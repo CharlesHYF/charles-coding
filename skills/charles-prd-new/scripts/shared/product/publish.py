@@ -25,6 +25,8 @@ ASSETS = (
 
 
 def parse(path, draft):
+    if not isinstance(draft, str) or not draft.strip():
+        raise ValueError("工作稿标识为空")
     raw = path.read_bytes()
     text = raw.decode()
     sections = list(re.finditer(r"^## (" + TOKEN + r") +([^\n]+)$", text, re.MULTILINE))
@@ -81,6 +83,8 @@ def parse(path, draft):
 
 
 def lookup(doc, key):
+    if key not in doc["items"]:
+        raise ValueError("当前稿无此编号")
     chosen = {}
     todo = [key]
     while todo:
@@ -89,6 +93,85 @@ def lookup(doc, key):
             chosen[k] = doc["items"][k]
             todo.extend(chosen[k]["refs"])
     return {"draft": doc["draft"], "source": doc["source"], "items": chosen}
+
+
+def audit(doc, scene, previous=None):
+    """仅输出可复核的位置和影响，不代替签批或事实判定。"""
+    rows = doc["items"]
+    issues = []
+    observations = {}
+    tasks = {}
+
+    def flag(key, reason):
+        issues.append(
+            {
+                "id": key,
+                "line": rows[key]["line"] if key in rows else 1,
+                "reason": reason,
+            }
+        )
+
+    for key, row in rows.items():
+        if key.startswith("Task-"):
+            closure = lookup(doc, key)["items"]
+            tasks[key] = sorted(closure)
+            for prefix in ("REQ-", "AC-"):
+                if not any(item.startswith(prefix) for item in closure):
+                    flag(key, "缺关联 " + prefix.rstrip("-"))
+        if key.startswith("OBS-"):
+            observations[key] = sorted(set(row["back"] + row["refs"]))
+            if not re.search(r"^(来源|依据|证据)[：:] *\S", row["body"], re.MULTILINE):
+                flag(key, "观察缺证据定位")
+        if "待确认" in row["body"] or "未核实" in row["body"]:
+            flag(key, "待核实，不能作为已批准规则")
+    if scene == "legacy" and not observations:
+        flag("", "缺现状观察")
+    if scene == "new" and not tasks:
+        flag("", "缺任务入口")
+    if scene == "update" and not previous:
+        raise ValueError("缺已核实的基线稿")
+    diff = {}
+    if previous:
+        old = previous["items"]
+        added = sorted(rows.keys() - old.keys())
+        removed = sorted(old.keys() - rows.keys())
+        modified = sorted(
+            k
+            for k in old.keys() & rows.keys()
+            if any(old[k][f] != rows[k][f] for f in ("title", "body"))
+        )
+        affected = set(added + removed + modified)
+        pending = list(affected)
+        while pending:
+            key = pending.pop()
+            for collection in (old, rows):
+                for parent in collection.get(key, {}).get("back", []):
+                    if parent not in affected:
+                        affected.add(parent)
+                        pending.append(parent)
+        diff = {
+            "base": previous["source"],
+            "added": added,
+            "removed": removed,
+            "modified": modified,
+            "affected": sorted(affected),
+            "summaryChanged": any(doc[f] != previous[f] for f in ("title", "intro")),
+        }
+        if (
+            scene == "update"
+            and (affected or diff["summaryChanged"])
+            and not any(k.startswith("CHG-") for k in added + modified)
+        ):
+            flag("", "缺本次变更记录")
+    return {
+        "scene": scene,
+        "draft": doc["draft"],
+        "source": doc["source"],
+        "observations": observations,
+        "tasks": tasks,
+        "diff": diff,
+        "issues": issues,
+    }
 
 
 RESTRICTED = re.compile(
@@ -301,7 +384,16 @@ if __name__ == "__main__":
     )
     cli.add_argument("--audience", choices=["internal", "review", "external"])
     cli.add_argument("--policy", type=Path)
+    cli.add_argument("--audit", choices=["new", "legacy", "update", "review"])
+    cli.add_argument("--base", type=Path)
+    cli.add_argument("--base-sha256")
     args = cli.parse_args()
+    if sum(bool(v) for v in (args.id, args.out, args.audit)) > 1:
+        cli.error("查询、审查和输出须分开执行")
+    if (args.base or args.base_sha256) and not (
+        args.audit and args.base and args.base_sha256
+    ):
+        cli.error("比对时必须指定审查场景、基线与批准摘要")
     if not args.out and (args.policy or args.audience or args.approved_export):
         cli.error("交付参数必须指定输出目录")
     if args.out:
@@ -318,6 +410,13 @@ if __name__ == "__main__":
         )
     else:
         data = parse(args.source, args.draft)
+        if args.audit:
+            old = parse(args.base, "baseline") if args.base else None
+            if old and old["source"] != args.base_sha256:
+                cli.error("基线已变化")
+            result = audit(data, args.audit, old)
+            print(json.dumps(result, ensure_ascii=False))
+            raise SystemExit(2 if result["issues"] else 0)
         print(
             json.dumps(lookup(data, args.id) if args.id else data, ensure_ascii=False)
         )

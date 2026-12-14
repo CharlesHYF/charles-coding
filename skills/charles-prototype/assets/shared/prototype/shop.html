@@ -2,6 +2,7 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>野栖 · 暮色灯</title>
 <style>
 @font-face{font-family:Bridge;src:url(../handoff/bridge.woff2);font-weight:100 900}*{box-sizing:border-box}body{margin:auto;max-width:1140px;color:#262c22;background:#faf9f5;font:15px/1.65 Bridge,sans-serif}header,.row{display:flex;justify-content:space-between;align-items:center;gap:10px}header{padding:20px 5vw}b{font-size:19px}main{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:6%;padding:24px 5vw}svg{border-radius:20px;width:100%;max-height:62vh;background:#ece7dc}h1{font-weight:550;font-size:32px;margin:8px 0}small,p{color:#646d58}small{letter-spacing:.12em}button{font:inherit;min-height:46px;border:1px solid #cfd3c7;background:none;border-radius:12px;padding:10px 16px;color:inherit;cursor:pointer}button.active{background:#eff3e6;border:2px solid #46603b}button:disabled{opacity:.45;cursor:default}header button{border:none;padding:2px}strong{font-size:26px}#buy,#confirm{width:100%;background:#2c442c;color:white;padding:15px;border:none;margin:14px auto}#price{display:block;margin:18px 0}.options button{flex:1}dialog{border:none;border-radius:20px;padding:25px;width:min(400px,94vw);background:#fffef9;color:inherit}dialog::backdrop{background:#19251077}#delta{color:#964221}#stock{font-size:14px;margin:10px 0;min-height:25px}hr{border:none;border-top:1px solid #ddded4;margin:24px 0}#catalog button{background:white;width:100%;text-align:left;padding:24px}#catalog,#done{margin:5vw}main[hidden]{display:none}@media(max-width:730px){main{display:block;padding:0 20px}header{padding:8px 20px}svg{height:33vh;margin-bottom:12px}h1{font-size:24px}p{margin:6px 0}hr{margin:16px 0}#price{margin:10px 0}}
+:focus-visible{outline:3px solid #44764d;outline-offset:3px}dialog{max-width:94vw}button{min-height:44px}
 </style>
 <header><button id="back">‹ 灯具</button><b>野栖　FIELD</b><button id="reset">重置</button></header>
 <section id="catalog" hidden><h1>夜间照明</h1><button id="link">暮色灯　/　便携暖光　　¥199.00 起　›</button></section>
@@ -18,7 +19,7 @@
 <path d="M98 206Q108 183 177 147L185 130H255L263 147Q331 183 342 206Z" fill="url(#c)"/><rect x="100" y="202" width="240" height="10" rx="5" fill="#253726"/>
 <path d="M145 210V355M295 210V355" stroke="#42503a" stroke-width="7"/><rect x="121" y="342" width="198" height="68" rx="19" fill="url(#c)"/><circle cx="220" cy="375" r="17" fill="#243225"/><circle cx="220" cy="375" r="12" fill="#ac936b"/><path stroke="#fff9cd" d="M220 364V371"/>
 </svg><section><small>营地系列　 /　 便携照明</small><h1>暮色灯 · 苔原绿</h1><p>从晚餐到夜读，旋钮调节暖光。提起手柄，带走一盏柔和的光。</p><strong id="price" aria-live="polite"></strong><hr><div class="row"><b>选择续航</b><span>数量　1</span></div><p>两种规格均含充电线</p><div class="row options"><button id="A">A　8 小时</button><button id="B">B　16 小时</button></div><p id="stock" role="status"></p><button id="buy">核对订单</button></section></main>
-<dialog id="review"><h2>核对订单</h2><p id="summary"></p><p id="delta" role="alert"></p><div class="row">免运费　合计<strong id="total"></strong></div><button id="confirm">确认模拟订单</button><button id="edit">返回修改</button></dialog>
+<dialog id="review" aria-labelledby="heading"><h2 id="heading">核对订单</h2><p id="summary"></p><p id="delta" role="alert"></p><div class="row">免运费　合计<strong id="total"></strong></div><button id="confirm">确认模拟订单</button><button id="edit" autofocus>返回修改</button></dialog>
 <section id="done" hidden><h1>已完成模拟下单</h1><p id="receipt"></p><button id="again">继续选购</button></section>
 <script>
 const $=id=>document.getElementById(id),money=n=>'¥'+n.toFixed(2),mode=new URLSearchParams(location.search).get('case');
@@ -26,11 +27,11 @@ let choice,seq=0,unit,changed=false,submitted=false;
 function show(id){for(let x of ['catalog','detail','done'])$(x).hidden=x!==id}
 function select(v){choice=v;let token=++seq;for(const k of ['A','B']){$(k).classList.toggle('active',k===v);$(k).setAttribute('aria-pressed',String(k===v))}unit=v==='B'?(changed?319:299):199;$('price').textContent=money(unit);$('stock').textContent='核对库存中…';$('buy').disabled=true;
 setTimeout(()=>{if(token!==seq)return;const out=mode==='sold'&&v==='B';$('stock').textContent=out?'此规格暂时售罄，可改选 8 小时款':'有货　·　免运费';$('buy').disabled=out},mode==='late'&&v==='A'?800:60)}
-$('buy').onclick=()=>{if(submitted)return;const old=unit;if(choice==='B'&&mode==='price'&&!changed){changed=true;unit=319}
+$('buy').onclick=()=>{if(submitted||$('review').open||$('buy').disabled)return;const old=unit;if(choice==='B'&&mode==='price'&&!changed){changed=true;unit=319}
 $('price').textContent=$('total').textContent=money(unit);$('summary').textContent='暮色灯 · 苔原绿　规格 '+choice+' × 1';$('delta').textContent=old!==unit?'报价已更新，原价 '+money(old)+'，现价 '+money(unit)+'。请重新确认。':'';$('confirm').textContent=old!==unit?'接受新价格并确认':'确认模拟订单';$('review').showModal()};
 $('edit').onclick=()=>$('review').close();
-$('confirm').onclick=()=>{if(submitted)return;submitted=true;$('review').close();$('receipt').textContent='模拟订单 #001　规格 '+choice+'　合计 '+money(unit)+'，未产生真实费用。';show('done')};
-$('back').onclick=()=>show('catalog');$('link').onclick=()=>{submitted=false;show('detail');select(choice)};
-$('reset').onclick=$('again').onclick=()=>{changed=submitted=false;show('detail');select('A')};
+$('confirm').onclick=()=>{if(submitted||!$('review').open)return;submitted=true;$('review').close();$('receipt').textContent='模拟订单 #001　规格 '+choice+'　合计 '+money(unit)+'，未产生真实费用。';show('done');$('again').focus()};
+$('back').onclick=()=>{show('catalog');$('link').focus()};$('link').onclick=()=>{submitted=false;show('detail');select(choice);$(choice).focus()};
+$('reset').onclick=$('again').onclick=()=>{changed=submitted=false;show('detail');select('A');$('A').focus()};
 $('A').onclick=()=>select('A');$('B').onclick=()=>select('B');select('A')
 </script></html>
