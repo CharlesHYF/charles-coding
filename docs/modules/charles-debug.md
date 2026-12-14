@@ -1,5 +1,5 @@
 # charles-debug
-**五轮选择和首轮评审修订已确认，待 Charles 定稿。** 支持从现象开始排查，默认单 Agent，按用户意图决定停止位置。详见[首次需求评审](../reviews/charles-debug.md)与[需求复审](../reviews/charles-debug-recheck.md)。尚未授权实现。
+**需求已定稿（2026-12-14）。** Charles 已确认[首次需求评审](../reviews/charles-debug.md)修订结果并在[需求复审](../reviews/charles-debug-recheck.md)通过后定稿。自复审以来仅更新本段状态。D01 至 D42 为验收条件，实际能力以各项验证记录为准。
 
 ## 已确认的共同约束
 沿用[工具包约定](toolkit.md)、[功能与修复边界](charles-feature.md)及项目 AGENTS.md。默认单 Agent，只有显式调用 charles-auto 才启用自动编排。无需事先运行 charles-init，修复交付也无需另行调用 charles-test。

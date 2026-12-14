@@ -45,7 +45,8 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 ## 需求评审顺序
 1. [charles-init](charles-init.md) 已复审通过，需求定稿。尚未进入实现。
 2. [charles-feature](charles-feature.md) 已复审通过，需求定稿。尚未进入实现。
-3. [charles-debug](charles-debug.md) [需求复审](../reviews/charles-debug-recheck.md)通过，待 Charles 定稿。
+3. [charles-debug](charles-debug.md) 已复审通过，需求定稿。尚未进入实现。
+4. [charles-refactor](charles-refactor.md) 第一轮讨论中，先明确职责、行为边界、执行阶段、风险分级、测试基线及混合需求处理。
 
 其余专业 Skill 逐个定稿，最后详细对齐 [charles-mode](charles-mode.md)。
 
