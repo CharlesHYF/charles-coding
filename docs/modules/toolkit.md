@@ -46,7 +46,7 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 1. [charles-init](charles-init.md) 已复审通过，需求定稿。尚未进入实现。
 2. [charles-feature](charles-feature.md) 已复审通过，需求定稿。尚未进入实现。
 3. [charles-debug](charles-debug.md) 已复审通过，需求定稿。尚未进入实现。
-4. [charles-refactor](charles-refactor.md) 前四轮已确认，第五轮讨论编码执行、自动测试、失败回退、进度持久化、Token 控制、Git 与 CI 和交付报告。
+4. [charles-refactor](charles-refactor.md) 五轮选择已确认，[首次正式评审](../reviews/charles-refactor.md)结论为待修改，尚未定稿。
 
 其余专业 Skill 逐个定稿，最后详细对齐 [charles-mode](charles-mode.md)。
 
