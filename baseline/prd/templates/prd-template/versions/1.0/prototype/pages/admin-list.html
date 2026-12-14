@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[待填] 列表页名称 - 原型</title>
+<script src="../theme.js"></script>
+<script src="../vendor/tailwind.js"></script>
+</head>
+<body data-state="success" data-role="role-a">
+
+<div class="statebar">
+	<strong>原型状态</strong>
+	<button data-state-btn="success">Success 正常</button>
+	<button data-state-btn="empty">Empty 空</button>
+	<button data-state-btn="loading">Loading 加载中</button>
+	<button data-state-btn="error">Error 失败</button>
+	<span class="text-text-3">截图时这一条会被自动移除</span>
+</div>
+
+<div class="flex min-h-screen">
+	<aside class="sidebar w-sidebar shrink-0 border-r border-border bg-surface max-md:hidden">
+		<div class="flex h-topbar items-center px-5 text-lg font-semibold">[待填] 产品名称</div>
+		<nav class="flex flex-col gap-1 px-3">
+			<a href="../index.html" class="rounded-md px-3 py-2 text-text-2 hover:bg-surface-2">[待填] 工作台</a>
+			<a href="admin-list.html" class="rounded-md bg-primary-soft px-3 py-2 font-medium text-primary">[待填] 列表页名称</a>
+			<a href="admin-dashboard.html" class="rounded-md px-3 py-2 text-text-2 hover:bg-surface-2">[待填] 看板名称</a>
+		</nav>
+	</aside>
+
+	<div class="flex min-w-0 flex-1 flex-col">
+		<header class="flex h-topbar items-center justify-between border-b border-border bg-surface px-6">
+			<div class="text-sm text-text-3">[待填] 一级菜单 / 列表页名称</div>
+			<select id="roleSelect" class="input h-control-sm w-auto">
+				<option value="role-a">[待填] 角色一</option>
+				<option value="role-b">[待填] 角色二</option>
+			</select>
+		</header>
+
+		<main class="flex flex-col gap-4 p-6">
+			<h1>[待填] 列表页名称</h1>
+
+			<div class="filters card flex flex-wrap items-end gap-4">
+				<div class="field w-60">
+					<label>[待填] 筛选项一</label>
+					<input class="input" type="text" placeholder="[待填] 占位提示">
+				</div>
+				<div class="field w-60">
+					<label>[待填] 筛选项二</label>
+					<select class="input">
+						<option>全部</option>
+						<option>[待填] 取值一</option>
+					</select>
+				</div>
+				<div class="flex gap-2">
+					<button class="btn btn-primary">查询</button>
+					<button class="btn">重置</button>
+				</div>
+			</div>
+
+			<div class="card flex flex-col gap-4 p-0">
+				<div class="flex items-center justify-between px-5 pt-5">
+					<h2>[待填] 共 N 条</h2>
+					<div class="flex gap-2">
+						<button class="btn" data-open-modal="confirmModal">[待填] 批量操作</button>
+						<button class="btn btn-primary">[待填] 新建</button>
+					</div>
+				</div>
+
+				<div data-show-state="success">
+					<table class="table">
+						<thead>
+							<tr>
+								<th class="w-10"><input type="checkbox"></th>
+								<th>[待填] 列一</th>
+								<th>[待填] 列二</th>
+								<th>状态</th>
+								<th>操作</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><input type="checkbox"></td>
+								<td class="font-mono">[待填] 用 Mock 数据写满 8 到 10 行</td>
+								<td>[待填]</td>
+								<td><span class="tag tag-success">[待填] 状态</span></td>
+								<td><a href="#" class="link">[待填] 详情</a></td>
+							</tr>
+						</tbody>
+					</table>
+					<div class="pager flex items-center justify-between px-5 py-4 text-sm text-text-2">
+						<span>[待填] 第 1 到 10 条，共 N 条</span>
+						<div class="flex gap-1">
+							<button class="btn btn-sm btn-primary">1</button>
+							<button class="btn btn-sm">2</button>
+							<button class="btn btn-sm">3</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="state-block" data-show-state="empty" hidden>[待填] 空态文案原文</div>
+				<div class="state-block" data-show-state="loading" hidden>加载中</div>
+				<div class="state-block state-block-error" data-show-state="error" hidden>[待填] 失败文案原文</div>
+			</div>
+		</main>
+	</div>
+</div>
+
+<div class="mask" id="confirmModal" hidden>
+	<div class="modal">
+		<h3>[待填] 确认框标题</h3>
+		<p class="text-text-2">[待填] 确认框正文，写清影响范围与能否撤销</p>
+		<div class="mt-6 flex justify-end gap-2">
+			<button class="btn" data-close-modal="confirmModal">取消</button>
+			<button class="btn btn-danger" data-close-modal="confirmModal">[待填] 确认</button>
+		</div>
+	</div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="../app.js"></script>
+</body>
+</html>

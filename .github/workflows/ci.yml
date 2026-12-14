@@ -1,0 +1,101 @@
+name: Toolkit CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coding:
+    name: Coding ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v4, v5]
+    defaults:
+      run:
+        working-directory: baseline/coding-${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash tests/run_tests.sh
+      - if: ${{ !cancelled() }}
+        run: bash tests/check_consistency.sh
+      - if: ${{ !cancelled() }}
+        run: bash tests/check_structure.sh
+      - if: ${{ !cancelled() && matrix.version == 'v5' }}
+        run: bash tests/test_git_commands.sh
+      - if: ${{ !cancelled() && matrix.version == 'v5' }}
+        run: bash tests/test_template_make.sh
+
+  team:
+    name: 编排与绘图
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash tests/run_team_tests.sh
+        working-directory: baseline/coding-v5
+
+  prd:
+    name: PRD
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: baseline/prd
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: baseline/prd/tools/package-lock.json
+      - run: npm ci --prefer-offline --ignore-scripts --no-audit --no-fund
+        working-directory: baseline/prd/tools
+      - run: bash tests/run_tests.sh
+      - if: ${{ !cancelled() }}
+        run: bash tests/check_structure.sh
+
+  lint:
+    name: ShellCheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          find baseline -type d -name node_modules -prune -o -type f \( -name '*.sh' -o -name pre-push \) -print0 |
+            xargs -0 shellcheck --severity=warning
+
+  ci:
+    name: ci
+    if: ${{ always() }}
+    needs: [coding, team, prd, lint]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: 确认所有检查成功
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            test "$result" = success || exit 1
+          done
+          test -n "$RESULTS"

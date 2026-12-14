@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# bare 远端的合并条件钩子：main 只接受满足合并条件的快进更新
+# 创建日期：2026-12-01
+# 修改日期：2026-12-01
+set -uo pipefail
+
+ZERO="0000000000000000000000000000000000000000"
+CHECKER="$(dirname "$0")/check_verification.py"
+status=0
+
+reject() {
+	echo "[NG] 远端拒绝：$1" >&2
+	status=1
+}
+
+# 在 newrev 的独立导出目录里重跑 CI，不信任推送方的结论
+rerun_ci() {
+	local rev="$1" dir
+	dir="$(mktemp -d)"
+	git archive "${rev}" | tar -x -C "${dir}"
+	if ! (cd "${dir}" && make ci >/dev/null 2>&1); then
+		rm -rf "${dir}"
+		return 1
+	fi
+	rm -rf "${dir}"
+	return 0
+}
+
+while read -r oldrev newrev ref; do
+	[ "${ref}" = "refs/heads/main" ] || continue
+	if [ "${newrev}" = "${ZERO}" ]; then
+		reject "禁止删除 main"
+		continue
+	fi
+	if [ "${oldrev}" != "${ZERO}" ] && ! git merge-base --is-ancestor "${oldrev}" "${newrev}"; then
+		reject "禁止强推 main（非快进）"
+		continue
+	fi
+	if [ "${oldrev}" = "${ZERO}" ]; then
+		continue
+	fi
+	parent="$(git rev-parse "${newrev}^" 2>/dev/null)"
+	if [ "${parent}" != "${oldrev}" ]; then
+		reject "main 每次只接受一个 squash 合并提交"
+		continue
+	fi
+	target_tree="$(git rev-parse "${newrev}^{tree}")"
+	# 内容一致的证据提交可能有多个（例如最后一个子任务的提交与集成分支头同树），逐个校验，任一通过即可
+	candidates=0
+	evidence=""
+	while read -r _ annotated; do
+		[ -n "${annotated}" ] || continue
+		[ "$(git rev-parse "${annotated}^{tree}" 2>/dev/null)" = "${target_tree}" ] || continue
+		candidates=$((candidates + 1))
+		echo "--- 校验证据提交 ${annotated:0:8}" >&2
+		if python3 "${CHECKER}" --base "${oldrev}" --head "${annotated}" >&2; then
+			evidence="${annotated}"
+			break
+		fi
+	done < <(git notes --ref refs/notes/charles-coding-verify list 2>/dev/null)
+	if [ "${candidates}" = "0" ]; then
+		reject "找不到与该提交内容一致、带独立验证证据的提交（未经验证的直接推送）"
+		continue
+	fi
+	if [ -z "${evidence}" ]; then
+		reject "合并条件校验未通过（${candidates} 个候选证据均不满足）"
+		continue
+	fi
+	if ! rerun_ci "${newrev}"; then
+		reject "远端重跑 make ci 未通过"
+		continue
+	fi
+	echo "[OK] main 更新满足合并条件（证据提交 ${evidence:0:8}）" >&2
+done
+
+exit "${status}"

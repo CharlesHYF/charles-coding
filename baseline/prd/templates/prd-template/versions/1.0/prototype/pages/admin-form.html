@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[待填] 表单页名称 - 原型</title>
+<script src="../theme.js"></script>
+<script src="../vendor/tailwind.js"></script>
+</head>
+<body data-state="success" data-role="role-a">
+
+<div class="statebar">
+	<strong>原型状态</strong>
+	<button data-state-btn="success">Success 正常</button>
+	<button data-state-btn="empty">Empty 空</button>
+	<button data-state-btn="loading">Loading 加载中</button>
+	<button data-state-btn="error">Error 失败</button>
+	<span class="text-text-3">截图时这一条会被自动移除</span>
+</div>
+
+<div class="flex min-h-screen">
+	<aside class="sidebar w-sidebar shrink-0 border-r border-border bg-surface max-md:hidden">
+		<div class="flex h-topbar items-center px-5 text-lg font-semibold">[待填] 产品名称</div>
+		<nav class="flex flex-col gap-1 px-3">
+			<a href="../index.html" class="rounded-md px-3 py-2 text-text-2 hover:bg-surface-2">[待填] 工作台</a>
+			<a href="admin-list.html" class="rounded-md bg-primary-soft px-3 py-2 font-medium text-primary">[待填] 列表页名称</a>
+		</nav>
+	</aside>
+
+	<div class="flex min-w-0 flex-1 flex-col">
+		<header class="flex h-topbar items-center justify-between border-b border-border bg-surface px-6">
+			<div class="text-sm text-text-3">[待填] 列表页名称 / 表单页名称</div>
+			<select id="roleSelect" class="input h-control-sm w-auto">
+				<option value="role-a">[待填] 角色一</option>
+				<option value="role-b">[待填] 角色二</option>
+			</select>
+		</header>
+
+		<main class="flex flex-col gap-4 p-6 pb-24">
+			<h1>[待填] 表单页名称</h1>
+
+			<div data-show-state="success" class="flex flex-col gap-4">
+				<section class="card flex flex-col gap-5">
+					<h2>[待填] 分组一名称</h2>
+					<div class="grid grid-cols-2 gap-x-6 gap-y-5 max-md:grid-cols-1">
+						<div class="field is-required">
+							<label>[待填] 必填字段</label>
+							<input class="input" type="text" placeholder="[待填] 占位提示">
+						</div>
+						<div class="field">
+							<label>[待填] 选填字段</label>
+							<select class="input">
+								<option>[待填] 取值一</option>
+							</select>
+						</div>
+						<div class="field is-required">
+							<label>[待填] 校验失败的字段</label>
+							<input class="input is-invalid" type="text" value="[待填] 不合法的输入">
+							<span class="field-error">[待填] 校验错误文案原文</span>
+						</div>
+					</div>
+				</section>
+
+				<section class="card flex flex-col gap-5">
+					<h2>[待填] 分组二名称</h2>
+					<div class="field">
+						<label>[待填] 多行字段</label>
+						<textarea class="input h-auto min-h-24 py-2" placeholder="[待填] 占位提示"></textarea>
+					</div>
+				</section>
+			</div>
+
+			<div class="card state-block" data-show-state="empty" hidden>[待填] 无可编辑数据时的文案原文</div>
+			<div class="card state-block" data-show-state="loading" hidden>加载中</div>
+			<div class="card state-block state-block-error" data-show-state="error" hidden>[待填] 加载或提交失败的文案原文</div>
+		</main>
+
+		<footer class="sticky bottom-0 flex justify-end gap-2 border-t border-border bg-surface px-6 py-3 shadow-md">
+			<button class="btn">取消</button>
+			<button class="btn btn-primary">[待填] 提交</button>
+		</footer>
+	</div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="../app.js"></script>
+</body>
+</html>

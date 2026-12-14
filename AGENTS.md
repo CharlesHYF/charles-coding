@@ -1,0 +1,12 @@
+# charles-coding 项目规范
+遵循 Charles 的 charles-coding 编码规范。以下决定由 Charles 于 2026-12-14 确认。
+
+- charles-coding 只作项目名。编码和 PRD 都按场景拆成独立 Skill。公共规范只在 standards/ 维护，由 make 按需分发和同步。
+- 默认单 Agent。只有用户显式调用 `charles-auto` 才启动 5.0 编排。项目规模、任务难度和测试失败均不触发自动升级。
+- PRD 改版先做可交互产品原型，再做需求阅读页。
+- 本仓库启用 GitHub Actions CI。交付前按 [README](README.md) 实跑本地检查，推送后确认 CI 通过。优先缓存可恢复的依赖下载，每次实跑测试。
+
+## 开发与提交
+- 新功能或新模块先在 docs/modules/ 写模块文档，评审通过后再编码。小改、Bug 修复和重构在提交或 PR 中说明豁免原因。
+- 使用 agents/feature/ 分支，作者为 Charles <w1400214654@outlook.com>，禁止 AI 联合署名。
+- baseline/ 保留历史快照，其中的安装及 CI 配置仅用于对照。

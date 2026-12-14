@@ -1,0 +1,164 @@
+<!--
+列表页原型，示范筛选、表格、批量操作、分页、状态标签与四态切换
+创建日期：2026-09-22
+修改日期：2026-11-20
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>订单列表 - 原型</title>
+<script src="../theme.js"></script>
+<script src="../vendor/tailwind.js"></script>
+</head>
+<body data-state="success" data-role="operator">
+
+<div class="statebar">
+	<strong>原型状态</strong>
+	<button data-state-btn="success">Success 正常</button>
+	<button data-state-btn="empty">Empty 空</button>
+	<button data-state-btn="loading">Loading 加载中</button>
+	<button data-state-btn="error">Error 失败</button>
+	<span class="text-text-3">切换状态查看同一页面的四种表现，截图时这一条会被自动移除</span>
+</div>
+
+<div class="flex min-h-screen">
+	<aside class="sidebar w-sidebar shrink-0 border-r border-border bg-surface max-md:hidden">
+		<div class="flex h-topbar items-center px-5 text-lg font-semibold">示例采购系统</div>
+		<nav class="flex flex-col gap-1 px-3">
+			<a href="../index.html" class="rounded-md px-3 py-2 text-text-2 hover:bg-surface-2">工作台</a>
+			<a href="list.html" class="rounded-md bg-primary-soft px-3 py-2 font-medium text-primary">订单列表</a>
+			<a href="dashboard.html" class="rounded-md px-3 py-2 text-text-2 hover:bg-surface-2">经营看板</a>
+		</nav>
+	</aside>
+
+	<div class="flex min-w-0 flex-1 flex-col">
+		<header class="flex h-topbar items-center justify-between border-b border-border bg-surface px-6">
+			<div class="text-sm text-text-3">采购管理 / 订单列表</div>
+			<select id="roleSelect" class="input h-control-sm w-auto">
+				<option value="operator">张采购（采购岗）</option>
+				<option value="manager">李经理（审批岗）</option>
+			</select>
+		</header>
+
+		<main class="flex flex-col gap-4 p-6">
+			<h1>订单列表</h1>
+
+			<div class="filters card flex flex-wrap items-end gap-4">
+				<div class="field w-60">
+					<label>订单号</label>
+					<input class="input" type="text" placeholder="支持前缀匹配">
+				</div>
+				<div class="field w-60">
+					<label>状态</label>
+					<select class="input">
+						<option>全部</option>
+						<option>待审批</option>
+						<option>处理中</option>
+						<option>已完成</option>
+						<option>已驳回</option>
+					</select>
+				</div>
+				<div class="field w-60">
+					<label>创建日期</label>
+					<input class="input" type="date" value="2026-09-01">
+				</div>
+				<div class="flex gap-2">
+					<button class="btn btn-primary">查询</button>
+					<button class="btn">重置</button>
+				</div>
+			</div>
+
+			<div class="card flex flex-col gap-4 p-0">
+				<div class="flex items-center justify-between px-5 pt-5">
+					<h2>共 47 条</h2>
+					<div class="flex gap-2">
+						<button class="btn" data-open-modal="batchModal">批量导出</button>
+						<button class="btn btn-danger" data-role-only="manager" data-open-modal="deleteModal">批量作废</button>
+						<button class="btn btn-primary" data-todo="Task-003">新建订单</button>
+					</div>
+				</div>
+
+				<div data-show-state="success">
+					<table class="table">
+						<thead>
+							<tr>
+								<th class="w-10"><input type="checkbox"></th>
+								<th>订单号</th>
+								<th>供应商</th>
+								<th class="text-right">金额</th>
+								<th>创建日期</th>
+								<th>状态</th>
+								<th>操作</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0917-001</td><td>东莞盛华</td><td class="text-right font-mono">¥ 186,400</td><td>2026-09-17</td><td><span class="tag tag-warning">待审批</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0916-014</td><td>宁波瑞德</td><td class="text-right font-mono">¥ 92,800</td><td>2026-09-16</td><td><span class="tag tag-success">已完成</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0916-009</td><td>佛山华兴</td><td class="text-right font-mono">¥ 47,250</td><td>2026-09-16</td><td><span class="tag tag-danger">已驳回</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0915-022</td><td>东莞盛华</td><td class="text-right font-mono">¥ 315,600</td><td>2026-09-15</td><td><span class="tag tag-info">处理中</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0915-008</td><td>深圳立信</td><td class="text-right font-mono">¥ 8,900</td><td>2026-09-15</td><td><span class="tag tag-success">已完成</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0914-031</td><td>宁波瑞德</td><td class="text-right font-mono">¥ 204,000</td><td>2026-09-14</td><td><span class="tag tag-warning">待审批</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0914-017</td><td>佛山华兴</td><td class="text-right font-mono">¥ 61,350</td><td>2026-09-14</td><td><span class="tag tag-info">处理中</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0913-005</td><td>东莞盛华</td><td class="text-right font-mono">¥ 128,700</td><td>2026-09-13</td><td><span class="tag tag-success">已完成</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0912-026</td><td>深圳立信</td><td class="text-right font-mono">¥ 573,200</td><td>2026-09-12</td><td><span class="tag tag-muted">已作废</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+							<tr><td><input type="checkbox"></td><td class="font-mono">PO-2026-0912-011</td><td>宁波瑞德</td><td class="text-right font-mono">¥ 39,800</td><td>2026-09-12</td><td><span class="tag tag-success">已完成</span></td><td><a href="#" class="link" data-todo="Task-003">详情</a></td></tr>
+						</tbody>
+					</table>
+					<div class="pager flex items-center justify-between px-5 py-4 text-sm text-text-2">
+						<span>第 1 到 10 条，共 47 条</span>
+						<div class="flex gap-1">
+							<button class="btn btn-sm btn-primary">1</button>
+							<button class="btn btn-sm">2</button>
+							<button class="btn btn-sm">3</button>
+							<button class="btn btn-sm">4</button>
+							<button class="btn btn-sm">5</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="state-block" data-show-state="empty" hidden>
+					当前筛选条件下没有订单。可以调整日期范围或清空状态筛选。
+				</div>
+				<div class="state-block" data-show-state="loading" hidden>加载中</div>
+				<div class="state-block state-block-error" data-show-state="error" hidden>
+					订单列表加载失败，请重试。错误码 ORD-5031。
+				</div>
+			</div>
+		</main>
+	</div>
+</div>
+
+<div class="mask" id="deleteModal" hidden>
+	<div class="modal">
+		<h3>确认作废选中的订单？</h3>
+		<p class="text-text-2">已选中 3 条订单，作废后不可恢复，已付款的订单需要先走退款流程。</p>
+		<div class="mt-6 flex justify-end gap-2">
+			<button class="btn" data-close-modal="deleteModal">取消</button>
+			<button class="btn btn-danger" data-close-modal="deleteModal">确认作废</button>
+		</div>
+	</div>
+</div>
+
+<div class="mask" id="batchModal" hidden>
+	<div class="modal">
+		<h3>批量导出</h3>
+		<div class="field">
+			<label>导出范围</label>
+			<select class="input">
+				<option>当前筛选结果（47 条）</option>
+				<option>选中项（3 条）</option>
+			</select>
+		</div>
+		<div class="mt-6 flex justify-end gap-2">
+			<button class="btn" data-close-modal="batchModal">取消</button>
+			<button class="btn btn-primary" data-close-modal="batchModal">开始导出</button>
+		</div>
+	</div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="../app.js"></script>
+</body>
+</html>

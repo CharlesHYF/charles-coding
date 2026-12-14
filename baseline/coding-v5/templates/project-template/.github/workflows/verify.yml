@@ -1,0 +1,140 @@
+# CI 交付闸门
+# 创建日期：2026-08-10
+# 修改日期：2026-12-02
+name: verify
+
+# 云端交付闸门：汇总 job ci 是默认分支 ruleset 要求的 required check
+# push 默认分支必须在列：PR 合并后在默认分支上再跑一次，发现问题走 revert 流程
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+      - "agents/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 主干 push 的规范校验范围：新项目 all；老项目接入时安装器改为 changed，存量违规不阻塞合并后的主干检查
+env:
+  TRUNK_SCOPE: all
+
+jobs:
+  lint:
+    name: 规范校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 选择检查范围
+        id: scope
+        run: |
+          # 主干与 PR 走全量，功能分支走增量：越接近交付，检查越全
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "args=--changed ${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ] && [ "${TRUNK_SCOPE}" = "changed" ]; then
+            echo "args=--changed ${{ github.event.before }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "args=--all" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "args=--all" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=--changed ${{ github.event.before }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: scripts/check.sh
+        run: bash scripts/check.sh ${{ steps.scope.outputs.args }}
+
+  commit-scan:
+    name: 提交信息扫描
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 扫描破折号/引号/Emoji/AI 署名
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            range="${{ github.event.before }}..${{ github.sha }}"
+          fi
+          msgs=$(git log --format='%B' "${range}" 2>/dev/null || git log --format='%B' -1)
+          fail=0
+          if printf '%s' "${msgs}" | perl -CSD -e 'while(<>){exit 0 if /[\x{2010}-\x{2015}\x{2212}\x{2e3a}\x{2e3b}\x{ff0d}\x{2018}\x{2019}\x{201c}\x{201d}\x{300c}-\x{300f}\x{ff02}\x{ff07}\x{1F300}-\x{1FAFF}\x{1F1E6}-\x{1F1FF}\x{2600}-\x{27BF}\x{FE0F}]/} exit 1'; then
+            echo "[NG] 提交信息含被禁字符(Unicode 破折号/引号/Emoji),请改用半角。"
+            fail=1
+          fi
+          if printf '%s' "${msgs}" | grep -iEq 'co-authored-by:.*(claude|gpt|copilot|cursor|gemini|anthropic)|generated with .*(claude|copilot|cursor)|noreply@anthropic'; then
+            echo "[NG] 提交信息含 AI 联合署名/水印,须仅署名提交者本人。"
+            fail=1
+          fi
+          if [ "${fail}" = "0" ]; then
+            echo "[OK] 提交信息干净。"
+          fi
+          exit "${fail}"
+
+  test:
+    name: 测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        if: ${{ hashFiles('pom.xml') != '' || hashFiles('build.gradle', 'build.gradle.kts') != '' || hashFiles('apps/*/pom.xml', 'packages/*/pom.xml') != '' || hashFiles('apps/*/build.gradle', 'apps/*/build.gradle.kts', 'packages/*/build.gradle', 'packages/*/build.gradle.kts') != '' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Go
+        if: ${{ hashFiles('go.mod') != '' || hashFiles('apps/*/go.mod', 'packages/*/go.mod') != '' }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Setup Rust
+        if: ${{ hashFiles('Cargo.toml') != '' || hashFiles('apps/*/Cargo.toml', 'packages/*/Cargo.toml') != '' }}
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - name: Setup Python
+        if: ${{ hashFiles('pyproject.toml', 'requirements.txt', 'setup.py') != '' || hashFiles('apps/*/pyproject.toml', 'packages/*/pyproject.toml') != '' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node
+        if: ${{ hashFiles('package.json') != '' || hashFiles('apps/*/package.json', 'packages/*/package.json') != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: scripts/test.sh
+        run: bash scripts/test.sh
+
+  # 合并条件之一：ruleset 的 required check 只认名为 ci 的检查，汇总上面三个 job 的结论
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    needs:
+      - lint
+      - commit-scan
+      - test
+    if: ${{ always() }}
+    steps:
+      - name: 汇总交付闸门结论
+        run: |
+          if [ "${{ needs.lint.result }}" != "success" ] || [ "${{ needs.commit-scan.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ]; then
+            echo "[NG] 交付闸门未全部通过：lint=${{ needs.lint.result }} commit-scan=${{ needs.commit-scan.result }} test=${{ needs.test.result }}"
+            exit 1
+          fi
+          echo "[OK] 交付闸门全部通过"

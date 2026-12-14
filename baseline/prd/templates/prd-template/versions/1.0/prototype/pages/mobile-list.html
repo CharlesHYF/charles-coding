@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[待填] 手机列表页名称 - 原型</title>
+<script src="../theme.js"></script>
+<script src="../vendor/tailwind.js"></script>
+</head>
+<body data-state="success" data-role="role-a">
+
+<div class="statebar">
+	<strong>状态</strong>
+	<button data-state-btn="success">正常</button>
+	<button data-state-btn="empty">空</button>
+	<button data-state-btn="loading">加载中</button>
+	<button data-state-btn="error">失败</button>
+</div>
+
+<!-- 小程序在顶栏右侧留出胶囊按钮的区域，App 不需要 -->
+<header class="sticky top-0 z-40 flex h-topbar items-center justify-between border-b border-border bg-surface px-4">
+	<span class="text-lg font-semibold">[待填] 页面标题</span>
+	<select id="roleSelect" class="input h-control-sm w-auto">
+		<option value="role-a">[待填] 角色一</option>
+		<option value="role-b">[待填] 角色二</option>
+	</select>
+</header>
+
+<main class="flex flex-col gap-3 p-4 pb-24">
+	<div data-show-state="success" class="flex flex-col gap-3">
+		<a href="#" class="card flex flex-col gap-2 p-4">
+			<div class="flex items-center justify-between">
+				<span class="font-medium">[待填] 标题</span>
+				<span class="tag tag-warning">[待填] 状态</span>
+			</div>
+			<span class="text-sm text-text-2">[待填] 摘要</span>
+			<span class="text-xs text-text-3">[待填] 时间</span>
+		</a>
+		<a href="#" class="card flex flex-col gap-2 p-4">
+			<div class="flex items-center justify-between">
+				<span class="font-medium">[待填] 标题</span>
+				<span class="tag tag-success">[待填] 状态</span>
+			</div>
+			<span class="text-sm text-text-2">[待填] 摘要</span>
+			<span class="text-xs text-text-3">[待填] 时间</span>
+		</a>
+		<div class="py-3 text-center text-xs text-text-3">上拉加载更多</div>
+	</div>
+
+	<div class="state-block" data-show-state="empty" hidden>[待填] 空数据时的文案原文</div>
+	<div class="state-block" data-show-state="loading" hidden>加载中</div>
+	<div class="state-block state-block-error" data-show-state="error" hidden>[待填] 请求失败的文案原文</div>
+
+	<button class="btn btn-primary w-full" data-open-modal="actionSheet">[待填] 打开底部弹层</button>
+</main>
+
+<nav class="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-3 border-t border-border bg-surface text-xs">
+	<a href="mobile-list.html" class="flex flex-col items-center justify-center gap-1 text-primary">[待填] Tab 一</a>
+	<a href="#" class="flex flex-col items-center justify-center gap-1 text-text-3">[待填] Tab 二</a>
+	<a href="#" class="flex flex-col items-center justify-center gap-1 text-text-3">[待填] 我的</a>
+</nav>
+
+<div class="mask items-end p-0" id="actionSheet" hidden>
+	<div class="modal max-w-none rounded-b-none">
+		<h3>[待填] 底部弹层标题</h3>
+		<div class="flex flex-col gap-2">
+			<button class="btn w-full" data-close-modal="actionSheet">[待填] 选项一</button>
+			<button class="btn w-full" data-close-modal="actionSheet">[待填] 选项二</button>
+			<button class="btn w-full text-text-3" data-close-modal="actionSheet">取消</button>
+		</div>
+	</div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="../app.js"></script>
+</body>
+</html>

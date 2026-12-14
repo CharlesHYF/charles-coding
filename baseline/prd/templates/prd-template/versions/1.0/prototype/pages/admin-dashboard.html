@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[待填] 看板名称 - 原型</title>
+<script src="../theme.js"></script>
+<script src="../vendor/tailwind.js"></script>
+</head>
+<body data-state="success" data-role="role-a">
+
+<div class="statebar">
+	<strong>原型状态</strong>
+	<button data-state-btn="success">Success 正常</button>
+	<button data-state-btn="empty">Empty 空</button>
+	<button data-state-btn="loading">Loading 加载中</button>
+	<button data-state-btn="error">Error 失败</button>
+	<span class="text-text-3">截图时这一条会被自动移除</span>
+</div>
+
+<div class="flex min-h-screen">
+	<aside class="sidebar w-sidebar shrink-0 border-r border-border bg-surface max-md:hidden">
+		<div class="flex h-topbar items-center px-5 text-lg font-semibold">[待填] 产品名称</div>
+		<nav class="flex flex-col gap-1 px-3">
+			<a href="../index.html" class="rounded-md px-3 py-2 text-text-2 hover:bg-surface-2">[待填] 工作台</a>
+			<a href="admin-list.html" class="rounded-md px-3 py-2 text-text-2 hover:bg-surface-2">[待填] 列表页名称</a>
+			<a href="admin-dashboard.html" class="rounded-md bg-primary-soft px-3 py-2 font-medium text-primary">[待填] 看板名称</a>
+		</nav>
+	</aside>
+
+	<div class="flex min-w-0 flex-1 flex-col">
+		<header class="flex h-topbar items-center justify-between border-b border-border bg-surface px-6">
+			<div class="text-sm text-text-3">[待填] 数据截至时间</div>
+			<select id="roleSelect" class="input h-control-sm w-auto">
+				<option value="role-a">[待填] 角色一</option>
+				<option value="role-b">[待填] 角色二</option>
+			</select>
+		</header>
+
+		<main class="flex flex-col gap-4 p-6">
+			<h1>[待填] 看板名称</h1>
+
+			<div data-show-state="success" class="flex flex-col gap-4">
+				<div class="grid grid-cols-4 gap-4 max-lg:grid-cols-2">
+					<div class="kpi" data-href="admin-list.html">
+						<div class="kpi__label">[待填] 指标名</div>
+						<div class="kpi__value">[待填] 像真的数值</div>
+						<div class="mt-1 text-xs text-success">[待填] 较上期变化</div>
+					</div>
+					<div class="kpi" data-href="admin-list.html">
+						<div class="kpi__label">[待填] 指标名</div>
+						<div class="kpi__value">[待填]</div>
+						<div class="mt-1 text-xs text-danger">[待填] 较上期变化</div>
+					</div>
+					<div class="kpi" data-href="admin-list.html">
+						<div class="kpi__label">[待填] 指标名</div>
+						<div class="kpi__value">[待填]</div>
+						<div class="mt-1 text-xs text-text-3">[待填] 口径说明</div>
+					</div>
+					<div class="kpi" data-href="admin-list.html">
+						<div class="kpi__label">[待填] 指标名</div>
+						<div class="kpi__value">[待填]</div>
+						<div class="mt-1 text-xs text-text-3">[待填] 口径说明</div>
+					</div>
+				</div>
+
+				<div class="chart-grid grid grid-cols-2 gap-4 max-lg:grid-cols-1">
+					<div class="card flex flex-col gap-4">
+						<h2>[待填] 柱状图标题</h2>
+						<svg viewBox="0 0 520 220" role="img" aria-label="[待填] 柱状图说明" class="text-xs">
+							<line x1="46" y1="180" x2="500" y2="180" stroke="var(--color-border)"></line>
+							<line x1="46" y1="105" x2="500" y2="105" stroke="var(--color-border)" stroke-dasharray="4 4"></line>
+							<line x1="46" y1="30" x2="500" y2="30" stroke="var(--color-border)" stroke-dasharray="4 4"></line>
+							<text x="38" y="184" text-anchor="end" fill="var(--color-text-3)">0</text>
+							<text x="38" y="109" text-anchor="end" fill="var(--color-text-3)">[待填]</text>
+							<text x="38" y="34" text-anchor="end" fill="var(--color-text-3)">[待填]</text>
+							<rect x="80" y="110" width="48" height="70" rx="4" fill="var(--color-chart-1)"></rect>
+							<rect x="180" y="80" width="48" height="100" rx="4" fill="var(--color-chart-1)"></rect>
+							<rect x="280" y="96" width="48" height="84" rx="4" fill="var(--color-chart-1)"></rect>
+							<rect x="380" y="56" width="48" height="124" rx="4" fill="var(--color-chart-1)"></rect>
+							<text x="104" y="200" text-anchor="middle" fill="var(--color-text-3)">[待填]</text>
+							<text x="204" y="200" text-anchor="middle" fill="var(--color-text-3)">[待填]</text>
+							<text x="304" y="200" text-anchor="middle" fill="var(--color-text-3)">[待填]</text>
+							<text x="404" y="200" text-anchor="middle" fill="var(--color-text-3)">[待填]</text>
+						</svg>
+					</div>
+
+					<div class="card flex flex-col gap-4">
+						<h2>[待填] 折线图标题</h2>
+						<svg viewBox="0 0 520 220" role="img" aria-label="[待填] 折线图说明" class="text-xs">
+							<line x1="46" y1="180" x2="500" y2="180" stroke="var(--color-border)"></line>
+							<line x1="46" y1="105" x2="500" y2="105" stroke="var(--color-border)" stroke-dasharray="4 4"></line>
+							<line x1="46" y1="30" x2="500" y2="30" stroke="var(--color-border)" stroke-dasharray="4 4"></line>
+							<polyline points="104,130 204,112 304,140 404,76" fill="none" stroke="var(--color-chart-2)" stroke-width="2.5"></polyline>
+							<circle cx="104" cy="130" r="4" fill="var(--color-chart-2)"></circle>
+							<circle cx="204" cy="112" r="4" fill="var(--color-chart-2)"></circle>
+							<circle cx="304" cy="140" r="4" fill="var(--color-danger)"></circle>
+							<circle cx="404" cy="76" r="4" fill="var(--color-chart-2)"></circle>
+							<text x="104" y="200" text-anchor="middle" fill="var(--color-text-3)">[待填]</text>
+							<text x="204" y="200" text-anchor="middle" fill="var(--color-text-3)">[待填]</text>
+							<text x="304" y="200" text-anchor="middle" fill="var(--color-text-3)">[待填]</text>
+							<text x="404" y="200" text-anchor="middle" fill="var(--color-text-3)">[待填]</text>
+						</svg>
+					</div>
+				</div>
+			</div>
+
+			<div class="card state-block" data-show-state="empty" hidden>[待填] 统计周期内没有数据时的文案原文</div>
+			<div class="card state-block" data-show-state="loading" hidden>指标加载中</div>
+			<div class="card state-block state-block-error" data-show-state="error" hidden>[待填] 指标服务不可用时的文案原文</div>
+		</main>
+	</div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="../app.js"></script>
+</body>
+</html>
