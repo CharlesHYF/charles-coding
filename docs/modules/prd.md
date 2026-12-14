@@ -13,7 +13,7 @@ Charles 已确认按场景拆分 PRD，原型和阅读页都重做，优先原�
 | [charles-prd-new](charles-prd-new.md) | 新产品构想，尚无实现 | 产品定位、首版范围、需求与验收 |
 | [charles-prd-legacy](charles-prd-legacy.md) | 已有实现，需求记录缺失或过期 | 带来源的现状说明，区分事实和推测 |
 | [charles-prd-update](charles-prd-update.md) | 已有 PRD 和变更目标 | 更新可编辑工作稿，冻结后另建工作稿，保留变更记录 |
-| charles-prd-review | 指定版本、任务或差异 | 只读检查冲突、遗漏与验收覆盖，列出待裁决项 |
+| [charles-prd-review](charles-prd-review.md) | 指定工作稿、版本、任务或差异 | 只读检查冲突、遗漏与验收覆盖，列出待裁决项 |
 | [charles-prototype](charles-prototype.md) | 任务、角色与目标设备 | 可交互原型和状态验证，按需导出 |
 
 新建、补录、迭代三个写入入口按需生成阅读页。原型入口可独立调用。比如给已发布产品补文档时用 legacy，给文档齐全的发布版加需求时用 update。缺少判断依据时先核实版本状态。

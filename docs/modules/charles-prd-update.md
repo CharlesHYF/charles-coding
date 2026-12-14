@@ -1,5 +1,5 @@
 # charles-prd-update
-**2026-12-14 Charles 已确认 D01 至 D12、[首审](../reviews/charles-prd-update.md) R1 和 R2 采用 B，采纳 R3 至 R9。** PU01 至 PU58 为验收场景，待 Charles 定稿。本次未授权编码、修改目标产品、生成原型或发版。
+**需求已定稿（2026-12-14）。** D01 至 D12 已确认，已纳入[首审](../reviews/charles-prd-update.md)九项修订并通过[第二次正式需求复审](../reviews/charles-prd-update-recheck.md)。保留 PU01 至 PU58，自复审以来仅更新本段状态。未授权编码或发版。
 
 ## 已确认的共同边界
 按[迁移映射](sync.md)承接 charles-prd-add-feature 和 charles-prd-next-version。遵循[工具包约定](toolkit.md)与[PRD 公共规范](prd.md)，可直接调用或通过 [charles-mode](charles-mode.md) 进入。默认单 Agent，只有显式调用 charles-auto 才启动团队。公共规范由 make 分发，独立安装无需依赖旧入口。
