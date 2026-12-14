@@ -1,5 +1,5 @@
 # charles-init
-Charles 已确认[首轮评审](../reviews/charles-init.md)的 R1、R2、R3 均采用 B，R4 至 R9 按评审意见修订。本文定义需求和验收条件。实际能力以各项验证记录为准。
+**需求已定稿（2026-12-14）。** Charles 已确认[首轮评审](../reviews/charles-init.md)修订结果并在[复审通过](../reviews/charles-init-recheck.md)后定稿。自复审以来仅更新本段状态。I01 至 I55 为验收条件，实际能力以各项验证记录为准。
 
 ## 项目初始化
 ### 功能描述
