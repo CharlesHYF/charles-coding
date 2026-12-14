@@ -91,7 +91,7 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 14. [charles-mode](charles-mode.md) 二十项已确认，含 84 条验收场景。[首审](../reviews/charles-mode.md)九项意见已处理，[复审通过](../reviews/charles-mode-recheck.md)，需求定稿。尚未进入实现。
 
 ## 全局需求一致性评审
-14 个入口均已定稿。[首次全局评审](../reviews/toolkit-consistency.md)的 G01、G02 已选 B，G03 至 G09 已采纳。[第二次全局复审](../reviews/toolkit-consistency-recheck.md)通过，跨入口约定待 Charles 定稿。尚未进入实现。
+14 个入口均已定稿。[首次全局评审](../reviews/toolkit-consistency.md)的 G01、G02 已选 B，G03 至 G09 已采纳。[第二次全局复审](../reviews/toolkit-consistency-recheck.md)通过。Charles 于 2026-12-14 确认全局需求定稿，范围包括 14 个入口、[PRD 公共约定](prd.md)、[公共规范与同步](sync.md)及 G01 至 G09。后续[技术架构与实施方案](architecture.md)单独对齐和评审，尚未授权编码。
 
 ## 安装兼容性验收
 T06 在临时 HOME 预置 4.0、5.0、PRD 和同前缀的用户自建 Skill。预览零写入，安装后两个模式可以分别调用，升级与卸载只操作由本工具包管理的文件。冲突中止时原文件内容保持不变，回滚后摘要与安装前相同。不得直接调用 5.0 的旧 sync。

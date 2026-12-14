@@ -1,5 +1,5 @@
 # 公共规范与 Skill 同步
-维护一份公共规范，执行 `make` 即可同步。按[全局首审](../reviews/toolkit-consistency.md) G07 至 G09 修订。本文定义目标行为，命令尚未实现。
+维护一份公共规范，执行 `make` 即可同步。按[全局首审](../reviews/toolkit-consistency.md) G07 至 G09 修订。已纳入[全局需求定稿](toolkit.md)，命令尚未实现。
 
 ## 公共规范分发
 ### 功能描述
