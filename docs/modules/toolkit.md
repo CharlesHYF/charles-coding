@@ -52,7 +52,7 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 7. [charles-auto](charles-auto.md) 已复审通过，需求定稿。尚未进入实现。
 8. [charles-graph](charles-graph.md) 已复审通过，需求定稿。尚未进入实现。
 9. [charles-prototype](charles-prototype.md)、[通用 UI](charles-prototype-ui.md)和 [C 端 UI](charles-prototype-consumer.md)已统一复审通过，需求定稿。字体商用要求适用于整个 [PRD 系列](prd.md)。尚未进入实现。
-10. [charles-prd-new](charles-prd-new.md) 完整需求草案，待 Charles 一次核对。
+10. [charles-prd-new](charles-prd-new.md) 主需求 18 项已确认，待正式评审。[PRD 阅读页专项](charles-prd-reader.md)待 Charles 核对。
 
 其余专业 Skill 逐个定稿，最后详细对齐 [charles-mode](charles-mode.md)。
 
