@@ -55,9 +55,8 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 10. [charles-prd-new](charles-prd-new.md) 与[文档工程规范及阅读页专项](charles-prd-reader.md)共 31 项决定、118 条验收场景。[第二次统一复审](../reviews/charles-prd-new-recheck.md)通过，需求定稿。尚未进入实现。
 11. [charles-prd-legacy](charles-prd-legacy.md) 十二项已确认，56 条验收场景。[第二次正式复审](../reviews/charles-prd-legacy-recheck.md)通过，需求定稿。尚未进入实现。
 12. [charles-prd-update](charles-prd-update.md) 十二项已确认，58 条验收场景。[第二次正式复审](../reviews/charles-prd-update-recheck.md)通过，需求定稿。尚未进入实现。
-13. [charles-prd-review](charles-prd-review.md) 十二项已确认，58 条验收场景。[首审](../reviews/charles-prd-review.md)九项意见已处理，[第二次正式复审](../reviews/charles-prd-review-recheck.md)通过，待 Charles 定稿。
-
-其余专业 Skill 逐个定稿，最后详细对齐 [charles-mode](charles-mode.md)。
+13. [charles-prd-review](charles-prd-review.md) 十二项已确认，58 条验收场景。[第二次正式复审](../reviews/charles-prd-review-recheck.md)通过，需求定稿。尚未进入实现。
+14. [charles-mode](charles-mode.md) 可选入口定位已确认，详细需求草案待 Charles 一次核对。
 
 ## 安装兼容性验收
 T06 在临时 HOME 预置 4.0、5.0、PRD 和同前缀的用户自建 Skill。预览零写入，安装后两个模式可以分别调用，升级与卸载只操作由本工具包管理的文件。冲突中止时原文件内容保持不变，回滚后摘要与安装前相同。不得直接调用 5.0 的旧 sync。

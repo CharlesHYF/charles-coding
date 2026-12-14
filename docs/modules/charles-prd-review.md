@@ -1,5 +1,5 @@
 # charles-prd-review
-**2026-12-14 Charles 已确认 D01 至 D12、[首审](../reviews/charles-prd-review.md) R1 和 R2 采用 B，采纳 R3 至 R9。** PRV01 至 PRV58 为验收场景，待 Charles 定稿。本次仅评审需求，未授权编码或对实际产品执行评审。
+**需求已定稿（2026-12-14）。** D01 至 D12 已确认，已纳入[首审](../reviews/charles-prd-review.md)九项修订并通过[第二次正式需求复审](../reviews/charles-prd-review-recheck.md)。保留 PRV01 至 PRV58，自复审以来仅更新本段状态。未授权编码。
 
 ## 已确认的共同边界
 本入口是 [PRD 系列](prd.md)的只读评审入口。按[工具包约定](toolkit.md)直接调用或由 [charles-mode](charles-mode.md) 进入，继承目标、已有决定和停止位置。默认单 Agent，只有显式调用 charles-auto 才启动团队。沿用[迁移映射](sync.md)保留名称，公共规则由 make 分发，独立安装不依赖其他入口或旧快照。
