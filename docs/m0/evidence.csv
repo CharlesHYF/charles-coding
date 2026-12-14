@@ -21,3 +21,20 @@ M11-local,1,B03a,S02,隔离重建与原件保护,m1.1-acceptance.md 候选与环
 M11-local,1,B03a,S04,固定索引及候选变化,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,候选或运行器变化,B03-local
 M11-local,1,B03a,S07,许可与遗漏依赖实物比较,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,引用或许可变化,B03-local
 M11-local,1,B03a,X09,规划范围及缓存对照,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,适用范围或锁变化,B03-local
+V01-local,1,V01a,TS01,计划层 只读设计，监视进程调用并比较文件与修改时间,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS01,输入或规则变化,
+V01-local,1,V01a,TS02,计划层 只选订单套件，其他应用未选，交付拒绝缩小范围,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS02,输入或规则变化,
+V01-local,1,V01a,TS03,计划层 补测仅允许测试资产，保留失败用例及原业务文件,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS03,输入或规则变化,
+V01-local,1,V01a,TS04,计划层 无配置识别两个应用，排除依赖与构建目录,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS04,输入或规则变化,
+V01-local,1,V01a,TS05,计划层 列出两个共享包消费者，全量包含独立应用,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS05,输入或规则变化,
+V01-local,1,V01a,TS06,计划层 分列本地与 CI 矩阵，保留 CI 专属缺口,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS06,输入或规则变化,
+V01-local,1,V01a,TS07,计划层 同一 TC 合并重复引用并保留两条 AC,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS07,输入或规则变化,
+V01-local,1,V01a,TS08,计划层 实现与契约冲突时保留原预期并待确认,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS08,输入或规则变化,
+V01-local,1,V01a,TS09,计划层 人工步骤缺结果仍为待验证,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS09,输入或规则变化,
+V01-local,1,V01a,TS10,计划层 无入口提示补测，外层夹具建立真实 CLI 断言，错误样本退出 1，正确样本退出 0,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS10,输入或规则变化,
+V01-local,1,V01a,TS11,计划层 禁止刷新快照，核对原文件未变,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS11,输入或规则变化,
+V01-local,1,V01a,TS12,计划层 选择替身不移除必跑的真实集成实例,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS12,输入或规则变化,
+V01-local,1,V01a,TS37,计划层 识别纯入口，拆分格式化和发布，未核实等价前保留缺口,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS37,输入或规则变化,
+V01-local,1,V01a,TS38,计划层 共享重置阻塞集成计划，保留独立单元候选,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS38,输入或规则变化,
+V01-local,1,V01a,TS39,计划层 等量替换仍发现 20 项缺失,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS39,输入或规则变化,
+V01-local,1,V01a,TS40,计划层 区分有据改名、获批退役和不同选区,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS40,输入或规则变化,
+V01-local,1,V01a,TS41,计划层 区分首次有必跑清单和当前范围未知,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS41,输入或规则变化,
