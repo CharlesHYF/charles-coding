@@ -2,7 +2,21 @@
 <p align="center">把需求、编码与验证放在同一套 Skill 工具包中。</p>
 
 ## 当前阶段
-[全局需求](docs/modules/toolkit.md)和[技术架构与实施方案](docs/modules/architecture.md)已定稿。当前进入 [M0 实施准备](docs/modules/m0.md)，可查阅[迁移台账](docs/m0/migration.csv)、[验收追溯表](docs/m0/acceptance.csv)及[可行性与成本验证计划](docs/m0/validation.md)。新版入口尚未实现或发布，本仓库未替换本机已安装的 Skill。
+[全局需求](docs/modules/toolkit.md)、[技术架构](docs/modules/architecture.md)、[M0 实施准备](docs/modules/m0.md)和 [M1.1 资源构建与生成差异](docs/modules/m1.1.md)已定稿。已实现 B01 清单与依赖解析。14 个入口均处于规划状态，尚无可安装包。可查阅[迁移台账](docs/m0/migration.csv)、[验收追溯表](docs/m0/acceptance.csv)和[验证计划](docs/m0/validation.md)。
+
+## 检查资源清单
+在仓库根目录用 Python 3.10 以上运行 `python3 -B -S -m tools.resources`，仅用标准库检查[正式规划清单](packaging/skills.json)。该命令不会生成文件或安装 Skill。
+
+实体样本位于 [tests/fixtures/b01](tests/fixtures/b01/)，单独模拟 charles-test。校验入口元数据使用 PyYAML 6.0.3（MIT），工具不会自行下载。开发者可在独立虚拟环境中按[锁定的 wheel 摘要](packaging/requirements.txt)准备依赖。离线准备时为安装命令增加 `--no-index --find-links <已核实的本地目录>`。
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt
+.venv/bin/python -B -m tools.resources --sample
+.venv/bin/python -B -m unittest discover -s tests/contracts -p test_resources.py -v
+```
+
+样本输出列出包内目标、来源、依赖链、场景、权限、许可和摘要。退出码 0 表示当前范围检查成功，1 表示输入不合规或读取失败，2 表示参数错误或校验器不可用。详见 [B01 验证记录](docs/m0/b01.md)。
 
 历史问题见[现状审查](docs/audit.md)，产品需求与原型约定见 [PRD 方案](docs/modules/prd.md)。
 
@@ -21,12 +35,12 @@ charles-coding 只作项目名。编码与 PRD 各场景独立调用。[公共�
 | [PRD](baseline/prd/) | charles-prd-skill 本地 main，含两笔未推送提交 | 5bb41ea160678a2546aaafdae7c0c648bbd3fefe |
 
 ## 持续集成
-[GitHub Actions](.github/workflows/ci.yml) 在推送到 main 或 feature/*、提交 PR 和手动触发时运行。Coding 4.0、Coding 5.0、编排与绘图、PRD、ShellCheck 五组检查并行执行。同一 Git 引用的新运行取消旧运行。独立检查失败后其他组继续执行。
+[GitHub Actions](.github/workflows/ci.yml) 在推送到 main 或 feature/*、提交 PR 和手动触发时运行。B01、Coding 4.0、Coding 5.0、编排与绘图、PRD、ShellCheck 六组检查并行执行。同一 Git 引用的新运行取消旧运行。独立检查失败后其他组继续执行。
 
-PRD 按 tools/package-lock.json 缓存 npm 下载包，每次用 npm ci 按锁文件安装。缓存缺失时从 registry 获取。其余检查使用运行环境自带工具，无需下载项目依赖。测试结果不进入缓存。
+PRD 按 tools/package-lock.json 缓存 npm 下载包，每次用 npm ci 按锁文件安装。B01 按 packaging/requirements.txt 缓存 pip 下载，每次核对依赖摘要并实跑测试。测试结果不进入缓存。
 
 ## 本地验证
-从仓库根目录执行。编排测试使用模拟 Agent。
+先运行上面的 B01 检查，再从仓库根目录运行下列历史回归与静态检查。编排测试使用模拟 Agent。
 
 ```bash
 set -e

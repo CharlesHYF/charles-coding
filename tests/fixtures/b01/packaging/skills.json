@@ -1,0 +1,139 @@
+{
+  "entries": [
+    {
+      "name": "charles-test",
+      "state": "可试用",
+      "root": "skills/charles-test",
+      "groups": [
+        "testing",
+        "report"
+      ],
+      "capabilities": [
+        "python"
+      ],
+      "evidenceRef": "C01",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "scene": "测试",
+          "targets": [
+            "assets/shared/testing/sample.bin"
+          ],
+          "check": "C04"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "testing",
+      "audience": "通用",
+      "requires": [
+        "report"
+      ],
+      "files": [
+        "rules",
+        "helper",
+        "sample"
+      ],
+      "scenes": [
+        "测试"
+      ]
+    },
+    {
+      "id": "report",
+      "audience": "通用",
+      "requires": [],
+      "files": [
+        "report",
+        "notice"
+      ],
+      "scenes": [
+        "测试"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "id": "rules",
+      "source": "standards/testing/rules.md",
+      "kind": "规则",
+      "path": "testing/rules.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "report",
+      "source": "standards/common/report.md",
+      "kind": "规则",
+      "path": "common/report.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "helper",
+      "source": "standards/testing/check.py",
+      "kind": "脚本",
+      "path": "testing/check.py",
+      "license": "own",
+      "audience": "通用",
+      "executable": true,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "sample",
+      "source": "standards/testing/sample.bin",
+      "kind": "资产",
+      "path": "testing/sample.bin",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "notice",
+      "source": "standards/common/LICENSE",
+      "kind": "资产",
+      "path": "common/LICENSE",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    }
+  ],
+  "licenses": [
+    {
+      "id": "own",
+      "origin": "charles-coding",
+      "evidence": "standards/common/LICENSE",
+      "terms": "MIT",
+      "uses": [
+        "分发"
+      ],
+      "notices": [
+        "assets/shared/common/LICENSE"
+      ]
+    }
+  ]
+}
