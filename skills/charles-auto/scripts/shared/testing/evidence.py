@@ -84,7 +84,7 @@ def identities(plan, report, history):
     return result
 
 
-def trace(matrix, links):
+def trace(matrix, links, expected=None):
     passed = {
         (key, n)
         for key, row in matrix.items()
@@ -94,14 +94,34 @@ def trace(matrix, links):
     }
     duties = defaultdict(set)
     ac = defaultdict(set)
+    missing = []
+    declared = defaultdict(set)
+    for key, cases in (expected or {}).items():
+        if not cases:
+            missing.append(key)
+        for case in cases:
+            ac[key].add(case)
+            duties.setdefault(case, set())
     for link in links:
+        if not link["instances"] or not link["ac"]:
+            missing.append(link["tc"])
         duties[link["tc"]].update((link["suite"], name) for name in link["instances"])
         for key in link["ac"]:
             ac[key].add(link["tc"])
+            declared[key].add(link["tc"])
+    for key, cases in (expected or {}).items():
+        missing.extend(key + "/" + case for case in set(cases) - declared[key])
     done = {tc for tc, required in duties.items() if required and required <= passed}
     return {
         "tc": [len(done), len(duties)],
-        "ac": [sum(group <= done for group in ac.values()), len(ac)],
+        "ac": [
+            sum(
+                bool(group) and group <= done and group <= declared[key]
+                for key, group in ac.items()
+            ),
+            len(set(ac) | set(expected or {})),
+        ],
+        "missing": sorted(set(missing) | {tc for tc in duties if tc not in done}),
         "instances": len(passed),
     }
 
@@ -257,10 +277,69 @@ def reconcile_ci(plan, checks):
     return issues
 
 
+def native_evidence(expected, receipts, report):
+    """仅核对外部运行的原生证据，不替换内置套件、不执行命令。"""
+    rows = {}
+    for suite, spec in expected.items():
+        instances = spec["instances"]
+        if not instances or len(instances) != len(set(instances)) or not all(instances):
+            raise ValueError("原生应验实例为空或重复")
+        rows[suite] = {"status": "未验证", "actual": [], "required": instances}
+    seen = set()
+    for item in receipts:
+        suite = item["suite"]
+        if suite not in rows or suite in seen:
+            raise ValueError("原生回执未知或重复")
+        seen.add(suite)
+        spec = expected[suite]
+        row = rows[suite]
+        if (
+            not all(
+                item.get(k) and item[k] == report[k]
+                for k in ("task", "inputs", "stage")
+            )
+            or not all(
+                item.get(k) and item[k] == spec[k]
+                for k in ("app", "environment", "tool", "attemptId")
+            )
+            or not item.get("evidence")
+        ):
+            row["status"] = "证据不符"
+            continue
+        actual = item["actual"]
+        row["actual"] = actual
+        row["evidence"] = item["evidence"]
+        if any(status == "failure" for _, status in actual) or item.get("exit") not in (
+            0,
+            None,
+        ):
+            row["status"] = "失败"
+        elif (
+            item.get("clean") is True
+            and type(item.get("exit")) is int
+            and item.get("exit") == 0
+            and sorted(item["found"])
+            == sorted(row["required"])
+            == sorted(name for name, _ in actual)
+            and all(status == "pass" for _, status in actual)
+        ):
+            row["status"] = "通过"
+        else:
+            row["status"] = "未完成"
+    return rows
+
+
 def assess(plan, report, checks):
     matrix = identities(plan, report, checks.get("history", {}))
     requested = {s["id"] for s in plan["suites"] if s["selected"]}
     required = {s["id"] for s in plan["suites"] if s["applicable"] and s["required"]}
+    native = native_evidence(
+        checks.get("nativeExpected", {}), checks.get("native", []), report
+    )
+    if matrix.keys() & native.keys():
+        raise ValueError("原生套件与计划重名")
+    matrix.update(native)
+    required.update(native)
     local = [matrix[k]["status"] for k in requested]
     if report["halt"] or report["residual"] or "输入或授权变化" in report["gaps"]:
         local.append("未完成")
@@ -280,7 +359,10 @@ def assess(plan, report, checks):
             project.append(value["status"])
             if value["status"] != "通过":
                 gaps.append(app)
-    links = trace(matrix, checks.get("links", []))
+    links = trace(matrix, checks.get("links", []), checks.get("acceptance"))
+    if checks.get("acceptance") == {} or links["missing"]:
+        project.append("未完成")
+        gaps.extend(links["missing"] or ["验收清单为空"])
     if links["tc"][0] != links["tc"][1]:
         project.append("未完成")
         gaps.append("用例未覆盖")
@@ -293,7 +375,7 @@ def assess(plan, report, checks):
         gaps.append(name)
     if not report["full"] and required - requested:
         project.append("未验证")
-    if report["residual"] or "输入或授权变化" in report["gaps"] or report["halt"]:
+    if report["residual"] or report["gaps"] or report["halt"]:
         project.append("未完成")
     request = verdict(local)
     overall = verdict(project)

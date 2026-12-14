@@ -66,6 +66,10 @@ SUITES = {
         7,
         "3ac22f1f9f2711416ace9de093f68acc0bddc2ed18e6fc0831f41175c71ca98d",
     ),
+    "test_engineering": (
+        13,
+        "2c1712b136e00d0904b88a4f00b826b03a21b5659877b814537ea18747d3dc56",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",

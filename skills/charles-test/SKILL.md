@@ -13,3 +13,5 @@ description: 设计或补充测试、运行已有测试、核对覆盖和交付�
 - 只有明确评估负载时读[压测](references/shared/testing/stress.md)。普通执行不自动发压。
 
 脚本使用 Python 3.10 以上，执行需要 POSIX 进程组及 waitid。Node 测试基准为 Node 24，YAML 解析使用 PyYAML 6.0.3。缺依赖不自行下载。静态辅助见[计划器](scripts/shared/testing/plan.py)。相对路径均从本 Skill 根目录解析。
+
+执行前按[结果核对规则](references/shared/testing/results.md)锁定应验 AC、TC、原生实例和门槛。任何一项缺证都保留在交付缺口内。

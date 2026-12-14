@@ -10,3 +10,5 @@ description: 行为保持不变的代码整理、依赖治理、拆分合并、�
 先实跑基线，必需基线失败暂停实现。分离机械改名、结构迁移和清理。每步只改一个可回退单元，对照新旧行为并检查消费者。无法解释的差异停止并回退自有改动。交付前复跑全量，列出保留债务。
 
 按需查阅[分步规则](references/shared/refactor/guide.md)。实施与交付遵循[工程流程](references/shared/engineering/workflow.md)。复杂分支按[附图方法](references/shared/graph/usage.md)处理。
+
+[行为等价对照](scripts/shared/refactor/compare.py)的输入和停止条件见[操作说明](references/shared/refactor/guide.md)。先核对原始证据，脚本输出不授予权限。

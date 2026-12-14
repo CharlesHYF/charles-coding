@@ -88,7 +88,11 @@ class Check(unittest.TestCase):
         dev = "python3 -m http.server 8000 --bind 127.0.0.1"
     elif stack in ("go", "gin"):
         gin = stack == "gin"
-        setup = "go mod tidy" if gin else "go version"
+        setup = (
+            "if test -f go.sum; then go mod download && go mod verify; else go mod tidy; fi"
+            if gin
+            else "go version"
+        )
         files["go.mod"] = (
             "module example.com/"
             + name
@@ -149,9 +153,9 @@ fn main()->std::io::Result<()>{
 }
 #[test] fn health(){assert_eq!(status("GET /health HTTP/1.1"),"200 OK");assert_eq!(status("GET /x HTTP/1.1"),"404 Not Found");}"""
         )
-        setup = "cargo generate-lockfile"
-        build = "cargo build"
-        test = "cargo test"
+        setup = "test -f Cargo.lock || cargo generate-lockfile"
+        build = "cargo build --locked"
+        test = "cargo test --locked"
         dev = "cargo run" + (" -- World" if stack == "rust-cli" else "")
     elif stack in ("node", "react", "vue", "next"):
         deps = {"react": "19.3.1", "react-dom": "19.3.1"}
@@ -328,7 +332,7 @@ def scaffold(target, stack, name, ci=False, docker=False):
     files.update(
         {
             "AGENTS.md": "先确认范围，新模块文档评审后实现。交付前实跑 make verify。禁止提交凭据。",
-            "README.md": f"# {name}\n\n{stack} 工程。运行 make setup 准备工具，make verify 构建和测试，make dev 启动。钩子在获准后以 git config core.hooksPath .githooks 注册。依赖安装完成后核验并提交锁文件。",
+            "README.md": f"# {name}\n\n{stack} 工程。运行 make setup 准备工具，make verify 构建和测试，make dev 启动。钩子在获准后以 git config core.hooksPath .githooks 注册。依赖安装完成后核验并提交锁文件。make format 仅处理清单内源码的换行和文件尾空白，Go、Rust 另用原生格式化工具。",
             ".gitignore": ".env\n.env.*\n!.env.example\n.venv/\n__pycache__/\n*.pyc\n.DS_Store\n.idea/\n.vscode/\n.charles/runs/\nnode_modules/\n.next/\n.gradle/\nvolumes/\n*.log\n/target/\n/dist/\n/build/\n/app",
             ".editorconfig": "root = true\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true",
             ".gitattributes": "* text=auto eol=lf",
@@ -384,6 +388,26 @@ for name in ("README.md","AGENTS.md","Makefile",".charles/project.yaml","scripts
 for f in [*root.glob("*.py"),*root.glob("scripts/*.py"),*root.glob("tests/*.py")]:
     ast.parse(f.read_text())
 """,
+            "scripts/format.py": r"""from pathlib import Path
+import json
+import subprocess
+
+root = Path.cwd()
+for name in json.loads(Path(".charles/managed.yaml").read_text()):
+    file = root / name
+    if file.suffix not in (".py",".js",".ts",".jsx",".mjs",".cjs",".css",".go",".rs",".java",".kt",".html",".json",".kts"):
+        continue
+    if not file.is_relative_to(root) or ".." in file.parts or file.resolve()!=file or file.stat().st_nlink!=1:
+        raise ValueError(name)
+    data = file.read_bytes()
+    text = data.decode().replace("\r\n","\n")
+    if file.suffix in (".go",".rs"):
+        command = ["gofmt"] if file.suffix==".go" else ["rustfmt","--edition","2021"]
+        text = subprocess.run(command,input=text,text=True,capture_output=True,check=True,timeout=30).stdout
+    result = (text.rstrip()+"\n").encode()
+    if result!=data:
+        file.write_bytes(result)
+""",
             "scripts/setup.sh": "#!/bin/sh\nset -eu\n" + setup,
             "scripts/test.sh": "#!/bin/sh\nset -eu\n" + test,
             "scripts/verify.sh": '#!/bin/sh\nset -eu\nresult=0\nfor task in lint build test; do make "$task" || result=1; done\nexit "$result"',
@@ -396,7 +420,7 @@ for f in [*root.glob("*.py"),*root.glob("scripts/*.py"),*root.glob("tests/*.py")
 lint-all: lint
 	git diff --check
 format:
-	git -c core.whitespace=trailing-space diff --check
+	python3 scripts/format.py
 verify ci:
 	sh scripts/verify.sh
 clean:
@@ -417,6 +441,9 @@ clean:
             "kotlin": "~/.m2/repository",
             "fastapi": "~/.cache/pip",
             "gin": "~/go/pkg/mod",
+            "go": "~/.cache/go-build",
+            "rust-service": "~/.cargo/registry",
+            "rust-cli": "~/.cargo/registry",
             "android": "~/.gradle/caches/modules-2",
         }.get(stack)
         files[".github/workflows/ci.yml"] = (
@@ -464,7 +491,7 @@ jobs:
                 + """
           key: ${{ runner.os }}-${{ runner.arch }}-"""
                 + stack
-                + """-${{ hashFiles('**/*.lock','**/package-lock.json','**/requirements.txt','**/go.sum','**/pom.xml','**/*.gradle.kts','scripts/setup.sh') }}
+                + """-${{ hashFiles('**/*.lock','**/package-lock.json','**/requirements.txt','**/go.sum','**/go.mod','**/Cargo.toml','**/package.json','**/pom.xml','**/*.gradle.kts','scripts/setup.sh') }}
 """
                 if cache
                 else ""

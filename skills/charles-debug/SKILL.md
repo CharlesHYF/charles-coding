@@ -12,3 +12,5 @@ description: 排查异常、性能回退、偶发或并发故障，按授权止�
 只有获准才做最小修复，扫描同类入口，保留原失败，在同条件和阶段全量复验。区分止损、已修复和仍需观察。
 
 按需查阅[分步规则](references/shared/debug/guide.md)。实施与交付遵循[工程流程](references/shared/engineering/workflow.md)。复杂分支按[附图方法](references/shared/graph/usage.md)处理。
+
+[故障同条件复验](scripts/shared/debug/incident.py)的输入和停止条件见[操作说明](references/shared/debug/guide.md)。先核对原始证据，脚本输出不授予权限。

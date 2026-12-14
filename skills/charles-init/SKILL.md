@@ -12,3 +12,5 @@ description: 新建工程或 Skill、接入已有仓库、检查或升级工程�
 3. 覆盖正常启动与错误路径。报告配置、实测、尚未验证的运行平台、重启条件和回退步骤。不要顺带开发业务功能。
 
 按需查阅[分步规则](references/shared/init/guide.md)。实施与交付遵循[工程流程](references/shared/engineering/workflow.md)。
+
+[旧项目接入与恢复](scripts/shared/init/adopt.py)的输入和停止条件见[操作说明](references/shared/init/templates.md)。先核对原始证据，脚本输出不授予权限。

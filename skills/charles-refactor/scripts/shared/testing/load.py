@@ -36,6 +36,7 @@ def measure(spec, sample, cleanup, *, clock=time.monotonic, sleep=time.sleep):
         for index in range(count):
             remaining = seconds - (clock() - start)
             if remaining <= 0:
+                stopped = True
                 reason = "时限"
                 break
             if index == warmup:
@@ -46,6 +47,10 @@ def measure(spec, sample, cleanup, *, clock=time.monotonic, sleep=time.sleep):
             if index >= warmup:
                 latencies.append(clock() - before)
                 errors += not item["ok"]
+            if clock() - start > seconds:
+                stopped = True
+                reason = "时限"
+                break
             if (
                 item["protect"]
                 or spent > spec["budget"]

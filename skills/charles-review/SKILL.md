@@ -10,3 +10,5 @@ description: 审查代码、提交差异、PR 和实现与需求的一致性。�
 按[发现格式](references/shared/engineering/records.md)先报具体问题，避免推测。复审逐条核对原问题及新增风险。只有明确授权修复才进入相应工程流程，修复后重验，不自行发布或合并。
 
 按需查阅[分步规则](references/shared/review/guide.md)。实施与交付遵循[工程流程](references/shared/engineering/workflow.md)。
+
+[候选与评论核对](scripts/shared/review/findings.py)的输入和停止条件见[操作说明](references/shared/review/guide.md)。先核对原始证据，脚本输出不授予权限。

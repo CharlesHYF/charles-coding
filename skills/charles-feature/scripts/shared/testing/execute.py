@@ -260,10 +260,23 @@ def _execute(root, request, review, ledger, *, stop, notify, checks):
         return {"exit": 2, "status": "阻塞", "attempts": [], "gaps": ["无执行权限"]}
     snap = prepare(root, copy.deepcopy(request))
     approved = copy.deepcopy(review)
+    original_checks = checks
+    frozen_checks = copy.deepcopy(checks)
+    checks = dict(frozen_checks)
+    for key in ("acceptance", "nativeExpected", "links", "limits"):
+        if key in approved:
+            if key in checks and checks[key] != approved[key]:
+                raise ValueError("执行清单偏离核准范围")
+            checks[key] = approved[key]
     cancelled = stop
 
     def stop():
-        return cancelled() or review != approved or request != snap.request
+        return (
+            cancelled()
+            or review != approved
+            or request != snap.request
+            or original_checks != frozen_checks
+        )
 
     plan = snap.report
     policy = plan["policy"]
@@ -363,7 +376,12 @@ def _execute(root, request, review, ledger, *, stop, notify, checks):
                     "needs": row["needs"],
                 }
             break
-    if not snap.current() or request != snap.request or review != approved:
+    if (
+        not snap.current()
+        or request != snap.request
+        or review != approved
+        or original_checks != frozen_checks
+    ):
         report["gaps"].append("输入或授权变化")
     del report["_occupied"]
     states = [s["status"] for s in done.values()]

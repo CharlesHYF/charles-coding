@@ -12,3 +12,5 @@ description: 新增功能、改变业务规则或接口、设计和评审开发�
 3. 自审差异，验证提交前和交付阶段的完整候选。报已实现、未做、证据及下一停点。
 
 按需查阅[分步规则](references/shared/feature/guide.md)。实施与交付遵循[工程流程](references/shared/engineering/workflow.md)。复杂分支按[附图方法](references/shared/graph/usage.md)处理。交接前核对[定位与商用许可](references/shared/handoff/contract.md)。
+
+[任务授权核对](scripts/shared/feature/handoff.py)的输入和停止条件见[操作说明](references/shared/feature/module.md)。先核对原始证据，脚本输出不授予权限。
