@@ -56,7 +56,7 @@ Charles 已确认 14 个入口，包括 13 个可独立调用的专业 Skill 和
 11. [charles-prd-legacy](charles-prd-legacy.md) 十二项已确认，56 条验收场景。[第二次正式复审](../reviews/charles-prd-legacy-recheck.md)通过，需求定稿。尚未进入实现。
 12. [charles-prd-update](charles-prd-update.md) 十二项已确认，58 条验收场景。[第二次正式复审](../reviews/charles-prd-update-recheck.md)通过，需求定稿。尚未进入实现。
 13. [charles-prd-review](charles-prd-review.md) 十二项已确认，58 条验收场景。[第二次正式复审](../reviews/charles-prd-review-recheck.md)通过，需求定稿。尚未进入实现。
-14. [charles-mode](charles-mode.md) 可选入口定位已确认，详细需求草案待 Charles 一次核对。
+14. [charles-mode](charles-mode.md) 二十项已确认。[首次正式评审](../reviews/charles-mode.md)待修改，未定稿。
 
 ## 安装兼容性验收
 T06 在临时 HOME 预置 4.0、5.0、PRD 和同前缀的用户自建 Skill。预览零写入，安装后两个模式可以分别调用，升级与卸载只操作由本工具包管理的文件。冲突中止时原文件内容保持不变，回滚后摘要与安装前相同。不得直接调用 5.0 的旧 sync。
