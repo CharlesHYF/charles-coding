@@ -212,9 +212,6 @@ def _rows(raw: bytes, index: bool) -> list[tuple[str, str, str]]:
             raise Blocked("索引存在未合并条目")
         path = name.decode()
         _boundary(path, tracked=True)
-        # 历史基线的链接只参与名称盘点，不展开、不执行。
-        if mode == "120000" and path.startswith("baseline/"):
-            mode = "100644"
         rows.append((path, mode, second if index else third))
     validate_names(rows)
     return [row for row in rows if _selected(row[0])]

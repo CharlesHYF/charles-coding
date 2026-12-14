@@ -111,4 +111,4 @@ CHROME_BIN="$(command -v google-chrome)" node tests/browser/check.cjs "$tmp"
 macOS 将 CHROME_BIN 改为 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome 的完整路径并用引号包裹。仅在临时目录写入测试产物。安装 npm 依赖需要已有缓存或联网授权。浏览器交互阶段使用离线环境。
 
 ## 历史来源
-旧工程和 PRD 的原始 Git 对象由[迁移台账](m0/migration.csv)记录。可从[迁移前提交](https://github.com/CharlesHYF/charles-coding/tree/ce9a73decf5fd52867da01c1d7e770f47b0a275f)查看当时的来源与许可。日常构建、验证和安装不要求恢复旧目录。
+[回归迁移与清理](m0/retirement.md)列出保留项和退役边界。旧工程和 PRD 的原始 Git 对象由[迁移台账](m0/migration.csv)记录。可从[迁移前提交](https://github.com/CharlesHYF/charles-coding/tree/ce9a73decf5fd52867da01c1d7e770f47b0a275f)查看当时的来源与许可。日常构建、验证和安装不要求恢复旧目录。

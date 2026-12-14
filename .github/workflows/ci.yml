@@ -37,7 +37,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          e62957e6e9e57475ee14f7f05d3bff943b08b32211d33fa1d5d4df7e315ef2a2  tools/verify.py
+          afbc6f0d6f5994effe425f07378d2114ac2abb177e3e96b2e506982e22ee1971  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
           5148bb78ac080dd30192303319d90e2e449f500dd78d6847edfe41b5619a8015  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
@@ -64,10 +64,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/baseline/
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"

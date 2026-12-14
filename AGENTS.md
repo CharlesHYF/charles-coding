@@ -11,4 +11,4 @@
 - 新功能或新模块先在 docs/modules/ 写模块文档，评审通过后再编码。小改、Bug 修复和重构在提交或 PR 中说明豁免原因。
 - agents/feature/* 只在本地开发并保留，不推送同名分支。远端通过 feature/* 开 PR，合并后保留任务分支。单 Agent 在 CI 通过后等待 Charles 手动合并。自动化模式在 CI 与独立验证通过后自动合并。PR 使用 Squash Merge。
 - 提交作者为 Charles <w1400214654@outlook.com>，禁止 AI 联合署名。
-- baseline/ 仅在迁移期间保留。迁移完成并验证无依赖后删除，不随工具包发布。
+- 回归测试使用现行入口和隔离夹具。历史快照由 Git 和 docs/m0/migration.csv 追溯，构建、安装和 CI 不依赖旧目录。

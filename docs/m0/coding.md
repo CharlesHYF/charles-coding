@@ -1,5 +1,5 @@
 # 编码分册迁移记录
-[首次整体复验](independent.md)列出的文档与编码缺口由本批整改。核对范围为历史 coding-v5 的 skills/charles-coding/standards 下 26 个文件。[台账](migration.csv)保留旧 Git 对象并指向新的唯一编辑位置。两套许可文本相同，沿用包内 MIT 声明。历史目录仍供回归任务使用，安装、构建与运行这些规则不依赖基线文件。
+[首次整体复验](independent.md)列出的文档与编码缺口由本批整改。核对范围为历史 coding-v5 的 skills/charles-coding/standards 下 26 个文件。[台账](migration.csv)保留旧 Git 对象并指向新的唯一编辑位置。两套许可文本相同，沿用包内 MIT 声明。[历史目录已移除](retirement.md)，回归测试直接核对现行入口。
 ## 文件与加载
 - 8 个通用分册、5 个领域分册、8 个语言分册和 5 个框架分册保留原目录与文件名，位于 [standards/coding](../../standards/coding/)。[选择索引](../../standards/coding/guide.md)按阶段和技术证据引导读取。修改公共文件后执行 make build，检查受管副本差异，通过 make verify 后再按目标同步。
 - 编码入口 init、feature、debug、refactor、review、test 及 auto 各自可独立安装。图示、原型和四个 PRD 入口只带文档分册和预检工具。mode 只推荐能力。公共规则不注册为第十五个入口。
@@ -15,4 +15,4 @@
 ## 复验方法
 运行 make verify 核对 14 个实际分发目录、26 个唯一索引目标、单包链接和逐字节副本。[文档预检](../../standards/coding/check_docs.py)支持显式文件，测试含围栏、元数据、表格、水平线、标题、错误标点、徽章和双语对照。新工程的 make lint 检查主页和 AGENTS.md。预检不访问网络，不能证明内容翻译、真实渲染或所有语言的工具链已通过。
 
-历史回归另按 [README](../../README.md) 执行。验收对象是规则内容、分发与按需读取路径，入口是否按提示选读依赖实际宿主。单个项目仍须按所选技术栈和授权执行对应工具。
+迁移后的回归按[维护指南](../maintenance.md)执行。验收对象是规则内容、分发与按需读取路径，入口是否按提示选读依赖实际宿主。单个项目仍须按所选技术栈和授权执行对应工具。
