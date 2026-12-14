@@ -35,7 +35,7 @@ for(const [key,r] of Object.entries(doc.items)){
  const nav=create(get('nav'),'a','');nav.href='#'+key;create(nav,'small',key);nav.append(r.title);
  if(key.startsWith('DEC')&&r.body.includes('待确认'))create(get('#decisions'),'a','待确认 · '+r.title).href=nav.href;
  const el=create(get('#items'),'section','');el.id=key;create(el,'span',key+'　/　原文第 '+r.line+' 行').className='tag';create(el,'h2',r.title);
- const p=create(el,'p','');for(const piece of r.body.split(/((?:Task|REQ|AC|DEC|OBS|CHG)-[0-9]+)/g)){
+ const p=create(el,'p','');for(const piece of r.body.split(/((?:Task|REQ|AC|DEC|OBS|CHG)-[0-9]+(?![0-9]|[.-][0-9]))/g)){
  if(doc.items[piece])create(p,'a',piece).href='#'+piece;else p.append(piece)}
  for(const url of scenes[key]||[]){
   const a=create(el,'a','打开模拟场景');a.href=url;a.target='_blank';a.rel='noopener';a.className='tool scene'

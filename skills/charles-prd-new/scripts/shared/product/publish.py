@@ -1,6 +1,6 @@
 """从同一工作稿生成可反查的离线阅读包和按需导出源。
 创建日期：2026-12-14
-修改日期：2026-12-14
+修改日期：2026-12-15
 """
 
 import argparse
@@ -29,6 +29,9 @@ def parse(path, draft):
         raise ValueError("工作稿标识为空")
     raw = path.read_bytes()
     text = raw.decode()
+    legacy = re.search(TOKEN + r"(?:[.-][0-9]+)+", text)
+    if legacy:
+        raise ValueError("旧式多段编号须先映射到当前稳定标识 " + legacy[0])
     sections = list(re.finditer(r"^## (" + TOKEN + r") +([^\n]+)$", text, re.MULTILINE))
     if (
         not sections

@@ -424,7 +424,7 @@ case "$default" in
 esac
 git check-ref-format "refs/heads/$default" || exit 1
 seen=no
-while read -r local_ref sha target old; do
+while read -r _ sha target _; do
   case "$target" in
     "refs/heads/$default"|refs/heads/agents/feature/*) exit 1 ;;
     refs/heads/feature/?*) ;;

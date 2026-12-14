@@ -101,6 +101,8 @@ class Toolkit(unittest.TestCase):
         self.assertEqual(check(path), [])
         path.write_text("# 标题\n\n正文\n---\n* * *\n___\n\u201c错误\u201d")
         self.assertEqual(len(check(path)), 5)
+        path.write_text("订单 " + chr(0x1F680))
+        self.assertEqual(len(check(path)), 1)
 
     def test_readme_contract(self) -> None:
         """验证脚手架文档检查的真实退出码及双语联动"""

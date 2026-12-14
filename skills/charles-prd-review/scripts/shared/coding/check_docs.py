@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 BANNED = re.compile(
-    r"[\u2018\u2019\u201c\u201d\u300c-\u300f\uff02\uff07"
+    r"[\U0001F300-\U0001FAFF\u2018\u2019\u201c\u201d\u300c-\u300f\uff02\uff07"
     r"\u2010-\u2015\u2212\uff0d\u2e3a\u2e3b]"
 )
 RULE = re.compile(r" {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$")
@@ -106,7 +106,7 @@ def check(path: Path, project: bool = False) -> list[str]:
         ):
             errors.append(f"{number} 标题后有空行")
         if BANNED.search(line):
-            errors.append(f"{number} 请使用 ASCII 引号或双连字符")
+            errors.append(f"{number} 请检查表情、引号与破折号")
     if project:
         errors.extend(readme(path, content))
     return errors

@@ -30,23 +30,16 @@ async function check(browser, width) {
     const file =
       name === "reader"
         ? path.join(reader, "reader.html")
-        : path.resolve(
-            "skills/charles-prototype/assets/shared/prototype",
-            name + ".html",
-          );
+        : path.resolve("skills/charles-prototype/assets/shared/prototype", name + ".html");
     await p.goto(pathToFileURL(file).href + "?case=" + scene);
     await p.evaluate(() => document.fonts.ready);
     assert(
-      await p.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       name + " overflow " + width,
     );
-    if (!scene)
-      await p.screenshot({ path: path.join(dir, name + width + ".png") });
+    if (!scene) await p.screenshot({ path: path.join(dir, name + width + ".png") });
   }
-  const focus = async (id) =>
-    assert.equal(await p.evaluate(() => document.activeElement.id), id);
+  const focus = async (id) => assert.equal(await p.evaluate(() => document.activeElement.id), id);
   async function pick() {
     await p.click('[data-id="0"]');
     await p.click('[data-id="1"]');
@@ -55,6 +48,57 @@ async function check(browser, width) {
     await focus("cancel");
   }
   await open("orders");
+  assert(await p.isHidden("#console"));
+  if (width >= 1360) {
+    assert.equal(await p.locator("#list tr").count(), 8);
+    assert(
+      await p
+        .locator("#list tr")
+        .last()
+        .evaluate((row) => row.getBoundingClientRect().bottom <= innerHeight),
+    );
+    await p.click('[data-view="paid"]');
+    assert.equal(await p.locator("#list tr").count(), 3);
+    assert(await p.isDisabled("#all"));
+    await p.click('[data-view="青禾纸品"]');
+    assert.match(await text("title"), /青禾纸品/);
+    await click("clear");
+  }
+  const start = await p
+    .locator("#list tr")
+    .first()
+    .evaluate((row) => row.getBoundingClientRect().top + scrollY);
+  await p.press('[data-id="0"]', "Space");
+  await p.keyboard.press("Alt+p");
+  await focus("preset");
+  await click("hide");
+  assert.equal(await p.locator("#list :checked:focus").count(), 1);
+  assert.equal(
+    await p
+      .locator("#list tr")
+      .first()
+      .evaluate((row) => row.getBoundingClientRect().top + scrollY),
+    start,
+  );
+  await click("next");
+  assert.equal(await p.locator("#list :checked").count(), 0);
+  await click("prev");
+  await p.fill("#search", "no-match");
+  assert.match(await text("list"), /清空筛选/);
+  await click("clear");
+  await p.keyboard.press("Alt+p");
+  for (const [state, expected] of [
+    ["loading", /正在加载/],
+    ["empty", /尚无采购单/],
+    ["error", /加载失败/],
+  ]) {
+    await p.selectOption("#state", state);
+    await click("apply");
+    assert.match(await text("list"), expected);
+    assert(await p.isDisabled("#cancelOrders"));
+  }
+  await click("retry");
+  await click("hide");
   await pick();
   await p.keyboard.press("Escape");
   await p.waitForSelector("#modal", { state: "hidden" });
@@ -66,12 +110,20 @@ async function check(browser, width) {
   assert.match(await text("note"), /已作废 2/);
   await p.selectOption("#role", { index: 1 });
   assert(await p.isHidden("#bar"));
+  await open("orders", "bogus");
+  assert.equal(await p.locator("#role").count(), 0);
+  await open("orders", "failure&review=1");
+  assert(await p.isVisible("#console"));
+  await pick();
+  await click("submit");
+  await p.waitForFunction(() => document.querySelector("#submit").textContent.includes("重试"));
+  assert.match(await text("rows"), /200\.00/);
+  await click("cancel");
+  assert.equal(await p.locator("#list :checked").count(), 2);
   await open("orders", "partial");
   await pick();
   await click("submit");
-  await p.waitForFunction(() =>
-    document.querySelector("#submit").textContent.includes("重试"),
-  );
+  await p.waitForFunction(() => document.querySelector("#submit").textContent.includes("重试"));
   assert.match(await text("rows"), /71\.70/);
   assert.doesNotMatch(await text("rows"), /128\.30/);
   await click("submit");
@@ -91,9 +143,7 @@ async function check(browser, width) {
     await open("shop", scene);
     await click("B");
     if (scene === "sold") {
-      await p.waitForFunction(() =>
-        document.querySelector("#stock").textContent.includes("售罄"),
-      );
+      await p.waitForFunction(() => document.querySelector("#stock").textContent.includes("售罄"));
       assert(await p.isDisabled("#buy"));
       await click("A");
     }
@@ -126,10 +176,7 @@ async function check(browser, width) {
   await p.press("input", "Enter");
   await p.waitForSelector("#AC-001:target:focus");
   await p.click("#AC-001 .tool");
-  assert.match(
-    await p.inputValue("#feedback textarea"),
-    /order-launch.*reader.html#AC-001/s,
-  );
+  assert.match(await p.inputValue("#feedback textarea"), /order-launch.*reader.html#AC-001/s);
   await p.keyboard.press("Escape");
   await p.click("#clear");
   const popup = p.waitForEvent("popup");
@@ -137,10 +184,7 @@ async function check(browser, width) {
   const scenePage = await popup;
   await scenePage.waitForSelector("#role");
   assert.match(scenePage.url(), /prototype\/orders\.html\?case=partial$/);
-  assert.equal(
-    await scenePage.locator("#role").evaluate((e) => e.selectedIndex),
-    0,
-  );
+  assert.equal(await scenePage.locator("#role").evaluate((e) => e.selectedIndex), 0);
   await scenePage.close();
   await p.fill("input", "200.00");
   await p.press("input", "Enter");

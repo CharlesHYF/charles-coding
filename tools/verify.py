@@ -77,6 +77,14 @@ SUITES = {
         12,
         "d2826e2a0304ddc66ff7f1c0e8cb043395e1570bf8f6ff5f77d2f106a892f46f",
     ),
+    "test_legacy_eng": (
+        19,
+        "1b873f4b689feeb82977ae094d078f8de8b32272baa1a3e04fdaa5e99a5ed4a6",
+    ),
+    "test_legacy_prd": (
+        9,
+        "a84a9c88582fba1a976a67e1bdecdd261f214e22fe1a2c96ea0969093eaad804",
+    ),
     "test_verify": (
         30,
         "23302af3f59dd0b0a5ab7b6a43793eeb026a349fc2483f4956bcfc3f44dd421c",
@@ -99,6 +107,7 @@ SCOPE = (
     "tests",
     "pyproject.toml",
     "setup.cfg",
+    ".github/scripts",
     ".github/workflows/ci.yml",
 )
 REQUIRED = {

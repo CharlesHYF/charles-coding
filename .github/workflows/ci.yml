@@ -37,7 +37,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          da5aecd222900fe2b7a33e37cb326f10b0bcda64f08aa7d658095daacef5c00d  tools/verify.py
+          e62957e6e9e57475ee14f7f05d3bff943b08b32211d33fa1d5d4df7e315ef2a2  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
           5148bb78ac080dd30192303319d90e2e449f500dd78d6847edfe41b5619a8015  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
@@ -45,7 +45,7 @@ jobs:
       - name: 准备锁定的 YAML 校验器
         run: >-
           python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt
-      - name: 校验实际检出组合并运行 B01–B03 与 V01–V04
+      - name: 校验检出组合并执行全部合同与迁移回归
         if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
         env:
           TARGET_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -113,81 +113,23 @@ jobs:
         working-directory: tests/browser
       - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/check.cjs "$RUNNER_TEMP"
 
-  coding:
-    name: Coding ${{ matrix.version }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        version: [v4, v5]
-    defaults:
-      run:
-        working-directory: baseline/coding-${{ matrix.version }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - run: bash tests/run_tests.sh
-      - if: ${{ !cancelled() }}
-        run: bash tests/check_consistency.sh
-      - if: ${{ !cancelled() }}
-        run: bash tests/check_structure.sh
-      - if: ${{ !cancelled() && matrix.version == 'v5' }}
-        run: bash tests/test_git_commands.sh
-      - if: ${{ !cancelled() && matrix.version == 'v5' }}
-        run: bash tests/test_template_make.sh
-
-  team:
-    name: 编排与绘图
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - run: bash tests/run_team_tests.sh
-        working-directory: baseline/coding-v5
-
-  prd:
-    name: PRD
-    # 历史脚本使用 BSD sed 的空备份扩展参数。
-    runs-on: macos-15
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: baseline/prd
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: baseline/prd/tools/package-lock.json
-      - run: npm ci --prefer-offline --ignore-scripts --no-audit --no-fund
-        working-directory: baseline/prd/tools
-      - run: bash tests/run_tests.sh
-      - if: ${{ !cancelled() }}
-        run: bash tests/check_structure.sh
-
   lint:
-    name: ShellCheck
+    name: 16 栈脚手架与钩子
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: |
-          find baseline -type d -name node_modules -prune -o -type f \( -name '*.sh' -o -name pre-push \) -print0 |
-            xargs -0 shellcheck --severity=warning
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -B tests/check_templates.py
 
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [resources, isolated, browser, coding, team, prd, lint]
+    needs: [resources, isolated, browser, lint]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

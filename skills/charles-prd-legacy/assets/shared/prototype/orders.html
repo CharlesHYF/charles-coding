@@ -1,93 +1,1174 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>订单管理 · 栈桥采购</title>
-<style>
-@font-face{font-family:Bridge;src:url(../handoff/bridge.woff2);font-weight:100 900}
-*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182642;font:14px/1.6 Bridge,sans-serif;font-variant-numeric:tabular-nums}
-header,.line,footer,.tools,.brand,.filters{display:flex;align-items:center;gap:12px}header{background:white;height:66px;padding:0 4vw;border-bottom:1px solid #e5e9f0}.brand{font-weight:750;font-size:18px;letter-spacing:1px;margin-right:22px}svg{width:30px}header span{color:#6c798f}select,input,button{font:inherit;color:inherit;background:white;border:1px solid #dce2eb;border-radius:8px;padding:8px 13px;min-height:38px}button,select,input[type=checkbox]{cursor:pointer}button:disabled{opacity:.42;cursor:default}button:hover:not(:disabled){filter:brightness(.96)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #85acff}header select,.push{margin-left:auto}
-main{max-width:1220px;margin:auto;padding:34px 3.5vw}h1{font-size:24px;letter-spacing:.02em;margin:0}p{margin:4px 0 16px;color:#67758b}.line{justify-content:space-between}.panel{background:white;border:1px solid #e3e8ef;border-radius:15px;box-shadow:0 3px 8px #1c345004;overflow:clip}.tools,footer,.filters{padding:16px 22px;flex-wrap:wrap}footer{border-top:1px solid #e9edf2;color:#63718b}.filters{padding-bottom:0;gap:20px}.filters button{border:none;border-radius:0;min-height:42px;color:#68768a;padding:0 1px}.filters .active{color:#2054ce;box-shadow:inset 0 -3px #2863ee;font-weight:650}input[type=search]{width:285px;max-width:100%}input[type=checkbox]{accent-color:#245eea;width:17px;height:17px;min-height:0;padding:0;vertical-align:middle}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:14px 10px;border-block:1px solid #edf0f6}th{background:#f7f9fc;font-weight:500;color:#68768a;font-size:13px}td:first-child,th:first-child{width:50px;padding-left:18px}td:last-child,th:last-child{text-align:right;padding-right:24px}td:nth-child(2){color:#2257bf;font-weight:500}tr:hover,tr:has(:checked){background:#f2f6ff}.pill{color:#986115;background:#fff5db;padding:3px 9px;font-size:12px;border-radius:6px;white-space:nowrap}.s1{background:#e8f1ff;color:#2259b8}.s2{background:#e3f7ed;color:#157456}.s3{background:#eef0f4;color:#68758b}.danger{color:white;background:#c63547;border:0;font-weight:600}.action{position:sticky;bottom:0;border-top:1px solid #dbe5fc;background:#f1f6ff;padding:13px 22px}.action strong{font-size:17px;color:#2156ca}dialog{width:min(450px,94vw);color:inherit;border:none;border-radius:16px;padding:24px;box-shadow:0 16px 70px #24345435}dialog::backdrop{background:#0b192d63}h2{margin:0 0 8px;font-size:18px}#rows>div{padding:10px 0;border-bottom:1px solid #e8ecf5}#warning{color:#ad3040;margin:12px 0}#note{color:#1a6884;min-height:28px}small{display:block;color:#758196;font-weight:400}.right{justify-content:flex-end}
-@media(max-width:740px){header span,th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}header{padding:0 12px}.brand{margin:0;font-size:16px;gap:6px}main{padding:22px 10px}.filters,.tools,footer,.action{padding:12px;gap:9px}.tools input{width:100%}th,td{padding:14px 3px;font-size:12px}td:nth-child(2){overflow-wrap:anywhere}td:first-child,th:first-child{width:28px;padding-left:4px}td:last-child,th:last-child{padding-right:8px;white-space:nowrap}.pill{padding:3px 5px}button,select{min-height:44px;padding:7px 10px}input[type=checkbox]{width:20px;height:20px}h1{font-size:21px}.action{position:sticky;bottom:0}.panel{overflow:clip}}
-
-:focus-visible{outline:3px solid #185acc;outline-offset:3px}
-#rows{max-height:45vh;overflow:auto}#note{margin-top:14px}
-@media(max-width:740px){td small.party{display:block;white-space:normal}dialog{max-width:94vw}#rows{max-height:34vh}}
-@media(min-width:741px){td small.party{display:none}}
-#rows .line span,td:nth-child(2){overflow-wrap:anywhere;min-width:0}
-#warning,.action,#note{overflow-wrap:anywhere}dialog{max-height:90vh;overflow:auto}
-@media(max-width:740px){.filters{flex-wrap:wrap}.tools input{min-width:0}.action{flex-wrap:wrap}td:last-child{white-space:normal;overflow-wrap:anywhere}#rows .line{flex-wrap:wrap}}
-</style>
-<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#255ce5"/><path d="M6 12l10-5 10 5-10 5zm0 7 10 5 10-5" stroke="white" fill="none" stroke-width="2.5" stroke-linejoin="round"/></svg>栈桥采购</div><span>工作台　 /　采购管理　 /　订单</span><select id="role" aria-label="当前角色"><option>审批岗</option><option>采购岗</option></select></header>
-<main><div class="line"><h1>订单管理</h1><button id="reset">重置样例</button></div><p>查看采购进度，处理待审批和处理中的订单。</p>
-<section class="panel"><div class="filters" id="tabs"></div><div class="tools"><input type="search" id="search" placeholder="搜索订单号或供应商" aria-label="搜索订单"><button id="clear">清空筛选</button><span id="count" class="push"></span></div>
-<table><thead><tr><th><input id="all" type="checkbox" aria-label="全选本页可处理订单"></th><th>采购单号</th><th>供应商</th><th>付款情况</th><th>状态</th><th>订单金额</th></tr></thead><tbody id="list"></tbody></table>
-<footer><span id="page"></span><button id="prev" class="push">上一页</button><button id="next">下一页</button></footer>
-<div id="bar" class="line action"><div id="sum"></div><button class="danger" id="cancelOrders">批量作废</button></div></section>
-<p role="status" id="note"></p><button id="check" hidden>核对订单状态</button></main>
-<dialog id="modal" aria-labelledby="heading"><h2 id="heading">确认作废订单？</h2><p>作废后无法恢复，请核对以下采购单。</p><div id="rows"></div><div role="alert" id="warning"></div><div class="line right"><button autofocus id="cancel">取消</button><button id="submit" class="danger">确认作废</button></div></dialog>
-<script>
-const $=id=>document.getElementById(id), fmt=n=>'¥'+(n/100).toFixed(2),states=['待审批','处理中','已完成','已作废'],cfg=new URLSearchParams(location.search);
-const seed=[['青禾纸品',12830,0],['松林文具',7170,1],['明川印务',84000,2],['野岸设计',32100,0],['松林文具',156000,2],['明川印务',62000,1],['青禾纸品',121000,3],['知行家居',78900,0],['千岛包装',22050,1],['青禾纸品',68100,2],['野岸设计',28500,0],['千岛包装',148900,3]];
-let revision=0,orders,selected=new Set(),filter=-1,page=0,batch=[],pending=false,unknown=false,scenario;
-const can=o=>o.s<2&&!o.paid&&!o.unknown&&$('role').selectedIndex===0;
-const total=items=>fmt(items.reduce((n,o)=>n+o.amount,0));
-function draw(){
- const shown=orders.filter(o=>(filter<0||o.s===filter)&&(o.id+o.name).includes($('search').value.trim()));
- const visible=shown.slice(page*7,page*7+7),allowed=visible.filter(can);
- $('tabs').innerHTML=['全部',...states].map((v,i)=>'<button class="'+(filter===i-1?'active':'')+'" data-filter="'+(i-1)+'">'+v+'</button>').join('');
- $('count').textContent='共 '+shown.length+' 笔';
- $('list').innerHTML=visible.map(o=>'<tr><td><input type="checkbox" aria-label="选择 '+o.id+'" data-id="'+o.i+'" '+(can(o)?'':'disabled ')+(selected.has(o)?'checked':'')+'></td><td>'+o.id+'<small>'+o.date+'</small><small class="party">'+o.name+' · '+(o.paid?'已付款':'未付款')+'</small></td><td>'+o.name+'</td><td>'+(o.paid?'已付款':'未付款')+'</td><td><span class="pill s'+o.s+'">'+(o.unknown?'结果未知':states[o.s])+'</span></td><td>'+fmt(o.amount)+'</td></tr>').join('')||'<tr><td colspan="6">没有匹配订单，试试清空筛选</td></tr>';
- $('all').disabled=!allowed.length;$('all').checked=allowed.length>0&&allowed.every(o=>selected.has(o));$('all').indeterminate=!$('all').checked&&allowed.some(o=>selected.has(o));
- $('all').onchange=()=>{allowed.forEach(o=>$('all').checked?selected.add(o):selected.delete(o));draw();};
- $('check').hidden=$('role').selectedIndex!==0||!orders.some(o=>o.unknown);
- $('bar').hidden=$('role').selectedIndex!==0;$('bar').style.display=$('bar').hidden?'none':'flex';
- $('sum').innerHTML='已选 '+selected.size+' 笔　合计 <strong>'+total([...selected])+'</strong>';
- $('cancelOrders').disabled=!selected.size;$('page').textContent='第 '+(page+1)+' / '+Math.max(1,Math.ceil(shown.length/7))+' 页';
- $('prev').disabled=!page;$('next').disabled=(page+1)*7>=shown.length;
-}
-function reset(){
- revision++;
- orders=seed.map(([name,amount,s],i)=>({name,amount,s,i,paid:s===2,id:'PO-202612-'+(1058-i),date:'12 月 '+(14-i)+' 日'}));
- unknown=false;$('check').hidden=true;page=0;filter=-1;selected.clear();$('role').selectedIndex=0;$('search').value='';scenario=cfg.get('case');$('note').textContent='已付款订单需要先退款。切换页面或筛选将清空选择。';draw();
-}
-function navigate(n){page=n;selected.clear();draw()}
-$('list').onchange=e=>{const o=orders[e.target.dataset.id];if(can(o)){e.target.checked?selected.add(o):selected.delete(o);draw();$('list').querySelector('[data-id="'+o.i+'"]').focus()}};
-$('tabs').onclick=e=>{if(e.target.dataset.filter){filter=+e.target.dataset.filter;navigate(0);$('tabs').querySelector('.active').focus()}};
-$('clear').onclick=()=>{filter=-1;$('search').value='';navigate(0)};
-$('prev').onclick=()=>navigate(page-1);$('next').onclick=()=>navigate(page+1);$('role').onchange=()=>{
- revision++;if(pending){batch.forEach(o=>o.unknown=true);$('check').hidden=false}
- pending=$('cancel').disabled=$('submit').disabled=false;
- $('modal').close();batch=[];$('rows').replaceChildren();$('warning').textContent='';
- $('note').textContent='';$('search').value='';filter=-1;navigate(0)
-};$('search').oninput=()=>navigate(0);$('reset').onclick=reset;
-function review(error=''){
- $('rows').innerHTML=batch.map(o=>'<div class="line"><span>'+o.id+'</span><b>'+fmt(o.amount)+'</b></div>').join('')+'<div class="line">共 '+batch.length+' 笔<b>'+total(batch)+'</b></div>';
- $('warning').textContent=error;$('submit').textContent=error?'重试失败项':'确认作废';
-}
-$('cancelOrders').onclick=()=>{batch=[...selected].filter(can);if(!batch.length)return;review();$('modal').showModal();$('cancel').focus()};
-$('cancel').onclick=()=>$('modal').close();$('modal').oncancel=e=>{if(pending)e.preventDefault()};
-$('modal').onclose=()=>{if(selected.size)$('cancelOrders').focus();else $('search').focus()};
-$('submit').onclick=async()=>{
- if(!$('modal').open||pending||!batch.length||!batch.every(can))return;
- const token=revision;pending=$('cancel').disabled=$('submit').disabled=true;
- $('warning').textContent='正在处理…';
- await new Promise(r=>setTimeout(r,scenario==='timeout'?10100:350));
- if(token!==revision)return;
- const failed=batch.filter((o,i)=>scenario==='failure'||(scenario==='partial'&&i===batch.length-1));
- unknown=scenario==='timeout';$('check').hidden=!unknown;
- batch.forEach(o=>{if(unknown)o.unknown=true;else if(!failed.includes(o))o.s=3;if(!failed.includes(o))selected.delete(o)});
- $('note').textContent=unknown?'已超过 10 秒，结果未知。请核对订单，不要重复提交。':'已作废 '+(batch.length-failed.length)+' 笔。';
- pending=$('cancel').disabled=$('submit').disabled=false;scenario='';draw();
- if(failed.length){batch=failed;review('以上订单状态同步失败，其他订单未受影响。请重试或稍后核对。')}else $('modal').close()
-};
-$('check').onclick=()=>{
- if($('role').selectedIndex!==0)return;
- const waiting=orders.filter(o=>o.unknown);
- if(!waiting.length)return;
- for(const o of waiting){o.unknown=false;o.s=3}
- unknown=false;$('check').hidden=true;
- $('note').textContent='已核对 '+waiting.length+' 笔，已作废。';draw();$('search').focus()
-};
-reset()
-</script></html>
+  <!--
+采购订单离线交互样例，提供角色切换、批量核对与异常恢复
+创建日期：2026-12-14
+修改日期：2026-12-15
+-->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>订单管理 · 栈桥采购</title>
+    <style>
+      @font-face {
+        font-family: Bridge;
+        src: url(../handoff/bridge.woff2);
+        font-weight: 100 900;
+      }
+      :root {
+        --ink: #202122;
+        --muted: #646668;
+        --line: #e6e6e2;
+        --paper: #f6f6f3;
+        --blue: #0766db;
+        --tint: #e5efff;
+        --red: #c53435;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        padding: 28px;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: #e9e7e6;
+        color: var(--ink);
+        font:
+          14px/1.5 Bridge,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+        accent-color: var(--blue);
+      }
+      button,
+      select,
+      input[type="search"] {
+        border: 1px solid #dfdfdb;
+        border-radius: 9px;
+        background: white;
+        padding: 0 12px;
+        min-height: 36px;
+        box-shadow: 0 1px 2px #00000007;
+      }
+      button,
+      select,
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+      button:hover:enabled {
+        filter: brightness(0.96);
+      }
+      button:active:enabled {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        cursor: default;
+        color: #858584;
+        background: #f3f3f1;
+        box-shadow: none;
+      }
+      :focus-visible {
+        outline: 3px solid #1267d6;
+        outline-offset: 2px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 21px;
+        font-weight: 680;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      small,
+      .quiet {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .line,
+      header,
+      .brand,
+      .navitem,
+      .status,
+      footer,
+      .filters,
+      .tools,
+      .action {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .push {
+        margin-left: auto;
+      }
+      .window {
+        max-width: 1210px;
+        flex: 1;
+        min-width: 0;
+        overflow: clip;
+        border-radius: 16px;
+        border: 1px solid #d8d7d2;
+        background: var(--paper);
+        box-shadow:
+          0 25px 44px -22px #22232852,
+          0 6px 18px #29272809;
+      }
+      header {
+        position: relative;
+        justify-content: center;
+        height: 41px;
+        background: white;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        color: #545558;
+      }
+      .lights {
+        position: absolute;
+        left: 16px;
+        border-radius: 100%;
+        height: 12px;
+        width: 12px;
+        background: #f45b56;
+        box-shadow:
+          20px 0 #f4b844,
+          40px 0 #3ac654;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 188px minmax(0, 1fr);
+      }
+      aside {
+        background: white;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        padding: 20px 9px 12px;
+      }
+      .brand {
+        font-weight: 730;
+        letter-spacing: 0.03em;
+        font-size: 17px;
+        gap: 8px;
+        margin: 1px 9px 20px;
+      }
+      .brand svg {
+        width: 29px;
+        height: 29px;
+        color: var(--blue);
+      }
+      .caption {
+        margin: 16px 11px 7px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .navitem {
+        background: transparent;
+        border: 0;
+        width: 100%;
+        min-height: 39px;
+        box-shadow: none;
+        text-align: left;
+        position: relative;
+        border-radius: 8px;
+      }
+      .navitem.on {
+        background: var(--tint);
+        color: #065ac9;
+        font-weight: 600;
+      }
+      .navitem.on:before {
+        content: "";
+        position: absolute;
+        left: -9px;
+        width: 3px;
+        height: 30px;
+        background: var(--blue);
+        border-radius: 0 4px 4px 0;
+      }
+      .navitem small {
+        margin-left: auto;
+        color: inherit;
+      }
+      .dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 50%;
+        background: var(--dot);
+        margin: 0 5px;
+      }
+      .user {
+        margin-top: auto;
+        border-top: 1px solid var(--line);
+        padding: 15px 6px 2px;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        background: var(--tint);
+        color: #135ec3;
+        border-radius: 50%;
+        height: 31px;
+        width: 31px;
+        font-weight: 600;
+      }
+      #role {
+        border: 0;
+        box-shadow: none;
+        flex: 1;
+        padding: 0 5px;
+        background: transparent;
+      }
+      main {
+        padding: 25px 28px 17px;
+        min-width: 0;
+      }
+      .lede {
+        color: var(--muted);
+        margin-top: 3px;
+        font-size: 13px;
+      }
+      .tools {
+        margin: 20px 0 14px;
+        flex-wrap: wrap;
+      }
+      .search {
+        position: relative;
+        flex: 1;
+        min-width: 180px;
+        max-width: 320px;
+      }
+      .search svg {
+        position: absolute;
+        top: 11px;
+        left: 12px;
+        width: 17px;
+        color: var(--muted);
+      }
+      #search {
+        width: 100%;
+        min-height: 40px;
+        padding-left: 37px;
+      }
+      #clear {
+        border: 0;
+        background: none;
+        color: var(--blue);
+        box-shadow: none;
+        padding: 0 2px;
+        font-size: 13px;
+      }
+      .filters {
+        padding: 4px;
+        border-radius: 11px;
+        background: #eaeae6;
+        gap: 0;
+        margin-left: auto;
+      }
+      .filters button {
+        font-size: 13px;
+        box-shadow: none;
+        border: 0;
+        background: transparent;
+        color: #575858;
+        min-height: 32px;
+        border-radius: 7px;
+      }
+      .filters button.active {
+        background: white;
+        color: #181919;
+        box-shadow: 0 1px 4px #25242016;
+        font-weight: 600;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        box-shadow: 0 1px 2px #2322200a;
+        overflow: clip;
+      }
+      .action {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--line);
+        background: #f0f6ff;
+      }
+      .action strong {
+        font-size: 17px;
+        color: #155bbc;
+        margin-left: 4px;
+      }
+      #cancelOrders {
+        margin-left: auto;
+      }
+      .action:has(:disabled) {
+        background: white;
+        color: var(--muted);
+      }
+      .action:has(:disabled) strong {
+        color: inherit;
+      }
+      .danger:enabled {
+        background: var(--red);
+        border-color: var(--red);
+        color: white;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+        font-size: 13px;
+      }
+      td,
+      th {
+        height: 48px;
+        padding: 8px 9px;
+        border-bottom: 1px solid #efefec;
+        overflow-wrap: anywhere;
+      }
+      th {
+        height: 37px;
+        background: #fbfbfa;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      td:first-child,
+      th:first-child {
+        width: 44px;
+        padding-left: 18px;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+        padding-right: 20px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      td:nth-child(2) {
+        font-weight: 550;
+      }
+      td:nth-child(4),
+      td:nth-child(5) {
+        color: #56595a;
+      }
+      tr:hover {
+        background: #fafaf9;
+      }
+      tr:has(:checked) {
+        background: #f0f6ff;
+      }
+      input[type="checkbox"] {
+        margin: 0;
+        vertical-align: middle;
+        width: 16px;
+        height: 16px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #885000;
+        background: #fff3da;
+        padding: 3px 9px;
+        border-radius: 30px;
+        font-size: 12px;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .pill:before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .s1 {
+        background: #e6f0ff;
+        color: #105ec4;
+      }
+      .s2 {
+        background: #ddf7e8;
+        color: #12653b;
+      }
+      .s3 {
+        background: #efefed;
+        color: #626462;
+      }
+      .party {
+        display: none;
+      }
+      footer {
+        padding: 10px 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      footer button {
+        min-height: 30px;
+        padding: 0 11px;
+        border-radius: 7px;
+      }
+      #note {
+        margin: 13px 3px 0;
+        font-size: 13px;
+        color: #5d6165;
+        min-height: 21px;
+      }
+      #check {
+        margin-top: 8px;
+      }
+      dialog {
+        width: min(420px, 94vw);
+        color: inherit;
+        border: none;
+        border-radius: 18px;
+        box-shadow: 0 18px 60px #0003;
+        padding: 24px;
+        max-height: 90vh;
+      }
+      dialog::backdrop {
+        background: #15171d52;
+      }
+      dialog p {
+        color: #636365;
+        margin: 6px 0 17px;
+      }
+      #rows {
+        max-height: 36vh;
+        overflow: auto;
+      }
+      #rows .line {
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+      }
+      #warning {
+        color: #aa262b;
+        margin: 14px 0;
+      }
+      .right {
+        justify-content: flex-end;
+      }
+      #console {
+        width: 208px;
+        background: white;
+        box-shadow: 0 9px 24px #0001;
+        border-radius: 15px;
+        padding: 18px;
+        flex: none;
+      }
+      #console h2 {
+        font-size: 15px;
+      }
+      #console label {
+        display: block;
+        margin: 17px 0 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #console select,
+      #console button {
+        width: 100%;
+      }
+      #console button {
+        margin-top: 14px;
+      }
+      #console p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #console .primary {
+        background: var(--blue);
+        border: 0;
+        color: white;
+      }
+      .empty {
+        text-align: center !important;
+        height: 190px;
+        color: var(--muted);
+        white-space: normal !important;
+      }
+      @media (max-width: 1250px) {
+        body {
+          padding: 0;
+          background: var(--paper);
+          flex-direction: column;
+          justify-content: start;
+        }
+        .window {
+          width: 100%;
+          border: 0;
+          box-shadow: none;
+          border-radius: 0;
+          flex: none;
+        }
+        .layout {
+          min-height: calc(100vh - 41px);
+        }
+        #console {
+          width: min(420px, 94vw);
+          margin-bottom: 20px;
+        }
+      }
+      @media (max-width: 1030px) {
+        .layout {
+          display: block;
+          min-height: auto;
+        }
+        aside {
+          flex-direction: row;
+          align-items: center;
+          padding: 10px 14px;
+          border-bottom: 1px solid var(--line);
+        }
+        nav,
+        .caption,
+        .lights,
+        header {
+          display: none;
+        }
+        .brand,
+        .user {
+          margin: 0;
+        }
+        .user {
+          margin-left: auto;
+          border: 0;
+          padding: 0;
+        }
+        .avatar {
+          display: none;
+        }
+        main {
+          padding: 20px;
+        }
+        .tools {
+          gap: 10px;
+        }
+        .filters button {
+          padding: 0 10px;
+        }
+      }
+      @media (max-width: 740px) {
+        main {
+          padding: 18px 12px;
+        }
+        .brand {
+          font-size: 16px;
+        }
+        h1 {
+          font-size: 19px;
+        }
+        .tools {
+          margin: 14px 0 10px;
+        }
+        .search {
+          max-width: none;
+        }
+        .filters {
+          width: 100%;
+        }
+        .filters button {
+          flex: 1;
+          min-height: 38px;
+          padding: 0;
+          font-size: 12px;
+        }
+        .action,
+        footer {
+          padding: 10px;
+          gap: 7px;
+          flex-wrap: wrap;
+        }
+        .action strong {
+          font-size: 14px;
+        }
+        button,
+        select,
+        #search,
+        footer button {
+          min-height: 42px;
+        }
+        #sum,
+        footer {
+          font-size: 12px;
+        }
+        #search {
+          font-size: 16px;
+        }
+        th:nth-child(3),
+        td:nth-child(3),
+        th:nth-child(4),
+        td:nth-child(4),
+        th:nth-child(5),
+        td:nth-child(5) {
+          display: none;
+        }
+        .party {
+          display: block;
+          font-size: 11px;
+          font-weight: 400;
+          margin-top: 3px;
+        }
+        td,
+        th {
+          padding: 12px 3px;
+          font-size: 12px;
+        }
+        td:first-child,
+        th:first-child {
+          width: 33px;
+          padding-left: 10px;
+        }
+        td:last-child,
+        th:last-child {
+          padding-right: 9px;
+        }
+        .pill {
+          padding: 3px 5px;
+          font-size: 11px;
+        }
+        #count {
+          display: none;
+        }
+        #cancelOrders {
+          padding: 0 8px;
+        }
+        .action {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+        }
+        dialog {
+          padding: 18px;
+        }
+        .lede {
+          max-width: 25em;
+        }
+        input[type="checkbox"] {
+          width: 18px;
+          height: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <header><i class="lights" aria-hidden="true"></i>栈桥采购 · 订单管理</header>
+      <div class="layout">
+        <aside>
+          <div class="brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="m3 11 13-7 13 7-13 7zM3 17l13 7 13-7M3 23l13 7 13-7" stroke-width="3" /></svg
+            >栈桥采购
+          </div>
+          <nav aria-label="采购工作台">
+            <div class="caption">工作台</div>
+            <button class="navitem on" data-view="all">
+              <svg viewBox="0 0 24 24">
+                <rect x="5" y="5" width="14" height="16" rx="2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" fill="white" />
+                <path d="M9 11h6M9 15h4" /></svg
+              >全部订单<small id="nAll"></small>
+            </button>
+            <button class="navitem" data-view="unpaid">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 8h17v12H3V5l13-2v5" />
+                <path d="M20 12h-6v4h6" /></svg
+              >待付款<small id="nUnpaid"></small>
+            </button>
+            <button class="navitem" data-view="paid">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12 3 3 5-6" /></svg
+              >已付款<small id="nPaid"></small>
+            </button>
+            <div class="caption">常用供应商</div>
+            <div id="vendors"></div>
+          </nav>
+          <div class="line user">
+            <span class="avatar">林</span
+            ><select id="role" aria-label="当前角色">
+              <option>审批岗</option>
+              <option>采购岗</option>
+            </select>
+          </div>
+        </aside>
+        <main>
+          <div class="line">
+            <h1 id="title">订单管理</h1>
+            <button id="reset" class="line push">
+              <svg viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8 8 0 1 1 1 7" /></svg>重置样例
+            </button>
+          </div>
+          <p class="lede">查看采购进度，核对未付款订单后批量作废。</p>
+          <div class="tools">
+            <div class="search">
+              <svg viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="6.5" />
+                <path d="m15 15 5 5" /></svg
+              ><input type="search" id="search" placeholder="搜索单号或供应商" aria-label="搜索订单" />
+            </div>
+            <button id="clear" hidden>清空筛选</button>
+            <div class="filters" id="tabs" aria-label="订单状态"></div>
+          </div>
+          <section class="panel">
+            <div id="bar" class="action">
+              <div id="sum"></div>
+              <button class="danger" id="cancelOrders">批量作废</button>
+            </div>
+            <table aria-label="采购订单">
+              <thead>
+                <tr>
+                  <th><input id="all" type="checkbox" aria-label="全选本页可处理订单" /></th>
+                  <th>采购单号</th>
+                  <th>供应商</th>
+                  <th>下单日期</th>
+                  <th>付款情况</th>
+                  <th>状态</th>
+                  <th>订单金额</th>
+                </tr>
+              </thead>
+              <tbody id="list"></tbody>
+            </table>
+            <footer>
+              <span id="count"></span><span class="push" id="page"></span
+              ><button id="prev">上一页</button><button id="next">下一页</button>
+            </footer>
+          </section>
+          <p role="status" id="note"></p>
+          <button id="check" hidden>核对订单状态</button>
+        </main>
+      </div>
+    </div>
+    <section id="console" hidden aria-label="原型控制台">
+      <h2 class="line">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 7h6m4 0h6M4 17h10m4 0h2" />
+          <circle cx="12" cy="7" r="2" />
+          <circle cx="16" cy="17" r="2" /></svg
+        >原型控制台
+      </h2>
+      <label for="preset">模拟提交结果</label
+      ><select id="preset">
+        <option value="">全部成功</option>
+        <option value="partial">部分失败</option>
+        <option value="failure">全部失败</option>
+        <option value="timeout">超时未知</option>
+      </select>
+      <label for="state">列表状态</label
+      ><select id="state">
+        <option value="">正常</option>
+        <option value="loading">加载中</option>
+        <option value="empty">首次为空</option>
+        <option value="error">加载失败</option>
+      </select>
+      <button class="primary" id="apply">重新演示</button><button id="hide">收起控制台</button>
+      <p>仅使用模拟数据，不会发起真实付款。按 Alt + P 切换控制台。</p>
+    </section>
+    <dialog id="modal" aria-labelledby="heading">
+      <h2 id="heading">确认作废订单？</h2>
+      <p id="impact">作废后无法恢复，请核对以下采购单。</p>
+      <div id="rows"></div>
+      <div role="alert" id="warning"></div>
+      <div class="line right">
+        <button autofocus id="cancel">取消</button><button id="submit" class="danger">确认作废</button>
+      </div>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        fmt = (n) => "¥" + (n / 100).toFixed(2),
+        states = ["待审批", "处理中", "已完成", "已作废"],
+        cfg = new URLSearchParams(location.search);
+      const seed = [
+        ["青禾纸品", 12830, 0],
+        ["松林文具", 7170, 1],
+        ["明川印务", 84000, 2],
+        ["野岸设计", 32100, 0],
+        ["松林文具", 156000, 2],
+        ["明川印务", 62000, 1],
+        ["青禾纸品", 121000, 3],
+        ["知行家居", 78900, 0],
+        ["千岛包装", 22050, 1],
+        ["青禾纸品", 68100, 2],
+        ["野岸设计", 28500, 0],
+        ["千岛包装", 148900, 3],
+      ];
+      let revision = 0,
+        orders,
+        selected = new Set(),
+        filter = -1,
+        page = 0,
+        batch = [],
+        pending = false,
+        unknown = false,
+        scenario;
+      const can = (o) => o.s < 2 && !o.paid && !o.unknown && $("role").selectedIndex === 0;
+      const total = (items) => fmt(items.reduce((n, o) => n + o.amount, 0));
+      const pageSize = 8,
+        views = { all: "订单管理", paid: "已付款", unpaid: "待付款" };
+      let view = "all",
+        initial = "",
+        previous,
+        scrollBefore;
+      const vendors = ["青禾纸品", "松林文具", "明川印务", "野岸设计"];
+      $("vendors").innerHTML = vendors
+        .map(
+          (name, i) =>
+            '<button class="navitem" data-view="' +
+            name +
+            '"><i class="dot" style="--dot:' +
+            ["#4b8cfa", "#ff9c32", "#30ab78", "#a989df"][i] +
+            '"></i>' +
+            name +
+            "</button>",
+        )
+        .join("");
+      const unpaid = (o) => !o.paid && o.s < 2;
+      function draw() {
+        const source = initial ? [] : orders;
+        document.querySelector(".lede").textContent = $("role").selectedIndex
+          ? "查看采购进度与付款情况。"
+          : "查看采购进度，核对未付款订单后批量作废。";
+        $("title").textContent = views[view] || view;
+        $("nAll").textContent = source.length;
+        $("nPaid").textContent = source.filter((o) => o.paid).length;
+        $("nUnpaid").textContent = source.filter(unpaid).length;
+        for (const b of document.querySelectorAll("[data-view]")) {
+          b.classList.toggle("on", view === b.dataset.view);
+          b.setAttribute("aria-pressed", view === b.dataset.view);
+        }
+        const query = $("search").value.trim().toLowerCase();
+        $("clear").hidden = !(query || filter >= 0 || view !== "all");
+        const shown = source.filter(
+          (o) =>
+            (view === "all" ||
+              (view === "paid" ? o.paid : view === "unpaid" ? unpaid(o) : o.name === view)) &&
+            (filter < 0 || o.s === filter) &&
+            (o.id + o.name).toLowerCase().includes(query),
+        );
+        const pages = Math.max(1, Math.ceil(shown.length / pageSize));
+        page = Math.min(page, pages - 1);
+        const visible = shown.slice(page * pageSize, (page + 1) * pageSize),
+          allowed = visible.filter(can);
+        $("tabs").innerHTML = ["全部", ...states]
+          .map(
+            (v, i) =>
+              '<button aria-pressed="' +
+              (filter === i - 1) +
+              '" class="' +
+              (filter === i - 1 ? "active" : "") +
+              '" data-filter="' +
+              (i - 1) +
+              '">' +
+              v +
+              "</button>",
+          )
+          .join("");
+        $("count").textContent = "共 " + shown.length + " 笔";
+        const empty =
+          {
+            loading: "正在加载订单…",
+            empty: "尚无采购单，创建订单后将在这里显示。",
+            error: "订单加载失败。",
+          }[initial] || "没有匹配订单，试试清空筛选";
+        $("list").innerHTML =
+          visible
+            .map((o) => {
+              const paid = o.paid ? "已付款" : "未付款";
+              const reason = can(o)
+                ? ""
+                : o.unknown
+                  ? "请先核对订单状态"
+                  : o.paid
+                    ? "已付款，请先退款"
+                    : o.s === 3
+                      ? "已作废"
+                      : "仅审批岗可作废";
+              return (
+                '<tr><td><input type="checkbox" aria-label="选择 ' +
+                o.id +
+                " " +
+                reason +
+                '" data-id="' +
+                o.i +
+                '" ' +
+                (can(o) ? "" : "disabled ") +
+                (selected.has(o) ? "checked" : "") +
+                "></td><td>" +
+                o.id +
+                '<small class="party">' +
+                o.name +
+                " · " +
+                paid +
+                "</small></td><td>" +
+                o.name +
+                "</td><td>" +
+                o.date +
+                "</td><td>" +
+                paid +
+                '</td><td><span class="pill s' +
+                o.s +
+                '">' +
+                (o.unknown ? "结果未知" : states[o.s]) +
+                "</span></td><td>" +
+                fmt(o.amount) +
+                "</td></tr>"
+              );
+            })
+            .join("") ||
+          '<tr><td class="empty" colspan="7">' +
+            empty +
+            (initial === "error" ? ' <button id="retry">重试</button>' : "") +
+            "</td></tr>";
+        if ($("retry"))
+          $("retry").onclick = () => {
+            initial = "";
+            draw();
+            $("search").focus();
+          };
+        $("all").disabled = !allowed.length;
+        $("all").checked = allowed.length > 0 && allowed.every((o) => selected.has(o));
+        $("all").indeterminate = !$("all").checked && allowed.some((o) => selected.has(o));
+        $("all").onchange = () => {
+          allowed.forEach((o) => ($("all").checked ? selected.add(o) : selected.delete(o)));
+          draw();
+        };
+        $("check").hidden = $("role").selectedIndex !== 0 || !orders.some((o) => o.unknown);
+        $("bar").hidden = $("role").selectedIndex !== 0;
+        $("bar").style.display = $("bar").hidden ? "none" : "flex";
+        $("sum").innerHTML =
+          "已选 " + selected.size + " 笔　合计 <strong>" + total([...selected]) + "</strong>";
+        $("cancelOrders").disabled = !selected.size;
+        $("page").textContent = "第 " + (page + 1) + " / " + pages + " 页";
+        $("prev").disabled = !page;
+        $("next").disabled = (page + 1) * pageSize >= shown.length;
+      }
+      function reset() {
+        revision++;
+        pending = $("cancel").disabled = $("submit").disabled = false;
+        batch = [];
+        $("modal").close();
+        $("warning").textContent = "";
+        $("rows").replaceChildren();
+        view = "all";
+        initial = $("state").value;
+        orders = seed.map(([name, amount, s], i) => ({
+          name,
+          amount,
+          s,
+          i,
+          paid: s === 2,
+          id: "PO-202612-" + (1058 - i),
+          date: "12 月 " + (14 - i) + " 日",
+        }));
+        unknown = false;
+        $("check").hidden = true;
+        page = 0;
+        filter = -1;
+        selected.clear();
+        $("role").selectedIndex = 0;
+        $("search").value = "";
+        scenario = $("preset").value;
+        $("note").textContent = "已付款订单需要先退款。切换页面或筛选将清空选择。";
+        draw();
+      }
+      document.querySelector("nav").onclick = (e) => {
+        const b = e.target.closest("[data-view]");
+        if (!b) return;
+        view = b.dataset.view;
+        filter = -1;
+        $("search").value = "";
+        navigate(0);
+      };
+      function navigate(n) {
+        page = n;
+        selected.clear();
+        draw();
+      }
+      $("list").onchange = (e) => {
+        const o = orders[e.target.dataset.id];
+        if (can(o)) {
+          e.target.checked ? selected.add(o) : selected.delete(o);
+          draw();
+          $("list")
+            .querySelector('[data-id="' + o.i + '"]')
+            .focus();
+        }
+      };
+      $("tabs").onclick = (e) => {
+        if (e.target.dataset.filter) {
+          filter = +e.target.dataset.filter;
+          navigate(0);
+          $("tabs").querySelector(".active").focus();
+        }
+      };
+      $("clear").onclick = () => {
+        view = "all";
+        filter = -1;
+        $("search").value = "";
+        navigate(0);
+      };
+      $("prev").onclick = () => navigate(page - 1);
+      $("next").onclick = () => navigate(page + 1);
+      $("role").onchange = () => {
+        revision++;
+        if (pending) {
+          batch.forEach((o) => (o.unknown = true));
+          $("check").hidden = false;
+        }
+        pending = $("cancel").disabled = $("submit").disabled = false;
+        $("modal").close();
+        batch = [];
+        $("rows").replaceChildren();
+        $("warning").textContent = "";
+        view = "all";
+        $("note").textContent = $("role").selectedIndex
+          ? "采购岗仅可查看订单。"
+          : "已付款订单需要先退款。";
+        $("search").value = "";
+        filter = -1;
+        navigate(0);
+      };
+      $("search").oninput = () => navigate(0);
+      $("reset").onclick = reset;
+      function review(error = "") {
+        $("rows").innerHTML =
+          batch
+            .map((o) => '<div class="line"><span>' + o.id + "</span><b>" + fmt(o.amount) + "</b></div>")
+            .join("") +
+          '<div class="line">共 ' +
+          batch.length +
+          " 笔<b>" +
+          total(batch) +
+          "</b></div>";
+        $("heading").textContent = error ? batch.length + " 笔作废失败" : "确认作废订单？";
+        $("impact").textContent = error
+          ? $("note").textContent + "下列订单状态未变，可重试。"
+          : "作废后无法恢复，请核对以下采购单。";
+        $("warning").textContent = error;
+        $("submit").textContent = error ? "重试失败项" : "确认作废";
+      }
+      $("cancelOrders").onclick = () => {
+        batch = [...selected].filter(can);
+        if (!batch.length) return;
+        review();
+        $("modal").showModal();
+        $("cancel").focus();
+      };
+      $("cancel").onclick = () => $("modal").close();
+      $("modal").oncancel = (e) => {
+        if (pending) e.preventDefault();
+      };
+      $("modal").onclose = () => {
+        if (selected.size) $("cancelOrders").focus();
+        else $("search").focus();
+      };
+      $("submit").onclick = async () => {
+        if (!$("modal").open || pending || !batch.length || !batch.every(can)) return;
+        const token = revision;
+        pending = $("cancel").disabled = $("submit").disabled = true;
+        $("warning").textContent = "正在处理…";
+        await new Promise((r) => setTimeout(r, scenario === "timeout" ? 10100 : 350));
+        if (token !== revision) return;
+        const failed = batch.filter(
+          (o, i) => scenario === "failure" || (scenario === "partial" && i === batch.length - 1),
+        );
+        unknown = scenario === "timeout";
+        $("check").hidden = !unknown;
+        batch.forEach((o) => {
+          if (unknown) o.unknown = true;
+          else if (!failed.includes(o)) o.s = 3;
+          if (!failed.includes(o)) selected.delete(o);
+        });
+        $("note").textContent = unknown
+          ? "已超过 10 秒，结果未知。请核对订单，不要重复提交。"
+          : "已作废 " + (batch.length - failed.length) + " 笔。";
+        pending = $("cancel").disabled = $("submit").disabled = false;
+        scenario = "";
+        draw();
+        if (failed.length) {
+          batch = failed;
+          review("状态同步失败。重试时只提交以上订单。");
+        } else $("modal").close();
+      };
+      $("check").onclick = () => {
+        if ($("role").selectedIndex !== 0) return;
+        const waiting = orders.filter((o) => o.unknown);
+        if (!waiting.length) return;
+        for (const o of waiting) {
+          o.unknown = false;
+          o.s = 3;
+        }
+        unknown = false;
+        $("check").hidden = true;
+        $("note").textContent = "已核对 " + waiting.length + " 笔，已作废。";
+        draw();
+        $("search").focus();
+      };
+      function toggleConsole() {
+        if ($("modal").open) return;
+        const panel = $("console");
+        if (panel.hidden) {
+          previous = document.activeElement;
+          scrollBefore = scrollY;
+          panel.hidden = false;
+          $("preset").focus({ preventScroll: true });
+          if (innerWidth <= 1250) panel.scrollIntoView();
+        } else {
+          panel.hidden = true;
+          (previous?.isConnected && previous !== document.body ? previous : $("search")).focus({
+            preventScroll: true,
+          });
+          if (scrollBefore != null) scrollTo(0, scrollBefore);
+        }
+      }
+      $("hide").onclick = toggleConsole;
+      $("apply").onclick = reset;
+      document.addEventListener("keydown", (e) => {
+        if (!e.repeat && e.altKey && e.code === "KeyP") {
+          e.preventDefault();
+          toggleConsole();
+        }
+      });
+      $("console").hidden = cfg.get("review") !== "1";
+      $("preset").value = cfg.get("case") || "";
+      $("state").value = cfg.get("state") || "";
+      if (
+        $("preset").selectedIndex < 0 ||
+        $("state").selectedIndex < 0 ||
+        cfg.has("role") ||
+        cfg.has("version")
+      ) {
+        document.body.replaceChildren(document.createTextNode("场景不可用，请核对入口。"));
+      } else reset();
+    </script>
+  </body>
+</html>
