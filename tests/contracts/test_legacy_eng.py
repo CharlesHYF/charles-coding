@@ -609,3 +609,160 @@ class DiagramExport(unittest.TestCase):
                     self.assertRaises(ValueError),
                 ):
                     self.render(dict(self.graph, edges=[edge]), style)
+
+    def test_mermaid_text_and_palette(self) -> None:
+        """
+        Mermaid 默认带配色与换行宽度，节点换行转为 br，超长标签拒绝
+        """
+        self.graph["nodes"]["check"] = "核对状态\n核对合计"
+        themed = self.render(self.graph, "mermaid").splitlines()
+        self.assertTrue(themed[0].startswith("%%{init: "))
+        self.assertIn('"wrappingWidth": 200', themed[0])
+        self.assertEqual(themed[1], "flowchart TB")
+        self.assertIn('  n_check["核对状态<br>核对合计"]', themed)
+        plain = self.render(self.graph, "mermaid", False).splitlines()
+        self.assertEqual(plain[0], "flowchart TB")
+        drawio = self.render(self.graph, "drawio")
+        self.assertIn("fillColor=#F8FAFC", drawio)
+        self.assertNotIn("fillColor", self.render(self.graph, "drawio", False))
+        long_node = dict(
+            self.graph, nodes=self.graph["nodes"] | {"order": "下" * 13}
+        )
+        long_edge = dict(self.graph, edges=[["order", "check", "提" * 9]])
+        for graph in (long_node, long_edge):
+            with self.subTest(graph=graph), self.assertRaises(ValueError):
+                self.render(graph, "mermaid")
+        self.assertIn("下" * 13, self.render(long_node, "ascii"))
+
+
+class LayoutCheck(unittest.TestCase):
+    """
+    验证 Mermaid 版式检查的几何判定和缺依赖时的结论
+    """
+
+    def setUp(self) -> None:
+        self.script = ROOT / "skills/charles-graph/scripts/shared/graph/layout.cjs"
+
+    def inspect(self, data: dict[str, Any], source: str) -> list[dict[str, Any]]:
+        """
+        调用分发后的检查脚本判定一份几何数据
+        """
+        code = (
+            "const m = require(process.argv[1]);"
+            "const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+            "process.stdout.write(JSON.stringify(m.inspect(input.data, input.source)));"
+        )
+        process = subprocess.run(
+            ["node", "-e", code, str(self.script)],
+            input=json.dumps({"data": data, "source": source}),
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        )
+        return json.loads(process.stdout)
+
+    def test_geometry_problems(self) -> None:
+        """
+        折弯、箭头落在菱形侧边、穿节点、标签偏离与压线、出界回连和自动换行各被识别
+        """
+
+        def box(x: float, y: float, w: float, h: float) -> dict[str, float]:
+            return {"x": x, "y": y, "w": w, "h": h}
+
+        def line(*points: tuple[float, float]) -> list[dict[str, float]]:
+            result = []
+            for x, y in points:
+                result.append({"x": x, "y": y})
+            return result
+
+        def node(name: str, frame: dict[str, float], diamond: bool = False) -> dict:
+            return {
+                "id": name,
+                "diamond": diamond,
+                "box": frame,
+                "lines": 1,
+                "breaks": 0,
+            }
+
+        nodes = [
+            node("A", box(0, 0, 100, 40)) | {"lines": 3},
+            node("B", box(0, 200, 100, 40)),
+            node("C", box(200, 100, 80, 80), True),
+            node("D", box(120, 180, 40, 40)),
+        ]
+        jog = line((50, 40), (50, 100), (54, 100), (54, 200))
+        side = line((100, 20), (220, 20), (220, 115))
+        cross = line((100, 210), (240, 210), (240, 180))
+        back = line((240, 100), (240, -30), (50, -30), (50, 0))
+        edges = []
+        for name, points in (
+            ("L_A_B_0", jog),
+            ("L_A_C_0", side),
+            ("L_B_C_0", cross),
+            ("L_C_A_0", back),
+        ):
+            edges.append({"id": name, "route": points, "samples": points})
+        data = {
+            "nodes": nodes,
+            "edges": edges,
+            "labels": [
+                {"id": "L_A_C_0", "box": box(400, 400, 40, 20), "text": "远处"},
+                {"id": "L_B_C_0", "box": box(140, 195, 30, 20), "text": "压线"},
+            ],
+            "clusters": [{"id": "S", "box": box(-10, -10, 130, 60)}],
+        }
+        found = set()
+        for problem in self.inspect(data, "flowchart TB\n"):
+            edge = problem.get("edge", {})
+            found.add(
+                (problem["level"], problem["check"], edge.get("from"), edge.get("to"))
+            )
+        self.assertLessEqual(
+            {
+                ("失败", "折弯", "A", "B"),
+                ("失败", "箭头", "A", "C"),
+                ("失败", "标签偏离", "A", "C"),
+                ("失败", "穿节点", "B", "C"),
+                ("失败", "标签压线", "B", "C"),
+                ("失败", "出界回连", "C", "A"),
+                ("警告", "自动换行", None, None),
+            },
+            found,
+        )
+        direct = line((50, 40), (50, 200))
+        straight = {
+            "nodes": [node("A", box(0, 0, 100, 40)), node("B", box(0, 200, 100, 40))],
+            "edges": [{"id": "L_A_B_0", "route": direct, "samples": direct}],
+            "labels": [],
+            "clusters": [],
+        }
+        self.assertEqual(self.inspect(straight, "flowchart TB\n"), [])
+
+    def test_missing_renderer(self) -> None:
+        """
+        找不到 Mermaid 时输出未验证和缺失项，退出码为 2
+        """
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "graph.mmd"
+            source.write_text("flowchart TB\n  A --> B\n")
+            env = dict(os.environ)
+            env.pop("MERMAID_JS", None)
+            missing = str(Path(work) / "none.js")
+            process = subprocess.run(
+                ["node", str(self.script), str(source), "--mermaid", missing],
+                cwd=work,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=30,
+            )
+            self.assertEqual(process.returncode, 2)
+            result = json.loads(process.stdout)
+            self.assertEqual(result["result"], "未验证")
+            self.assertTrue(result["missing"][0].startswith("mermaid.min.js"))
+            names = []
+            for path in Path(work).iterdir():
+                names.append(path.name)
+            self.assertEqual(names, ["graph.mmd"])

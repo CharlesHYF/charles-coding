@@ -1,14 +1,77 @@
 """从一份节点及有向边清单生成可编辑的流程图。
 创建日期：2026-12-14
-修改日期：2026-12-14
+修改日期：2026-12-15
 """
 
 import argparse
 import hashlib
 import json
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+EDGE_LABEL_WIDTH = 16
+NODE_LINE_WIDTH = 24
+PALETTE = {
+    "node": "#F8FAFC",
+    "border": "#CBD5E1",
+    "text": "#0F172A",
+    "line": "#64748B",
+    "cluster": "#F1F5F9",
+    "clusterBorder": "#E2E8F0",
+    "label": "#FFFFFF",
+}
+FONT_STACK = "-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+MERMAID_INIT = (
+    "%%{init: "
+    + json.dumps(
+        {
+            "theme": "base",
+            "themeVariables": {
+                "fontFamily": FONT_STACK,
+                "fontSize": "14px",
+                "primaryColor": PALETTE["node"],
+                "primaryBorderColor": PALETTE["border"],
+                "primaryTextColor": PALETTE["text"],
+                "lineColor": PALETTE["line"],
+                "clusterBkg": PALETTE["cluster"],
+                "clusterBorder": PALETTE["clusterBorder"],
+                "edgeLabelBackground": PALETTE["label"],
+                "tertiaryColor": PALETTE["label"],
+            },
+            "flowchart": {"wrappingWidth": 200},
+        },
+        ensure_ascii=False,
+    )
+    + "}%%"
+)
+
+
+def display_width(text: str) -> int:
+    """按显示列宽计算长度，中文等宽字符占两列。"""
+    width = 0
+    for char in text:
+        if unicodedata.east_asian_width(char) in ("W", "F"):
+            width += 2
+        else:
+            width += 1
+    return width
+
+
+def check_mermaid_text(nodes: dict, edges: list) -> None:
+    """检查 Mermaid 标签长度，节点每行和边标签超长时报错。"""
+    for key, title in nodes.items():
+        for line in title.split("\n"):
+            if display_width(line) > NODE_LINE_WIDTH:
+                raise ValueError(
+                    f"节点 {key} 的一行超过 12 个汉字，请用换行拆分：{line}"
+                )
+    for start, end, label in edges:
+        if display_width(label) > EDGE_LABEL_WIDTH:
+            raise ValueError(
+                f"{start} 到 {end} 的边标签超过 8 个汉字，请把说明写进节点：{label}"
+            )
 
 
 def compare(doc, baseline):
@@ -64,7 +127,7 @@ def fences(text, expected):
     return [line for line, _ in found]
 
 
-def render(doc, style):
+def render(doc, style, themed=True):
     nodes = doc["nodes"]
     edges = doc["edges"]
     if (
@@ -77,8 +140,13 @@ def render(doc, style):
         raise ValueError("关系缺项")
     if any(
         not isinstance(label, str) or re.search(r"[\x00-\x1f]", label)
-        for label in [*nodes.values(), *(e[2] for e in edges)]
-    ) or any(not title.strip() for title in nodes.values()):
+        for label in [*(e[2] for e in edges)]
+    ) or any(
+        not isinstance(title, str)
+        or re.search(r"[\x00-\x09\x0b-\x1f]", title)
+        or not title.strip()
+        for title in nodes.values()
+    ):
         raise ValueError("标签无效")
     if len(set(map(tuple, edges))) != len(edges):
         raise ValueError("关系重复")
@@ -88,7 +156,7 @@ def render(doc, style):
         raise ValueError("存在悬空边")
     if style == "ascii":
         return "\n".join(
-            [f"[{k}] {v}" for k, v in nodes.items()]
+            [f"[{k}] {' / '.join(v.split(chr(10)))}" for k, v in nodes.items()]
             + [f"[{a}] -- {label} --> [{b}]" for a, b, label in edges]
         )
     if style == "mermaid":
@@ -98,14 +166,33 @@ def render(doc, style):
                 raise ValueError("标签含特殊字符，请简化")
             return text.replace('"', "#quot;")
 
-        return "flowchart TB\n" + "\n".join(
-            [f'  n_{k}["{quote(v)}"]' for k, v in nodes.items()]
+        check_mermaid_text(nodes, edges)
+        header = MERMAID_INIT + "\n" if themed else ""
+        lines = []
+        for key, title in nodes.items():
+            parts = []
+            for part in title.split("\n"):
+                parts.append(quote(part))
+            lines.append(f'  n_{key}["{"<br>".join(parts)}"]')
+        return header + "flowchart TB\n" + "\n".join(
+            lines
             + [
                 f'  n_{a} -->|"{quote(label)}"| n_{b}'
                 if label
                 else f"  n_{a} --> n_{b}"
                 for a, b, label in edges
             ]
+        )
+    node_style = "rounded=1;whiteSpace=wrap;"
+    edge_style = "edgeStyle=orthogonalEdgeStyle;endArrow=block;"
+    if themed:
+        node_style += (
+            f"fillColor={PALETTE['node']};strokeColor={PALETTE['border']};"
+            f"fontColor={PALETTE['text']};"
+        )
+        edge_style += (
+            f"strokeColor={PALETTE['line']};fontColor={PALETTE['text']};"
+            f"labelBackgroundColor={PALETTE['label']};"
         )
     doc = ET.Element("mxfile")
     root = ET.SubElement(
@@ -122,7 +209,7 @@ def render(doc, style):
             value=title,
             vertex="1",
             parent="1",
-            style="rounded=1;whiteSpace=wrap;fillColor=#EDF5FF;strokeColor=#3762A6;",
+            style=node_style,
         )
         ET.SubElement(
             node,
@@ -145,7 +232,7 @@ def render(doc, style):
             value=label,
             parent="1",
             edge="1",
-            style="edgeStyle=orthogonalEdgeStyle;endArrow=block;",
+            style=edge_style,
         )
         ET.SubElement(edge, "mxGeometry", {"as": "geometry", "relative": "1"})
     return ET.tostring(doc, encoding="unicode")
@@ -157,6 +244,7 @@ if __name__ == "__main__":
     cli.add_argument("style", choices=["mermaid", "ascii", "drawio"])
     cli.add_argument("--compare", type=Path)
     cli.add_argument("--markdown", type=Path)
+    cli.add_argument("--plain", action="store_true", help="不带默认配色，沿用项目图例")
     args = cli.parse_args()
     graph = json.loads(args.file.read_text())
     if args.markdown:
@@ -167,7 +255,7 @@ if __name__ == "__main__":
                 fences(
                     args.markdown.read_text(),
                     [
-                        render(g, "mermaid")
+                        render(g, "mermaid", not args.plain)
                         for g in (graph if isinstance(graph, list) else [graph])
                     ],
                 )
@@ -180,4 +268,4 @@ if __name__ == "__main__":
             )
         )
     else:
-        print(render(graph, args.style))
+        print(render(graph, args.style, not args.plain))

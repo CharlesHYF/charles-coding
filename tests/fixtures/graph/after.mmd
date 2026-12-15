@@ -1,0 +1,25 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif", "fontSize": "14px", "primaryColor": "#F8FAFC", "primaryBorderColor": "#CBD5E1", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "clusterBkg": "#F1F5F9", "clusterBorder": "#E2E8F0", "edgeLabelBackground": "#FFFFFF", "tertiaryColor": "#FFFFFF"}, "flowchart": {"wrappingWidth": 200}}}%%
+flowchart TB
+  P["展示 P1-P5 卖点"] --> A
+  subgraph S["对话对齐(可反复多轮)"]
+    A["AI 判断用户意见<br>属于哪一类"]
+    A -->|质疑某条卖点| B["AI 分析异议<br>给出依据<br>该换就换<br>不换写明理由"]
+    A -->|质疑竞品| C["AI 复核竞品依据<br>外观或功能不够接近<br>就替换, 补抓新竞品"]
+    A -->|提出新卖点| D{"AI 判断<br>合理?"}
+    D -->|否| H["[必须人工]<br>用户补充依据<br>没有依据不采纳"]
+    H -->|带依据重新判断| D2{"AI 复判<br>合理?"}
+    D2 -->|否| X["放弃这条"]
+    B --> E["更新结果<br>重新梳理 P1-P5<br>或写明保持原样的理由"]
+    C --> E
+    D -->|是| E
+    D2 -->|是| E
+  end
+  E --> R["更新后再展示<br>进入下一轮"]
+  classDef decision fill:#FFFBEB,stroke:#F59E0B,color:#78350F
+  classDef manual fill:#4F46E5,stroke:#4338CA,color:#FFFFFF
+  classDef done fill:#ECFDF5,stroke:#10B981,color:#064E3B
+  classDef stop fill:#FEF2F2,stroke:#F87171,color:#7F1D1D
+  class D,D2 decision
+  class H manual
+  class E,R done
+  class X stop
