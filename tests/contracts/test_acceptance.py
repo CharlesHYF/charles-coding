@@ -25,9 +25,9 @@ class Acceptance(unittest.TestCase):
 
     def test_all_clauses(self):
         result = report(ROOT)
-        self.assertEqual(result["requirements"], 946)
+        self.assertEqual(result["requirements"], 952)
         self.assertGreaterEqual(result["withHistory"], 88)
-        self.assertEqual(result["withHistory"] + len(result["missingHistory"]), 946)
+        self.assertEqual(result["withHistory"] + len(result["missingHistory"]), 952)
         self.assertIn("T06", result["items"])
         self.assertEqual(result["behaviorCases"], 17)
         self.assertIsNone(result["replay"])

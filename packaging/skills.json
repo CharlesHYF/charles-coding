@@ -159,6 +159,14 @@
         {
           "owner": "SKILL.md",
           "targets": [
+            "scripts/shared/graph/layout.cjs"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
             "scripts/shared/graph/render.py"
           ],
           "scene": "graph",
@@ -306,6 +314,14 @@
         {
           "owner": "SKILL.md",
           "targets": [
+            "scripts/shared/graph/layout.cjs"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
             "scripts/shared/graph/render.py"
           ],
           "scene": "graph",
@@ -434,6 +450,14 @@
         "exceptions": []
       },
       "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/graph/layout.cjs"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
         {
           "owner": "SKILL.md",
           "targets": [
@@ -816,6 +840,14 @@
         {
           "owner": "SKILL.md",
           "targets": [
+            "scripts/shared/graph/layout.cjs"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
             "scripts/shared/graph/render.py"
           ],
           "scene": "graph",
@@ -985,7 +1017,8 @@
       ],
       "capabilities": [
         "markdown",
-        "python"
+        "python",
+        "node"
       ],
       "evidenceRef": "M7",
       "private": {
@@ -996,6 +1029,14 @@
         "exceptions": []
       },
       "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "scripts/shared/graph/layout.cjs"
+          ],
+          "scene": "graph",
+          "check": "M7"
+        },
         {
           "owner": "SKILL.md",
           "targets": [
@@ -1503,6 +1544,7 @@
         "graph-03-md",
         "graph-04-md",
         "graph-guide-md",
+        "graph-layout-cjs",
         "graph-render-py",
         "graph-usage-md"
       ],
@@ -2182,6 +2224,18 @@
       "source": "standards/graph/guide.md",
       "kind": "规则",
       "path": "graph/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "graph-layout-cjs",
+      "source": "standards/graph/layout.cjs",
+      "kind": "脚本",
+      "path": "graph/layout.cjs",
       "license": "own",
       "audience": "通用",
       "executable": false,

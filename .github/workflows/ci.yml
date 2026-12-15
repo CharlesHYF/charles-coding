@@ -37,7 +37,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          afbc6f0d6f5994effe425f07378d2114ac2abb177e3e96b2e506982e22ee1971  tools/verify.py
+          f77e5401a1a713681caa4a009ea6881cd7ab1e4121fed3faad8837e0b003d509  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
           5148bb78ac080dd30192303319d90e2e449f500dd78d6847edfe41b5619a8015  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
@@ -93,9 +93,9 @@ jobs:
           test -z "$(find "$HOME" -name SKILL.md -print -quit)"
 
   browser:
-    name: 离线原型和阅读页
+    name: 离线原型、阅读页和图形版式
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
         with:
@@ -108,6 +108,9 @@ jobs:
       - run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
         working-directory: tests/browser
       - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/check.cjs "$RUNNER_TEMP"
+      - name: 准备中文字体
+        run: fc-list :lang=zh | grep -q . || { sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk; }
+      - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/layout.cjs "$RUNNER_TEMP"
 
   lint:
     name: 16 栈脚手架与钩子

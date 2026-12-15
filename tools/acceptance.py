@@ -15,11 +15,12 @@ from .resources.resolve import NAMES
 from .sync import aliases
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = "83ce1e922b17d3649de585827ecc76d22704176ffcffd662c14d59b8774462c8"
+BASELINE = "184e5e3850aee223a7a5dd46b53871d74ebd6c229fd212ead7b1e3d34bbb1657"
 SPECIAL = {
     "charles-prd-reader": "charles-prd-new",
     "charles-prototype-ui": "charles-prototype",
     "charles-prototype-consumer": "charles-prototype",
+    "charles-graph-layout": "charles-graph",
 }
 COMMON = {
     "toolkit": "standards/common",
