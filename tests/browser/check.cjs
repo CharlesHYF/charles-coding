@@ -40,6 +40,11 @@ async function check(browser, width) {
     if (!scene) await p.screenshot({ path: path.join(dir, name + width + ".png") });
   }
   const focus = async (id) => assert.equal(await p.evaluate(() => document.activeElement.id), id);
+  const isDocked = width >= 1200;
+  async function setConsole(isOpen) {
+    const now = (await p.getAttribute("#consoleToggle", "aria-expanded")) === "true";
+    if (now !== isOpen) await click("consoleToggle");
+  }
   async function pick() {
     await p.click('[data-id="0"]');
     await p.click('[data-id="1"]');
@@ -48,7 +53,8 @@ async function check(browser, width) {
     await focus("cancel");
   }
   await open("orders");
-  assert(await p.isHidden("#console"));
+  assert(await p.isVisible("#console"));
+  assert.equal(await p.getAttribute("#consoleToggle", "aria-expanded"), String(isDocked));
   if (width >= 1360) {
     assert.equal(await p.locator("#list tr").count(), 8);
     assert(
@@ -70,8 +76,9 @@ async function check(browser, width) {
     .evaluate((row) => row.getBoundingClientRect().top + scrollY);
   await p.press('[data-id="0"]', "Space");
   await p.keyboard.press("Alt+p");
-  await focus("preset");
-  await click("hide");
+  assert.equal(await p.getAttribute("#consoleToggle", "aria-expanded"), String(!isDocked));
+  assert.equal(await p.locator("#list :checked:focus").count(), 1);
+  await p.keyboard.press("Alt+p");
   assert.equal(await p.locator("#list :checked:focus").count(), 1);
   assert.equal(
     await p
@@ -86,19 +93,18 @@ async function check(browser, width) {
   await p.fill("#search", "no-match");
   assert.match(await text("list"), /清空筛选/);
   await click("clear");
-  await p.keyboard.press("Alt+p");
+  await setConsole(true);
   for (const [state, expected] of [
     ["loading", /正在加载/],
     ["empty", /尚无采购单/],
     ["error", /加载失败/],
   ]) {
-    await p.selectOption("#state", state);
-    await click("apply");
+    await p.click('[data-state="' + state + '"]');
     assert.match(await text("list"), expected);
     assert(await p.isDisabled("#cancelOrders"));
   }
+  await setConsole(isDocked);
   await click("retry");
-  await click("hide");
   await pick();
   await p.keyboard.press("Escape");
   await p.waitForSelector("#modal", { state: "hidden" });
@@ -108,11 +114,14 @@ async function check(browser, width) {
   await click("submit");
   await p.waitForSelector("#modal", { state: "hidden" });
   assert.match(await text("note"), /已作废 2/);
-  await p.selectOption("#role", { index: 1 });
+  await setConsole(true);
+  await p.check("#role");
   assert(await p.isHidden("#bar"));
+  await open("orders", "&review=0");
+  assert.equal(await p.locator("#console").count(), 0);
   await open("orders", "bogus");
   assert.equal(await p.locator("#role").count(), 0);
-  await open("orders", "failure&review=1");
+  await open("orders", "failure");
   assert(await p.isVisible("#console"));
   await pick();
   await click("submit");
@@ -165,7 +174,7 @@ async function check(browser, width) {
     assert(await p.isVisible("#receipt"));
   }
   await open("article");
-  await p.selectOption("#filter", { index: 1 });
+  await p.click('[data-topic="远足"]');
   await click("open");
   await click("size");
   await click("back");
@@ -182,9 +191,9 @@ async function check(browser, width) {
   const popup = p.waitForEvent("popup");
   await p.click("#Task-001 a.scene");
   const scenePage = await popup;
-  await scenePage.waitForSelector("#role");
+  await scenePage.waitForSelector("#list tr");
   assert.match(scenePage.url(), /prototype\/orders\.html\?case=partial$/);
-  assert.equal(await scenePage.locator("#role").evaluate((e) => e.selectedIndex), 0);
+  assert.equal(await scenePage.locator("#role").isChecked(), false);
   await scenePage.close();
   await p.fill("input", "200.00");
   await p.press("input", "Enter");

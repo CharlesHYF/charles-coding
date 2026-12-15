@@ -1,17 +1,1615 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>看山 · 山径笔记</title>
-<style>@font-face{font-family:Bridge;src:url(../handoff/bridge.woff2);font-weight:100 900}body{font:16px/1.8 Bridge,sans-serif;color:#38352b;background:#faf8f2;max-width:660px;margin:auto;padding:18px}header{position:sticky;top:0;background:#faf8f2;padding:12px 0;display:flex;justify-content:space-between;border-bottom:1px solid #ded9ca}button,select{background:none;color:inherit;font:inherit;border:1px solid #cbc5b2;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px}article{font-size:18px;line-height:2}small{color:#777059}h1{line-height:1.4}p{scroll-margin:90px}#cover{height:150px;background:linear-gradient(165deg,#e5d7ad 55%,#849780 55% 75%,#335449 75%);border-radius:8px}</style>
-<header><button id="back">看山　/　全部文章</button><button id="size">字号 ＋</button><button id="reset">重置</button></header>
-<section id="library"><h1>山径笔记</h1><select id="filter" aria-label="主题"><option>全部</option><option>远足</option></select><p id="extra">城市　·　黄昏里的街巷</p><button id="open">远足　从雾里走到山脊　›</button></section>
-<article hidden><h1>从雾里走到山脊</h1><small>看山编辑部　 /　样稿</small><div id="cover"></div></article>
-<script>
-const $=k=>document.getElementById(k),article=document.querySelector('article'),paragraphs=['清早出发时，水珠沿着杉树的枝条往下滴。路边的木牌只露出一个朝上的箭头。','过桥后向左拐，第一段坡道比较陡。石阶布满细小的青苔，走的时候要小心。','溪水渐渐听不清了。回头看，村子已被一层层白雾遮住，只有屋顶偶尔露出来。','半山有块宽阔的石头。放下背包喝一口水，等后面的伙伴跟上，再一起走。','从这里开始，树木变得稀疏。先是一阵风，接着云层裂开，阳光落在对面的坡上。','山脊像一条窄窄的绿色地毯。我们沿着小路往前，避开刚刚冒出的花苞。','远处的河流在拐弯的地方闪着银光。最先看见桥的人把方向指给大家。','午饭就在背风处吃。面包有点硬，但配上保温杯里还热着的茶，恰到好处。','回程走另一侧的缓坡。每到一个岔路口，都停下等所有人到齐才继续。','最后一段路又钻进树林里。太阳已经偏西，树影被拉得很长。','村口的小店重新出现在眼前。坐在台阶上换鞋的时候，我们才发现鞋面都沾满了泥。','下次再来，想从溪谷的另一头出发，去看看今天站在高处看见的那座桥。'];
-article.innerHTML+=paragraphs.map((s,i)=>'<p id="p'+i+'">'+s+'</p>').join('');
-let y=0;
-$('filter').onchange=()=>$('extra').hidden=$('filter').selectedIndex===1;
-$('open').onclick=()=>{y=scrollY;$('library').hidden=true;article.hidden=false;$('back').focus();scrollTo(0,0)};
-$('back').onclick=()=>{article.hidden=true;$('library').hidden=false;$('open').focus();scrollTo(0,y)};
-$('size').onclick=()=>{const p=[...article.querySelectorAll('p')].find(el=>el.getBoundingClientRect().bottom>100);const old=p?.getBoundingClientRect().top;const large=article.style.fontSize==='22px';article.style.fontSize=large?'18px':'22px';$('size').textContent=large?'字号 ＋':'字号 －';if(p)scrollBy(0,p.getBoundingClientRect().top-old)};
-$('reset').onclick=()=>{location.href=location.pathname};
-if(location.search.includes('missing'))$('cover').hidden=true;
-if(location.search.includes('direct'))$('open').click()
-</script></html>
+<!--
+内容阅读离线交互样例，演示文章筛选、沉浸阅读与原型控制台
+创建日期：2026-12-14
+修改日期：2026-12-15
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8" />
+	<meta
+		name="viewport"
+		content="width=device-width, initial-scale=1"
+	/>
+	<title>
+		看山 · 山径笔记
+	</title>
+	<style>
+		@font-face {
+			font-family: Bridge;
+			src: url(../handoff/bridge.woff2);
+			font-weight: 100 900;
+		}
+
+		:root {
+			--color-canvas: #faf8f2;
+			--color-canvas-glass: #faf8f2eb;
+			--color-surface: #fffdf8;
+			--color-hover: #f0ecdf;
+			--color-line: #e4dfd0;
+			--color-line-strong: #cfc8b3;
+			--color-ink: #38352b;
+			--color-ink-strong: #23211a;
+			--color-ink-2: #6b6551;
+			--color-accent: #335449;
+			--color-accent-soft: #e8eee8;
+			--color-on-accent: #ffffff;
+			--color-focus: #4f7c6c;
+			--art-mist: linear-gradient(165deg, #e5d7ad 55%, #849780 55% 75%, #335449 75%);
+			--art-creek: linear-gradient(180deg, #cfdad3 0 40%, #9cb3a7 40% 62%, #5f7d74 62% 70%, #c6b48d 70%);
+			--art-alley: linear-gradient(180deg, #f1c58d 0 30%, #d98f5e 30% 45%, #6b4a3a 45% 47%, #8f6f5c 47% 100%);
+			--console-line: #e4e3dd;
+			--console-surface: #ffffff;
+			--console-ink: #18181a;
+			--console-ink-2: #3f3e3a;
+			--console-ink-3: #6f6e69;
+			--console-seg-ink: #5f5e5a;
+			--console-hover: #f3f3f0;
+			--console-button-hover: #f7f7f5;
+			--console-track: #f0f0ed;
+			--console-switch-off: #d6d5cf;
+			--console-accent: #335449;
+			--console-accent-soft: #e8eee8;
+			--console-accent-ink: #335449;
+			--space-3xs: 0.125rem;
+			--space-2xs: 0.25rem;
+			--space-xs: 0.375rem;
+			--space-sm: 0.5rem;
+			--space-sm-plus: 0.625rem;
+			--space-md: 0.75rem;
+			--space-md-plus: 0.875rem;
+			--space-lg: 1rem;
+			--space-lg-plus: 1.125rem;
+			--space-xl: 1.25rem;
+			--space-2xl: 1.5rem;
+			--space-3xl: 1.75rem;
+			--space-4xl: 2.5rem;
+			--space-5xl: 2.75rem;
+			--space-6xl: 3rem;
+			--space-7xl: 4rem;
+			--space-8xl: 5rem;
+			--text-xs: 0.75rem;
+			--text-sm: 0.8125rem;
+			--text-base: 0.875rem;
+			--text-body: 0.9375rem;
+			--text-md: 1rem;
+			--text-lg: 1.0625rem;
+			--text-xl: 1.125rem;
+			--text-2xl: 1.1875rem;
+			--text-3xl: 1.25rem;
+			--text-4xl: 1.6875rem;
+			--text-5xl: 2.125rem;
+			--reading-normal: 1.125rem;
+			--reading-large: 1.3125rem;
+			--radius-sm: 7px;
+			--radius-md: 8px;
+			--radius-lg: 10px;
+			--radius-xl: 12px;
+			--radius-2xl: 14px;
+			--radius-pill: 999px;
+			--shadow-segment: 0 1px 3px #1818181f;
+			--shadow-console: 0 16px 40px -12px #18181a38, 0 2px 6px #18181a0f;
+			--shadow-knob: 0 1px 2px #00000033;
+			--control-xs: 1.875rem;
+			--control-sm: 2rem;
+			--control-md: 2.25rem;
+			--control-lg: 2.75rem;
+			--topbar-height: 3.75rem;
+			--topbar-height-narrow: 3.375rem;
+			--content-max: 720px;
+			--entry-cover: 148px;
+			--entry-cover-narrow: 96px;
+			--entry-cover-height: 6.75rem;
+			--entry-cover-height-narrow: 4.75rem;
+			--cover-height: 17.5rem;
+			--cover-height-narrow: 11.875rem;
+			--avatar: 36px;
+			--icon: 18px;
+			--icon-sm: 16px;
+			--progress: 2px;
+			--switch-width: 34px;
+			--switch-height: 20px;
+			--switch-knob: 16px;
+			--switch-gap: 2px;
+			--switch-travel: 14px;
+			--console-width: 288px;
+			--console-gutter: 320px;
+			--console-offset: 16px;
+			--console-offset-narrow: 12px;
+			--console-reserve: 4.5rem;
+			--console-max-height: calc(100vh - 120px);
+			--motion-fast: 0.15s;
+			--motion-base: 0.22s;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			background: var(--color-canvas);
+			color: var(--color-ink);
+			font: var(--text-md) / 1.8 Bridge, sans-serif;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		button {
+			color: inherit;
+			font: inherit;
+			cursor: pointer;
+		}
+
+		h1,
+		h2,
+		h3,
+		p,
+		figure {
+			margin: 0;
+		}
+
+		:focus-visible {
+			outline: 3px solid var(--color-focus);
+			outline-offset: 3px;
+		}
+
+		.icon {
+			flex: none;
+			width: var(--icon);
+			height: var(--icon);
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.7;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		.sprite {
+			position: absolute;
+			width: 0;
+			height: 0;
+		}
+
+		.wrap {
+			max-width: var(--content-max);
+			margin: 0 auto;
+			padding: 0 var(--space-2xl);
+		}
+
+		.topbar {
+			position: sticky;
+			top: 0;
+			z-index: 5;
+			border-bottom: 1px solid var(--color-line);
+			background: var(--color-canvas-glass);
+			backdrop-filter: blur(8px);
+		}
+
+		.topbar-inner {
+			display: flex;
+			align-items: center;
+			gap: var(--space-md);
+			height: var(--topbar-height);
+		}
+
+		.logo {
+			display: flex;
+			align-items: baseline;
+			gap: var(--space-sm-plus);
+			color: var(--color-ink-strong);
+			font-size: var(--text-2xl);
+			font-weight: 700;
+			letter-spacing: 0.08em;
+		}
+
+		.logo-tagline {
+			color: var(--color-ink-2);
+			font-size: var(--text-sm);
+			font-weight: 400;
+			letter-spacing: 0;
+		}
+
+		.ghost {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--space-2xs);
+			min-height: var(--control-lg);
+			padding: 0 var(--space-md);
+			border: 0;
+			border-radius: var(--radius-lg);
+			background: none;
+		}
+
+		.ghost:hover {
+			background: var(--color-hover);
+		}
+
+		.back-link {
+			margin-left: calc(-1 * var(--space-md));
+		}
+
+		.size-toggle {
+			margin-left: auto;
+		}
+
+		.size-toggle[aria-pressed="true"] {
+			background: var(--color-accent-soft);
+			color: var(--color-accent);
+		}
+
+		.progress {
+			position: absolute;
+			bottom: -1px;
+			left: 0;
+			width: 100%;
+			height: var(--progress);
+			background: var(--color-accent);
+			transform: scaleX(0);
+			transform-origin: left;
+		}
+
+		.hero {
+			padding: var(--space-5xl) 0 var(--space-xl);
+		}
+
+		.hero-title {
+			color: var(--color-ink-strong);
+			font-size: var(--text-5xl);
+			line-height: 1.35;
+			font-weight: 650;
+		}
+
+		.hero-lede {
+			margin-top: var(--space-sm);
+			color: var(--color-ink-2);
+		}
+
+		.filters {
+			display: flex;
+			gap: var(--space-sm);
+			margin: var(--space-sm) 0;
+		}
+
+		.filters button {
+			min-height: var(--control-md);
+			padding: 0 var(--space-lg);
+			border: 1px solid var(--color-line);
+			border-radius: var(--radius-pill);
+			background: var(--color-surface);
+			font-size: var(--text-base);
+		}
+
+		.filters [aria-pressed="true"] {
+			border-color: var(--color-accent);
+			background: var(--color-accent);
+			color: var(--color-on-accent);
+		}
+
+		.feed {
+			margin: var(--space-sm) 0 var(--space-7xl);
+		}
+
+		.entry {
+			display: grid;
+			grid-template-columns: 1fr var(--entry-cover);
+			gap: var(--space-2xl);
+			width: 100%;
+			padding: var(--space-2xl) 0;
+			border: 0;
+			border-bottom: 1px solid var(--color-line);
+			background: none;
+			line-height: 1.6;
+			text-align: left;
+		}
+
+		.entry:hover .entry-title {
+			color: var(--color-accent);
+		}
+
+		.entry-meta {
+			display: block;
+			color: var(--color-ink-2);
+			font-size: var(--text-sm);
+		}
+
+		.entry-topic {
+			margin-right: var(--space-sm);
+			color: var(--color-accent);
+			font-weight: 600;
+		}
+
+		.entry-title {
+			display: block;
+			margin: var(--space-2xs) 0 var(--space-xs);
+			color: var(--color-ink-strong);
+			font-size: var(--text-3xl);
+			font-weight: 650;
+			transition: color var(--motion-fast);
+		}
+
+		.entry-text {
+			display: -webkit-box;
+			overflow: hidden;
+			color: var(--color-ink-2);
+			font-size: var(--text-body);
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+		}
+
+		.entry-cover {
+			display: block;
+			align-self: center;
+			height: var(--entry-cover-height);
+			border-radius: var(--radius-lg);
+			background: var(--art);
+		}
+
+		.art-mist {
+			--art: var(--art-mist);
+		}
+
+		.art-creek {
+			--art: var(--art-creek);
+		}
+
+		.art-alley {
+			--art: var(--art-alley);
+		}
+
+		.reader {
+			padding: var(--space-4xl) 0 var(--space-8xl);
+		}
+
+		.reader-tag {
+			color: var(--color-accent);
+			font-size: var(--text-base);
+			font-weight: 600;
+		}
+
+		.reader-title {
+			margin: var(--space-xs) 0 var(--space-lg);
+			color: var(--color-ink-strong);
+			font-size: var(--text-5xl);
+			line-height: 1.35;
+			font-weight: 650;
+		}
+
+		.byline {
+			display: flex;
+			align-items: center;
+			gap: var(--space-sm-plus);
+			color: var(--color-ink-2);
+			font-size: var(--text-base);
+			line-height: 1.5;
+		}
+
+		.byline-avatar {
+			display: grid;
+			place-items: center;
+			width: var(--avatar);
+			height: var(--avatar);
+			border-radius: 50%;
+			background: var(--color-accent-soft);
+			color: var(--color-accent);
+			font-weight: 600;
+		}
+
+		.byline-name {
+			display: block;
+			color: var(--color-ink);
+			font-weight: 600;
+		}
+
+		.cover {
+			margin: var(--space-3xl) 0 var(--space-sm);
+		}
+
+		.cover-art {
+			height: var(--cover-height);
+			border-radius: var(--radius-2xl);
+			background: var(--art);
+		}
+
+		.cover-caption {
+			margin-top: var(--space-sm);
+			color: var(--color-ink-2);
+			font-size: var(--text-sm);
+		}
+
+		.article-body {
+			font-size: var(--reading-normal);
+			line-height: 2;
+		}
+
+		.article-body.is-large {
+			font-size: var(--reading-large);
+		}
+
+		.article-body p {
+			margin-top: 1.1em;
+			scroll-margin-top: var(--space-8xl);
+		}
+
+		.article-body h2 {
+			margin-top: 1.8em;
+			color: var(--color-ink-strong);
+			font-size: 1.15em;
+			line-height: 1.5;
+			font-weight: 650;
+		}
+
+		.next {
+			display: block;
+			width: 100%;
+			margin-top: var(--space-6xl);
+			padding: var(--space-xl) var(--space-xl);
+			border: 1px solid var(--color-line);
+			border-radius: var(--radius-2xl);
+			background: var(--color-surface);
+			line-height: 1.6;
+			text-align: left;
+		}
+
+		.next:hover {
+			border-color: var(--color-line-strong);
+		}
+
+		.next-label {
+			display: block;
+			color: var(--color-ink-2);
+			font-size: var(--text-sm);
+		}
+
+		.next-title {
+			color: var(--color-ink-strong);
+			font-size: var(--text-lg);
+		}
+
+		.console {
+			position: fixed;
+			right: var(--console-offset);
+			bottom: var(--console-offset);
+			z-index: 900;
+			width: var(--console-width);
+			overflow: hidden;
+			border: 1px solid var(--console-line);
+			border-radius: var(--radius-xl);
+			background: var(--console-surface);
+			box-shadow: var(--shadow-console);
+			color: var(--console-ink);
+			font-size: var(--text-sm);
+			line-height: 1.5;
+		}
+
+		.console-head {
+			display: flex;
+			align-items: center;
+			gap: var(--space-sm);
+			width: 100%;
+			min-height: var(--control-lg);
+			padding: 0 var(--space-md-plus);
+			border: 0;
+			background: transparent;
+			font-size: var(--text-base);
+			font-weight: 600;
+			text-align: left;
+		}
+
+		.console-head .icon {
+			width: var(--icon-sm);
+			height: var(--icon-sm);
+			color: var(--console-ink-3);
+		}
+
+		.console-title {
+			flex: 1;
+		}
+
+		.console-arrow {
+			transition: transform var(--motion-base) ease;
+		}
+
+		.console.is-open .console-arrow {
+			transform: rotate(180deg);
+		}
+
+		.console-expand {
+			display: grid;
+			grid-template-rows: 0fr;
+			transition: grid-template-rows var(--motion-base) ease;
+		}
+
+		.console.is-open .console-expand {
+			grid-template-rows: 1fr;
+		}
+
+		.console-inner {
+			min-height: 0;
+			overflow: hidden;
+			visibility: hidden;
+			transition: visibility 0s linear var(--motion-base);
+		}
+
+		.console.is-open .console-inner {
+			visibility: visible;
+			transition-delay: 0s;
+		}
+
+		.console-body {
+			display: grid;
+			gap: var(--space-md-plus);
+			max-height: var(--console-max-height);
+			padding: 0 var(--space-md-plus) var(--space-md-plus);
+			overflow-y: auto;
+		}
+
+		.console-label {
+			margin: 0 0 var(--space-xs);
+			color: var(--console-ink-3);
+			font-size: var(--text-xs);
+			font-weight: 500;
+		}
+
+		.console-chips {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-2xs);
+		}
+
+		.console-chips button {
+			min-height: var(--control-xs);
+			padding: 0 var(--space-sm-plus);
+			border: 0;
+			border-radius: var(--radius-md);
+			background: transparent;
+			color: var(--console-ink-2);
+		}
+
+		.console-chips button:hover {
+			background: var(--console-hover);
+		}
+
+		.console-chips [aria-pressed="true"] {
+			background: var(--console-accent-soft);
+			color: var(--console-accent-ink);
+			font-weight: 600;
+		}
+
+		.console-seg {
+			display: grid;
+			grid-auto-columns: 1fr;
+			grid-auto-flow: column;
+			gap: var(--space-3xs);
+			padding: 3px;
+			border-radius: var(--radius-lg);
+			background: var(--console-track);
+		}
+
+		.console-seg button {
+			min-height: var(--control-xs);
+			padding: 0 var(--space-2xs);
+			border: 0;
+			border-radius: var(--radius-sm);
+			background: transparent;
+			color: var(--console-seg-ink);
+			font-size: var(--text-xs);
+			white-space: nowrap;
+		}
+
+		.console-seg [aria-pressed="true"] {
+			background: var(--console-surface);
+			box-shadow: var(--shadow-segment);
+			color: var(--console-ink);
+			font-weight: 600;
+		}
+
+		.console-switch {
+			display: flex;
+			align-items: center;
+			gap: var(--space-sm-plus);
+			min-height: var(--control-sm);
+			cursor: pointer;
+		}
+
+		.console-switch input {
+			position: relative;
+			width: var(--switch-width);
+			height: var(--switch-height);
+			margin: 0;
+			border-radius: var(--radius-lg);
+			background: var(--console-switch-off);
+			appearance: none;
+			cursor: pointer;
+			transition: background-color var(--motion-fast);
+		}
+
+		.console-switch input:before {
+			content: "";
+			position: absolute;
+			top: var(--switch-gap);
+			left: var(--switch-gap);
+			width: var(--switch-knob);
+			height: var(--switch-knob);
+			border-radius: 50%;
+			background: var(--console-surface);
+			box-shadow: var(--shadow-knob);
+			transition: transform var(--motion-fast);
+		}
+
+		.console-switch input:checked {
+			background: var(--console-accent);
+		}
+
+		.console-switch input:checked:before {
+			transform: translateX(var(--switch-travel));
+		}
+
+		.console-events {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-xs);
+		}
+
+		.console-events button {
+			min-height: var(--control-xs);
+			padding: 0 var(--space-sm-plus);
+			border: 1px solid var(--console-line);
+			border-radius: var(--radius-md);
+			background: var(--console-surface);
+		}
+
+		.console-events button:hover {
+			background: var(--console-button-hover);
+		}
+
+		.console-foot {
+			color: var(--console-ink-3);
+			font-size: var(--text-xs);
+		}
+
+		@media (min-width: 1200px) {
+			.console-docked {
+				padding-right: var(--console-gutter);
+			}
+		}
+
+		@media (max-width: 1199px) {
+			.has-console {
+				padding-bottom: var(--console-reserve);
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			:root {
+				--motion-fast: 0s;
+				--motion-base: 0s;
+			}
+		}
+
+		@media (max-width: 760px) {
+			.wrap {
+				padding: 0 var(--space-lg-plus);
+			}
+
+			.topbar-inner {
+				height: var(--topbar-height-narrow);
+			}
+
+			.logo-tagline {
+				display: none;
+			}
+
+			.hero {
+				padding: var(--space-3xl) 0 var(--space-md);
+			}
+
+			.hero-title,
+			.reader-title {
+				font-size: var(--text-4xl);
+			}
+
+			.entry {
+				grid-template-columns: 1fr var(--entry-cover-narrow);
+				gap: var(--space-lg);
+				padding: var(--space-xl) 0;
+			}
+
+			.entry-title {
+				font-size: var(--text-xl);
+			}
+
+			.entry-cover {
+				height: var(--entry-cover-height-narrow);
+			}
+
+			.reader {
+				padding-top: var(--space-2xl);
+			}
+
+			.cover-art {
+				height: var(--cover-height-narrow);
+			}
+
+			.console {
+				right: var(--console-offset-narrow);
+				bottom: var(--console-offset-narrow);
+				width: min(var(--console-width), calc(100vw - 2 * var(--console-offset-narrow)));
+			}
+		}
+
+		[hidden] {
+			display: none;
+		}
+	</style>
+</head>
+<body>
+	<svg
+		class="sprite"
+		aria-hidden="true"
+	>
+		<symbol
+			id="i-left"
+			viewBox="0 0 24 24"
+		>
+			<path
+				d="m15 6-6 6 6 6"
+			>
+			</path>
+		</symbol>
+
+		<symbol
+			id="i-sliders"
+			viewBox="0 0 24 24"
+		>
+			<path
+				d="M4 7h7m4 0h5M4 17h11m4 0h1"
+			>
+			</path>
+
+			<circle
+				cx="13"
+				cy="7"
+				r="2"
+			>
+			</circle>
+
+			<circle
+				cx="17"
+				cy="17"
+				r="2"
+			>
+			</circle>
+		</symbol>
+
+		<symbol
+			id="i-chev"
+			viewBox="0 0 24 24"
+		>
+			<path
+				d="m6 15 6-6 6 6"
+			>
+			</path>
+		</symbol>
+	</svg>
+
+	<header
+		class="topbar"
+	>
+		<div
+			class="wrap topbar-inner"
+		>
+			<div
+				id="brand"
+				class="logo"
+			>
+				看山
+
+				<small
+					class="logo-tagline"
+				>
+					山径与街巷的慢速笔记
+				</small>
+			</div>
+
+			<button
+				id="back"
+				class="ghost back-link"
+				type="button"
+				hidden
+			>
+				<svg
+					class="icon"
+				>
+					<use
+						href="#i-left"
+					>
+					</use>
+				</svg>
+
+				山径笔记
+			</button>
+
+			<button
+				id="size"
+				class="ghost size-toggle"
+				type="button"
+				aria-pressed="false"
+				hidden
+			>
+				字号 +
+			</button>
+
+			<i
+				id="progress"
+				class="progress"
+				aria-hidden="true"
+			>
+			</i>
+		</div>
+	</header>
+
+	<main
+		id="library"
+		class="wrap"
+	>
+		<section
+			class="hero"
+		>
+			<h1
+				class="hero-title"
+			>
+				山径笔记
+			</h1>
+
+			<p
+				class="hero-lede"
+			>
+				记录徒步路线、城市街巷和路上遇见的人。每周更新一篇。
+			</p>
+		</section>
+
+		<div
+			id="filter"
+			class="filters"
+			role="group"
+			aria-label="主题"
+		>
+			<button
+				data-topic="全部"
+				type="button"
+				aria-pressed="true"
+			>
+				全部
+			</button>
+
+			<button
+				data-topic="远足"
+				type="button"
+				aria-pressed="false"
+			>
+				远足
+			</button>
+
+			<button
+				data-topic="城市"
+				type="button"
+				aria-pressed="false"
+			>
+				城市
+			</button>
+		</div>
+
+		<div
+			id="feed"
+			class="feed"
+		>
+			<button
+				id="open"
+				class="entry"
+				data-article="mist"
+				data-topic="远足"
+				type="button"
+			>
+				<span>
+					<span
+						class="entry-meta"
+					>
+						<b
+							class="entry-topic"
+						>
+							远足
+						</b>
+
+						11 月 28 日 · 约 4 分钟
+					</span>
+
+					<span
+						class="entry-title"
+					>
+						从雾里走到山脊
+					</span>
+
+					<span
+						class="entry-text"
+					>
+						清早出发时，水珠沿着杉树的枝条往下滴。过桥、上坡、穿过雾，一直走到能看见河流拐弯的地方。
+					</span>
+				</span>
+
+				<span
+					class="entry-cover art-mist"
+					aria-hidden="true"
+				>
+				</span>
+			</button>
+
+			<button
+				class="entry"
+				data-article="creek"
+				data-topic="远足"
+				type="button"
+			>
+				<span>
+					<span
+						class="entry-meta"
+					>
+						<b
+							class="entry-topic"
+						>
+							远足
+						</b>
+
+						11 月 21 日 · 约 2 分钟
+					</span>
+
+					<span
+						class="entry-title"
+					>
+						沿着溪谷去看那座桥
+					</span>
+
+					<span
+						class="entry-text"
+					>
+						上次在山脊上看见的那座桥，这次从溪谷的另一头出发去找它。
+					</span>
+				</span>
+
+				<span
+					class="entry-cover art-creek"
+					aria-hidden="true"
+				>
+				</span>
+			</button>
+
+			<button
+				id="extra"
+				class="entry"
+				data-article="alley"
+				data-topic="城市"
+				type="button"
+			>
+				<span>
+					<span
+						class="entry-meta"
+					>
+						<b
+							class="entry-topic"
+						>
+							城市
+						</b>
+
+						11 月 14 日 · 约 2 分钟
+					</span>
+
+					<span
+						class="entry-title"
+					>
+						黄昏里的街巷
+					</span>
+
+					<span
+						class="entry-text"
+					>
+						下班后绕远路回家，在老城区的巷子里走了四十分钟。
+					</span>
+				</span>
+
+				<span
+					class="entry-cover art-alley"
+					aria-hidden="true"
+				>
+				</span>
+			</button>
+		</div>
+	</main>
+
+	<article
+		id="article"
+		class="wrap reader"
+		hidden
+	>
+		<p
+			id="tag"
+			class="reader-tag"
+		>
+		</p>
+
+		<h1
+			id="heading"
+			class="reader-title"
+		>
+		</h1>
+
+		<div
+			class="byline"
+		>
+			<span
+				class="byline-avatar"
+				aria-hidden="true"
+			>
+				山
+			</span>
+
+			<span>
+				<b
+					class="byline-name"
+				>
+					看山编辑部
+				</b>
+
+				<span
+					id="meta"
+				>
+				</span>
+			</span>
+		</div>
+
+		<figure
+			id="cover"
+			class="cover"
+		>
+			<div
+				id="coverArt"
+				class="cover-art"
+				role="img"
+			>
+			</div>
+
+			<figcaption
+				id="caption"
+				class="cover-caption"
+			>
+			</figcaption>
+		</figure>
+
+		<div
+			id="body"
+			class="article-body"
+		>
+		</div>
+
+		<button
+			id="next"
+			class="next"
+			type="button"
+		>
+			<small
+				class="next-label"
+			>
+				下一篇
+			</small>
+
+			<b
+				id="nextTitle"
+				class="next-title"
+			>
+			</b>
+		</button>
+	</article>
+
+	<aside
+		id="console"
+		class="console"
+		aria-label="原型控制台"
+	>
+		<button
+			id="consoleToggle"
+			class="console-head"
+			type="button"
+			aria-expanded="false"
+			aria-controls="consoleBody"
+		>
+			<svg
+				class="icon"
+			>
+				<use
+					href="#i-sliders"
+				>
+				</use>
+			</svg>
+
+			<span
+				class="console-title"
+			>
+				原型控制台
+			</span>
+
+			<svg
+				class="icon console-arrow"
+			>
+				<use
+					href="#i-chev"
+				>
+				</use>
+			</svg>
+		</button>
+
+		<div
+			class="console-expand"
+		>
+			<div
+				class="console-inner"
+			>
+				<div
+					id="consoleBody"
+					class="console-body"
+				>
+					<section>
+						<h3
+							class="console-label"
+						>
+							页面
+						</h3>
+
+						<div
+							id="cPages"
+							class="console-chips"
+						>
+							<button
+								data-goto="library"
+								type="button"
+							>
+								文章列表
+							</button>
+
+							<button
+								data-goto="article"
+								type="button"
+							>
+								文章正文
+							</button>
+						</div>
+					</section>
+
+					<section>
+						<h3
+							class="console-label"
+						>
+							当前页面状态
+						</h3>
+
+						<div
+							id="cStates"
+							class="console-seg"
+						>
+							<button
+								data-state=""
+								type="button"
+							>
+								正常
+							</button>
+
+							<button
+								data-state="missing"
+								type="button"
+							>
+								封面缺失
+							</button>
+						</div>
+					</section>
+
+					<section>
+						<h3
+							class="console-label"
+						>
+							开关
+						</h3>
+
+						<label
+							class="console-switch"
+						>
+							<input
+								id="cLarge"
+								type="checkbox"
+								role="switch"
+							/>
+
+							大字号阅读
+						</label>
+					</section>
+
+					<section>
+						<h3
+							class="console-label"
+						>
+							模拟事件
+						</h3>
+
+						<div
+							class="console-events"
+						>
+							<button
+								id="direct"
+								type="button"
+							>
+								从分享链接进入
+							</button>
+
+							<button
+								id="reset"
+								type="button"
+							>
+								重置样例
+							</button>
+						</div>
+					</section>
+
+					<p
+						class="console-foot"
+					>
+						本地样稿，不读取线上内容。Alt + P 展开或收起。
+					</p>
+				</div>
+			</div>
+		</div>
+	</aside>
+
+	<script>
+		const $ = (id) => document.getElementById(id);
+		const params = new URLSearchParams(location.search);
+		const PROGRESS_ANCHOR_TOP = 100;
+		const DOCK_QUERY = "(min-width: 1200px)";
+		const ORDER = [
+			"mist",
+
+			"creek",
+
+			"alley",
+		];
+		const ARTICLES = {
+			mist: {
+				topic: "远足",
+				title: "从雾里走到山脊",
+				meta: "2026 年 11 月 28 日 · 约 4 分钟",
+				art: "art-mist",
+				caption: "从半山的石头上回望，村子已被雾遮住。",
+				body: [
+					"清早出发时，水珠沿着杉树的枝条往下滴。路边的木牌只露出一个朝上的箭头。",
+
+					"过桥后向左拐，第一段坡道比较陡。石阶布满细小的青苔，走的时候要小心。",
+
+					"溪水渐渐听不清了。回头看，村子已被一层层白雾遮住，只有屋顶偶尔露出来。",
+
+					"## 半山",
+
+					"半山有块宽阔的石头。放下背包喝一口水，等后面的伙伴跟上，再一起走。",
+
+					"从这里开始，树木变得稀疏。先是一阵风，接着云层裂开，阳光落在对面的坡上。",
+
+					"山脊像一条窄窄的绿色地毯。我们沿着小路往前，避开刚刚冒出的花苞。",
+
+					"远处的河流在拐弯的地方闪着银光。最先看见桥的人把方向指给大家。",
+
+					"## 下山",
+
+					"午饭就在背风处吃。面包有点硬，但配上保温杯里还热着的茶，恰到好处。",
+
+					"回程走另一侧的缓坡。每到一个岔路口，都停下等所有人到齐才继续。",
+
+					"最后一段路又钻进树林里。太阳已经偏西，树影被拉得很长。",
+
+					"村口的小店重新出现在眼前。坐在台阶上换鞋的时候，我们才发现鞋面都沾满了泥。",
+
+					"下次再来，想从溪谷的另一头出发，去看看今天站在高处看见的那座桥。",
+				],
+			},
+			creek: {
+				topic: "远足",
+				title: "沿着溪谷去看那座桥",
+				meta: "2026 年 11 月 21 日 · 约 2 分钟",
+				art: "art-creek",
+				caption: "溪谷入口，水比上次浅了许多。",
+				body: [
+					"这次从溪谷的下游出发。入秋后水位降了，露出一排排圆滚滚的石头。",
+
+					"路沿着水走，偶尔要踩着石头过到对岸。走在前面的人会先试一试哪块石头不晃。",
+
+					"大约一个半小时后，桥出现在两块岩壁之间。它比在山脊上看到的要窄，栏杆是新换的木头。",
+
+					"我们在桥下坐了很久，看水从桥墩边分开又合上，然后原路返回。",
+				],
+			},
+			alley: {
+				topic: "城市",
+				title: "黄昏里的街巷",
+				meta: "2026 年 11 月 14 日 · 约 2 分钟",
+				art: "art-alley",
+				caption: "老城区的巷口，路灯刚刚亮起。",
+				body: [
+					"下班后没有直接回家，而是在老城区的巷子里绕了一圈。",
+
+					"巷子很窄，两边的晾衣杆几乎要碰到一起。一家修鞋铺还开着，师傅借着门口的灯穿线。",
+
+					"转过一个弯，是一片小小的空地。几个孩子在踢球，球每次撞到墙上都会发出很响的一声。",
+
+					"走出巷口时天已经黑了。回头看，刚才经过的那些窗户一盏一盏亮了起来。",
+				],
+			},
+		};
+
+		let current = "mist";
+		let topic = "全部";
+		let scene = params.get("case") || "";
+		let isLarge = false;
+		let libraryScroll = 0;
+		let opener = null;
+
+		/**
+		 * 按主题筛选文章列表
+		 */
+		function drawFeed() {
+			for (const button of $("filter").children) {
+				button.setAttribute("aria-pressed", String(button.dataset.topic === topic));
+			}
+
+			for (const entry of $("feed").children) {
+				entry.hidden = topic !== "全部" && entry.dataset.topic !== topic;
+			}
+		}
+
+		/**
+		 * 把指定文章写入正文区域
+		 * @param key 文章键名
+		 */
+		function fillArticle(key) {
+			const article = ARTICLES[key];
+			current = key;
+			$("tag").textContent = article.topic;
+			$("heading").textContent = article.title;
+			$("meta").textContent = article.meta;
+			$("coverArt").className = `cover-art ${article.art}`;
+			$("coverArt").setAttribute("aria-label", article.caption);
+			$("caption").textContent = article.caption;
+			$("cover").hidden = scene === "missing";
+			let html = "";
+
+			for (let index = 0; index < article.body.length; index++) {
+				const text = article.body[index];
+
+				if (text.startsWith("## ")) {
+					html += `<h2>${text.slice(3)}</h2>`;
+				} else {
+					html += `<p id="p${index}">${text}</p>`;
+				}
+			}
+
+			$("body").innerHTML = html;
+			const next = ORDER[(ORDER.indexOf(key) + 1) % ORDER.length];
+			$("next").dataset.article = next;
+			$("nextTitle").textContent = ARTICLES[next].title;
+		}
+
+		/**
+		 * 在文章列表与正文之间切换
+		 * @param name library 或 article
+		 */
+		function showPage(name) {
+			const isArticle = name === "article";
+			$("library").hidden = isArticle;
+			$("article").hidden = !isArticle;
+			$("back").hidden = !isArticle;
+			$("size").hidden = !isArticle;
+			$("brand").hidden = isArticle;
+			drawProgress();
+			drawConsole();
+		}
+
+		/**
+		 * 打开文章并记住列表位置，返回时恢复
+		 * @param key 文章键名
+		 * @param from 触发打开的列表项，可为空
+		 */
+		function openArticle(key, from) {
+			if (!$("library").hidden) {
+				libraryScroll = scrollY;
+			}
+
+			opener = from;
+			fillArticle(key);
+			showPage("article");
+			scrollTo(0, 0);
+			$("back").focus();
+		}
+
+		/**
+		 * 返回列表，恢复滚动位置与焦点
+		 */
+		function backToLibrary() {
+			showPage("library");
+			scrollTo(0, libraryScroll);
+			const target = opener && !opener.hidden ? opener : $("open");
+			target.focus({
+				preventScroll: true,
+			});
+		}
+
+		/**
+		 * 切换大字号，保持当前阅读段落的位置不跳动
+		 * @param value 是否使用大字号
+		 */
+		function setLarge(value) {
+			let anchor = null;
+
+			for (const paragraph of $("body").querySelectorAll("p")) {
+				if (paragraph.getBoundingClientRect().bottom > PROGRESS_ANCHOR_TOP) {
+					anchor = paragraph;
+					break;
+				}
+			}
+
+			const before = anchor ? anchor.getBoundingClientRect().top : 0;
+			isLarge = value;
+			$("body").classList.toggle("is-large", isLarge);
+			$("size").textContent = isLarge ? "字号 -" : "字号 +";
+			$("size").setAttribute("aria-pressed", String(isLarge));
+
+			if (anchor && !$("article").hidden) {
+				scrollBy(0, anchor.getBoundingClientRect().top - before);
+			}
+
+			drawConsole();
+		}
+
+		/**
+		 * 按正文滚动比例更新顶部阅读进度
+		 */
+		function drawProgress() {
+			if ($("article").hidden) {
+				$("progress").style.transform = "scaleX(0)";
+				return;
+			}
+
+			const max = document.documentElement.scrollHeight - innerHeight;
+			const ratio = max > 0 ? Math.min(1, scrollY / max) : 1;
+			$("progress").style.transform = `scaleX(${ratio})`;
+		}
+
+		/**
+		 * 同步控制台各分区的选中状态
+		 */
+		function drawConsole() {
+			if (!$("console")) {
+				return;
+			}
+
+			const name = $("article").hidden ? "library" : "article";
+
+			for (const button of document.querySelectorAll("[data-goto]")) {
+				button.setAttribute("aria-pressed", String(name === button.dataset.goto));
+			}
+
+			for (const button of document.querySelectorAll("[data-state]")) {
+				button.setAttribute("aria-pressed", String(scene === button.dataset.state));
+			}
+
+			$("cLarge").checked = isLarge;
+		}
+
+		/**
+		 * 展开或收起控制台，宽屏展开时预留右侧区域
+		 * @param isOpen 是否展开
+		 */
+		function setConsoleOpen(isOpen) {
+			$("console").classList.toggle("is-open", isOpen);
+			$("consoleToggle").setAttribute("aria-expanded", String(isOpen));
+			document.body.classList.toggle("console-docked", isOpen);
+
+			if (!isOpen && $("console").contains(document.activeElement)) {
+				$("consoleToggle").focus();
+			}
+		}
+
+		$("filter").onclick = (event) => {
+			const button = event.target.closest("[data-topic]");
+
+			if (!button) {
+				return;
+			}
+
+			topic = button.dataset.topic;
+			drawFeed();
+		};
+		$("feed").onclick = (event) => {
+			const entry = event.target.closest("[data-article]");
+
+			if (entry) {
+				openArticle(entry.dataset.article, entry);
+			}
+		};
+		$("back").onclick = backToLibrary;
+		$("size").onclick = () => {
+			setLarge(!isLarge);
+		};
+		$("next").onclick = () => {
+			const key = $("next").dataset.article;
+			const entry = $("feed").querySelector(`[data-article="${key}"]`);
+			openArticle(key, entry);
+		};
+		addEventListener("scroll", drawProgress, {
+			passive: true,
+		});
+		$("cPages").onclick = (event) => {
+			const button = event.target.closest("[data-goto]");
+
+			if (!button) {
+				return;
+			}
+
+			if (button.dataset.goto === "library") {
+				backToLibrary();
+			} else if ($("article").hidden) {
+				openArticle(current, null);
+			}
+		};
+		$("cStates").onclick = (event) => {
+			const button = event.target.closest("[data-state]");
+
+			if (!button) {
+				return;
+			}
+
+			scene = button.dataset.state;
+			$("cover").hidden = scene === "missing";
+			drawConsole();
+		};
+		$("cLarge").onchange = () => {
+			setLarge($("cLarge").checked);
+		};
+		$("direct").onclick = () => {
+			libraryScroll = 0;
+			openArticle("mist", null);
+		};
+		$("reset").onclick = () => {
+			location.href = location.pathname;
+		};
+		$("consoleToggle").onclick = () => {
+			setConsoleOpen(!$("console").classList.contains("is-open"));
+		};
+		document.addEventListener("keydown", (event) => {
+			if (event.repeat || !event.altKey || event.code !== "KeyP" || !$("console")) {
+				return;
+			}
+
+			event.preventDefault();
+			setConsoleOpen(!$("console").classList.contains("is-open"));
+		});
+
+		fillArticle("mist");
+		drawFeed();
+		showPage("library");
+
+		if (scene === "direct") {
+			scene = "";
+			openArticle("mist", null);
+		}
+
+		if (params.get("review") === "0") {
+			$("console").remove();
+		} else {
+			document.body.classList.add("has-console");
+			setConsoleOpen(matchMedia(DOCK_QUERY).matches);
+		}
+	</script>
+</body>
+</html>
