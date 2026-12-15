@@ -635,6 +635,127 @@ class DiagramExport(unittest.TestCase):
         self.assertIn("下" * 13, self.render(long_node, "ascii"))
 
 
+    def test_drawio_layout(self) -> None:
+        """
+        分支、跨层与回边连线不穿过其他节点，节点不重叠且对齐 10 单位网格
+        """
+        graph = {
+            "nodes": {
+                "a": "提交",
+                "b": "审核",
+                "c": "补件",
+                "d": "复核",
+                "e": "完成",
+            },
+            "edges": [
+                ["a", "b", ""],
+                ["b", "c", "缺材料"],
+                ["b", "d", "齐全"],
+                ["c", "e", ""],
+                ["d", "e", ""],
+                ["b", "e", "免审"],
+                ["a", "e", "撤回"],
+                ["e", "b", "重开"],
+            ],
+        }
+        root = ElementTree.fromstring(self.render(graph, "drawio"))
+        boxes = {}
+        for cell in root.iter("mxCell"):
+            if cell.get("vertex") == "1":
+                geometry = cell.find("mxGeometry")
+                frame = []
+                for name in ("x", "y", "width", "height"):
+                    value = float(geometry.get(name))
+                    self.assertEqual(value % 10, 0, f"{cell.get('id')} 未对齐网格")
+                    frame.append(value)
+                boxes[cell.get("id")] = frame
+        names = list(boxes)
+        for index, first in enumerate(names):
+            for second in names[index + 1 :]:
+                self.assertFalse(
+                    overlaps(boxes[first], boxes[second], 0),
+                    f"{first} 与 {second} 重叠",
+                )
+        for cell in root.iter("mxCell"):
+            if cell.get("edge") != "1":
+                continue
+            source, target = cell.get("source"), cell.get("target")
+            for start, end in edge_segments(cell, boxes[source], boxes[target]):
+                for name, frame in boxes.items():
+                    if name in (source, target):
+                        continue
+                    self.assertFalse(
+                        segment_hits(start, end, frame),
+                        f"{source} 到 {target} 的连线穿过 {name}",
+                    )
+
+
+def overlaps(first: list[float], second: list[float], inset: float) -> bool:
+    """
+    判断两个矩形在收缩 inset 后是否相交
+    """
+    return (
+        first[0] + inset < second[0] + second[2] - inset
+        and second[0] + inset < first[0] + first[2] - inset
+        and first[1] + inset < second[1] + second[3] - inset
+        and second[1] + inset < first[1] + first[3] - inset
+    )
+
+
+def segment_hits(
+    start: tuple[float, float], end: tuple[float, float], frame: list[float]
+) -> bool:
+    """
+    判断水平或垂直线段是否穿过矩形内部
+    """
+    box = [
+        min(start[0], end[0]),
+        min(start[1], end[1]),
+        abs(end[0] - start[0]),
+        abs(end[1] - start[1]),
+    ]
+    inner = [frame[0] + 1, frame[1] + 1, frame[2] - 2, frame[3] - 2]
+    return (
+        box[0] <= inner[0] + inner[2]
+        and inner[0] <= box[0] + box[2]
+        and box[1] <= inner[1] + inner[3]
+        and inner[1] <= box[1] + box[3]
+    )
+
+
+def edge_segments(
+    cell: ElementTree.Element, source: list[float], target: list[float]
+) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """
+    按 Draw.io 连接约束和拐点还原连线。没有约束和拐点时按两节点中心之间的直线处理
+    """
+    style = {}
+    for item in cell.get("style", "").split(";"):
+        if "=" in item:
+            key, value = item.split("=", 1)
+            style[key] = value
+    if "exitX" in style:
+        start = (
+            source[0] + source[2] * float(style["exitX"]),
+            source[1] + source[3] * float(style["exitY"]),
+        )
+        end = (
+            target[0] + target[2] * float(style["entryX"]),
+            target[1] + target[3] * float(style["entryY"]),
+        )
+    else:
+        start = (source[0] + source[2] / 2, source[1] + source[3] / 2)
+        end = (target[0] + target[2] / 2, target[1] + target[3] / 2)
+    points = [start]
+    for point in cell.iter("mxPoint"):
+        points.append((float(point.get("x")), float(point.get("y"))))
+    points.append(end)
+    segments = []
+    for index in range(len(points) - 1):
+        segments.append((points[index], points[index + 1]))
+    return segments
+
+
 class LayoutCheck(unittest.TestCase):
     """
     验证 Mermaid 版式检查的几何判定和缺依赖时的结论

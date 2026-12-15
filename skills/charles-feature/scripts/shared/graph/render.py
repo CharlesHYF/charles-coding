@@ -11,6 +11,13 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+NODE_WIDTH = 200
+NODE_HEIGHT = 60
+GAP_X = 60
+GAP_Y = 100
+MARGIN = 40
+LANE_GAP = 20
+SLOT_GAP = 10
 EDGE_LABEL_WIDTH = 16
 NODE_LINE_WIDTH = 24
 PALETTE = {
@@ -57,6 +64,162 @@ def display_width(text: str) -> int:
         else:
             width += 1
     return width
+
+
+def find_back_edges(nodes: dict, edges: list) -> set[int]:
+    """按节点声明顺序深度优先遍历，指向栈内节点的边记为回边。"""
+    outgoing: dict[str, list[int]] = {}
+    for key in nodes:
+        outgoing[key] = []
+    for index, edge in enumerate(edges):
+        outgoing[edge[0]].append(index)
+    state: dict[str, int] = {}
+    back: set[int] = set()
+    for start in nodes:
+        if state.get(start):
+            continue
+        state[start] = 1
+        stack = [[start, 0]]
+        while stack:
+            frame = stack[-1]
+            if frame[1] < len(outgoing[frame[0]]):
+                index = outgoing[frame[0]][frame[1]]
+                frame[1] += 1
+                target = edges[index][1]
+                if state.get(target) == 1:
+                    back.add(index)
+                elif not state.get(target):
+                    state[target] = 1
+                    stack.append([target, 0])
+            else:
+                state[frame[0]] = 2
+                stack.pop()
+    return back
+
+
+def rank_nodes(nodes: dict, edges: list, back: set[int]) -> dict[str, int]:
+    """去掉回边后按最长路径分层，起点在第 0 层。"""
+    indegree: dict[str, int] = {}
+    rank: dict[str, int] = {}
+    for key in nodes:
+        indegree[key] = 0
+        rank[key] = 0
+    for index, edge in enumerate(edges):
+        if index not in back:
+            indegree[edge[1]] += 1
+    queue = []
+    for key in nodes:
+        if indegree[key] == 0:
+            queue.append(key)
+    position = 0
+    while position < len(queue):
+        current = queue[position]
+        position += 1
+        for index, edge in enumerate(edges):
+            if index in back or edge[0] != current:
+                continue
+            rank[edge[1]] = max(rank[edge[1]], rank[current] + 1)
+            indegree[edge[1]] -= 1
+            if indegree[edge[1]] == 0:
+                queue.append(edge[1])
+    return rank
+
+
+def place_nodes(nodes: dict, edges: list, rank: dict[str, int]) -> dict[str, list[int]]:
+    """同层按上层前驱的平均列排序，各层居中，返回节点左上角坐标。"""
+    rows: dict[int, list[str]] = {}
+    for key in nodes:
+        rows.setdefault(rank[key], []).append(key)
+    column: dict[str, float] = {}
+    widest = 0
+    for level in sorted(rows):
+        entries = []
+        for order, key in enumerate(rows[level]):
+            total = 0.0
+            count = 0
+            for start, end, _ in edges:
+                if end == key and start in column and rank[start] < level:
+                    total += column[start]
+                    count += 1
+            entries.append((total / count if count else float(order), order, key))
+        entries.sort()
+        row = []
+        for _, _, key in entries:
+            column[key] = float(len(row))
+            row.append(key)
+        rows[level] = row
+        widest = max(widest, len(row))
+    positions: dict[str, list[int]] = {}
+    for level, row in rows.items():
+        offset = (widest - len(row)) * (NODE_WIDTH + GAP_X) // 2
+        for index, key in enumerate(row):
+            positions[key] = [
+                offset + index * (NODE_WIDTH + GAP_X),
+                level * (NODE_HEIGHT + GAP_Y),
+            ]
+    return positions
+
+
+def route_edges(
+    edges: list, back: set[int], rank: dict[str, int], positions: dict[str, list[int]]
+) -> list[dict]:
+    """连线从节点底部出、顶部进，水平段只走层间空隙，跨层和回边绕到两侧通道。"""
+    exits: dict[int, float] = {}
+    entries: dict[int, float] = {}
+    for key in positions:
+        leaving = []
+        arriving = []
+        for index, (start, end, _) in enumerate(edges):
+            if start == key:
+                leaving.append((positions[end][0], index))
+            if end == key:
+                arriving.append((positions[start][0], index))
+        leaving.sort()
+        arriving.sort()
+        for order, (_, index) in enumerate(leaving):
+            exits[index] = round((order + 1) / (len(leaving) + 1), 2)
+        for order, (_, index) in enumerate(arriving):
+            entries[index] = round((order + 1) / (len(arriving) + 1), 2)
+    left = 0
+    right = 0
+    lowest = 0
+    highest = 0
+    for key, (x, _) in positions.items():
+        lowest = min(lowest, x)
+        highest = max(highest, x + NODE_WIDTH)
+    slots: dict[int, int] = {}
+
+    def gap_line(level: int) -> int:
+        """在第 level 层下方的空隙里取下一条水平线。"""
+        used = slots.get(level, 0)
+        slots[level] = used + 1
+        step = SLOT_GAP * (used % (GAP_Y // SLOT_GAP - 1) + 1)
+        return level * (NODE_HEIGHT + GAP_Y) + NODE_HEIGHT + step
+
+    routes = []
+    for index, (start, end, _) in enumerate(edges):
+        source_x = positions[start][0] + NODE_WIDTH * exits[index]
+        target_x = positions[end][0] + NODE_WIDTH * entries[index]
+        points = []
+        if index not in back and rank[end] == rank[start] + 1:
+            middle = gap_line(rank[start])
+            points.append((source_x, middle))
+            points.append((target_x, middle))
+        else:
+            if index in back:
+                right += 1
+                lane = highest + LANE_GAP * right
+            else:
+                left += 1
+                lane = lowest - LANE_GAP * left
+            below = gap_line(rank[start])
+            above = gap_line(rank[end] - 1)
+            points.append((source_x, below))
+            points.append((lane, below))
+            points.append((lane, above))
+            points.append((target_x, above))
+        routes.append({"exit": exits[index], "entry": entries[index], "points": points})
+    return routes
 
 
 def check_mermaid_text(nodes: dict, edges: list) -> None:
@@ -201,7 +364,22 @@ def render(doc, style, themed=True):
     )
     ET.SubElement(root, "mxCell", id="0")
     ET.SubElement(root, "mxCell", id="1", parent="0")
-    for i, (key, title) in enumerate(nodes.items()):
+    back = find_back_edges(nodes, edges)
+    rank = rank_nodes(nodes, edges, back)
+    positions = place_nodes(nodes, edges, rank)
+    routes = route_edges(edges, back, rank, positions)
+    smallest_x = 0.0
+    smallest_y = 0.0
+    for x, y in positions.values():
+        smallest_x = min(smallest_x, x)
+        smallest_y = min(smallest_y, y)
+    for route in routes:
+        for x, y in route["points"]:
+            smallest_x = min(smallest_x, x)
+            smallest_y = min(smallest_y, y)
+    shift_x = MARGIN + (-int(smallest_x) + 9) // 10 * 10
+    shift_y = MARGIN + (-int(smallest_y) + 9) // 10 * 10
+    for key, title in nodes.items():
         node = ET.SubElement(
             root,
             "mxCell",
@@ -216,10 +394,10 @@ def render(doc, style, themed=True):
             "mxGeometry",
             {
                 "as": "geometry",
-                "x": "130",
-                "y": str(40 + i * 124),
-                "width": "240",
-                "height": "64",
+                "x": str(positions[key][0] + shift_x),
+                "y": str(positions[key][1] + shift_y),
+                "width": str(NODE_WIDTH),
+                "height": str(NODE_HEIGHT),
             },
         )
     for i, (a, b, label) in enumerate(edges):
@@ -232,9 +410,18 @@ def render(doc, style, themed=True):
             value=label,
             parent="1",
             edge="1",
-            style=edge_style,
+            style=edge_style
+            + f"exitX={routes[i]['exit']};exitY=1;"
+            + f"entryX={routes[i]['entry']};entryY=0;",
         )
-        ET.SubElement(edge, "mxGeometry", {"as": "geometry", "relative": "1"})
+        geometry = ET.SubElement(
+            edge, "mxGeometry", {"as": "geometry", "relative": "1"}
+        )
+        waypoints = ET.SubElement(geometry, "Array", {"as": "points"})
+        for x, y in routes[i]["points"]:
+            ET.SubElement(
+                waypoints, "mxPoint", {"x": f"{x + shift_x:g}", "y": f"{y + shift_y:g}"}
+            )
     return ET.tostring(doc, encoding="unicode")
 
 
