@@ -6,7 +6,7 @@ description: 设计或补充测试、运行已有测试、核对覆盖和交付�
 # 测试与验证
 涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
-读[授权边界](references/shared/common/boundaries.md)，区分「怎么测」「补测试」「跑测试」「接着跑」「能否交付」和「能扛多少」。先给风险最大的可观察结果与验证范围。不要以缺少 Charles 配置为由要求初始化。
+读[授权边界](references/shared/common/boundaries.md)，区分"怎么测""补测试""跑测试""接着跑""能否交付"和"能扛多少"。先给风险最大的可观察结果与验证范围。不要以缺少 Charles 配置为由要求初始化。
 
 - 设计或补测读[计划](references/shared/testing/planning.md)。只设计时不跑发现、不写文件，直接列出用例、预期、风险和缺口。获准补测才写测试，失败原样保留。
 - 本地执行读[隔离执行](references/shared/testing/execution.md)。用当前目录下的 [预检与运行器](scripts/shared/testing/execute.py)，先预检再核权，按批准选区执行。未知脚本、共享写入或无法隔离时阻塞相关入口，继续独立项。

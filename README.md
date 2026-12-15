@@ -2,7 +2,7 @@
 <p align="center">从产品原型、需求评审到编码与交付的 14 个独立 Skill</p>
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-376996) [![Toolkit CI](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml/badge.svg?branch=feature%2Ftoolkit-1)](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-MIT-166455)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.10%2B-376996) [![Toolkit CI](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml/badge.svg)](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-MIT-166455)](LICENSE)
 
 </div>
 
@@ -23,10 +23,10 @@ charles-coding 把产品、设计和工程任务拆成 14 个可单独安装的 
 
 ## 快速开始
 ### 用 Make 安装到 Codex
-当前试用代码在 `feature/toolkit-1` 分支。macOS 或 Linux 需要 Git、Make、Python 3.10 以上版本和已初始化的 Codex。先克隆完整仓库，再预览写入范围。
+macOS 或 Linux 需要 Git、Make、Python 3.10 以上版本和已初始化的 Codex。先克隆完整仓库，再预览写入范围。
 
 ```sh
-git clone --branch feature/toolkit-1 https://github.com/CharlesHYF/charles-coding.git
+git clone https://github.com/CharlesHYF/charles-coding.git
 cd charles-coding
 python3 -m venv .venv
 .venv/bin/python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt

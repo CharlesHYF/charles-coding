@@ -1,5 +1,4 @@
 # 按任务选读
-
 只打开当前步骤需要的条目。
 
 - [D01 触发与退出 至 D04 澄清与推荐](01.md)
@@ -9,7 +8,6 @@
 - [D17 理解口语、错词与非专业描述 至 D20 先验证理解，再按意图收敛](05.md)
 
 ## 交接检查
-
 先根据上下文理解目标，不能只匹配关键词。将脱敏后的事实以 JSON 从标准输入交给 Python 检查器。只读选择示例为 {"original":"昨天还能导出，今天一直转圈，该选哪个？","scene":"debug","selectionOnly":true}。场景用职责表去掉 charles- 前缀。目标不清时置 ambiguous，保留用户原话与尚缺的最小事实。
 
 请求执行时明确给出 selectionOnly 为假、origin 为 user、project、task、available（实际入口全名）、stop、requested、allow 和 deny。动作按 read、run、temporary、document、write、persist、network、commit、push、pr、merge、notify、paid 逐项确认。只读 analysis 和设计 design 不得写实现，local 不得推送，pr 不得合并，delivery 仍受具体授权限制。交接检查不运行目标入口，不能代替目标的授权和审批检查。

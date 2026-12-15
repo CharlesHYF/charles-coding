@@ -1,26 +1,26 @@
 运行标识,尝试,分项,验收编号,对象与适用范围,候选与输入摘要,环境与权限,结果,脱敏证据定位,失效依据,替代记录
-B01-local,1,B01a,S02,隔离样本的静态资源集合,b01.md 输入树,macOS 本地隔离,通过,b01.md C01–04,来源或权限变化,
-B01-local,1,B01a,S04,入口名称与依赖结构,b01.md 输入树,macOS 本地隔离,通过,b01.md C01–03,范围或清单变化,
-B01-local,1,B01a,S07,单入口依赖闭包与许可声明,b01.md 输入树,macOS 本地隔离,通过,b01.md C02–04,来源或许可变化,
+B01-local,1,B01a,S02,隔离样本的静态资源集合,b01.md 输入树,macOS 本地隔离,通过,b01.md C01-04,来源或权限变化,
+B01-local,1,B01a,S04,入口名称与依赖结构,b01.md 输入树,macOS 本地隔离,通过,b01.md C01-03,范围或清单变化,
+B01-local,1,B01a,S07,单入口依赖闭包与许可声明,b01.md 输入树,macOS 本地隔离,通过,b01.md C02-04,来源或许可变化,
 B01-local,1,B01a,X09,依赖与适用场景声明,b01.md 输入树,macOS 本地隔离,通过,b01.md C02 与 C04,条件或依赖变化,
-B02-local,1,B02a,S02,共享副本生成与私有文件保护,b02.md 输入对象,macOS 临时 Git 工作区,通过,b02.md C04–05,源内容或权限变化,
-B02-local,1,B02a,S04,三方差异与中断补偿,b02.md 输入对象,macOS 临时 Git 工作区,通过,b02.md C05–07,候选或事务规则变化,
-B02-local,1,B02a,S07,间接依赖与许可副本,b02.md 输入对象,macOS 临时 Git 工作区,通过,b02.md C04–06,依赖链或许可变化,
+B02-local,1,B02a,S02,共享副本生成与私有文件保护,b02.md 输入对象,macOS 临时 Git 工作区,通过,b02.md C04-05,源内容或权限变化,
+B02-local,1,B02a,S04,三方差异与中断补偿,b02.md 输入对象,macOS 临时 Git 工作区,通过,b02.md C05-07,候选或事务规则变化,
+B02-local,1,B02a,S07,间接依赖与许可副本,b02.md 输入对象,macOS 临时 Git 工作区,通过,b02.md C04-06,依赖链或许可变化,
 B03-local,1,B03a,S02,隔离重建与原件保护,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C08,来源或权限变化,
 B03-local,1,B03a,S04,固定索引及候选变化,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C09 与 C12,候选或运行器变化,
-B03-local,1,B03a,S07,许可与遗漏依赖实物比较,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C08–09,引用或许可变化,
-B03-local,1,B03a,X09,规划范围及缓存对照,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C10–12,适用范围或锁变化,
-M11-local,1,B01a,S02,隔离样本的静态资源集合,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01–04,来源或权限变化,B01-local
-M11-local,1,B01a,S04,入口名称与依赖结构,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01–04,范围或清单变化,B01-local
-M11-local,1,B01a,S07,单入口依赖闭包与许可声明,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01–04,来源或许可变化,B01-local
-M11-local,1,B01a,X09,依赖与适用场景声明,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01–04,条件或依赖变化,B01-local
-M11-local,1,B02a,S02,共享副本生成与私有文件保护,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04–07,源内容或权限变化,B02-local
-M11-local,1,B02a,S04,三方差异与中断补偿,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04–07,候选或事务规则变化,B02-local
-M11-local,1,B02a,S07,间接依赖与许可副本,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04–07,依赖链或许可变化,B02-local
-M11-local,1,B03a,S02,隔离重建与原件保护,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,来源或权限变化,B03-local
-M11-local,1,B03a,S04,固定索引及候选变化,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,候选或运行器变化,B03-local
-M11-local,1,B03a,S07,许可与遗漏依赖实物比较,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,引用或许可变化,B03-local
-M11-local,1,B03a,X09,规划范围及缓存对照,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08–12,适用范围或锁变化,B03-local
+B03-local,1,B03a,S07,许可与遗漏依赖实物比较,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C08-09,引用或许可变化,
+B03-local,1,B03a,X09,规划范围及缓存对照,b03.md 输入与复现,macOS 本地隔离,通过,b03.md C10-12,适用范围或锁变化,
+M11-local,1,B01a,S02,隔离样本的静态资源集合,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01-04,来源或权限变化,B01-local
+M11-local,1,B01a,S04,入口名称与依赖结构,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01-04,范围或清单变化,B01-local
+M11-local,1,B01a,S07,单入口依赖闭包与许可声明,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01-04,来源或许可变化,B01-local
+M11-local,1,B01a,X09,依赖与适用场景声明,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C01-04,条件或依赖变化,B01-local
+M11-local,1,B02a,S02,共享副本生成与私有文件保护,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04-07,源内容或权限变化,B02-local
+M11-local,1,B02a,S04,三方差异与中断补偿,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04-07,候选或事务规则变化,B02-local
+M11-local,1,B02a,S07,间接依赖与许可副本,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C04-07,依赖链或许可变化,B02-local
+M11-local,1,B03a,S02,隔离重建与原件保护,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08-12,来源或权限变化,B03-local
+M11-local,1,B03a,S04,固定索引及候选变化,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08-12,候选或运行器变化,B03-local
+M11-local,1,B03a,S07,许可与遗漏依赖实物比较,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08-12,引用或许可变化,B03-local
+M11-local,1,B03a,X09,规划范围及缓存对照,m1.1-acceptance.md 候选与环境,macOS 本地隔离,通过,../reviews/m1.1-acceptance.md C08-12,适用范围或锁变化,B03-local
 V01-local,1,V01a,TS01,计划层 只读设计，监视进程调用并比较文件与修改时间,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS01,输入或规则变化,
 V01-local,1,V01a,TS02,计划层 只选订单套件，其他应用未选，交付拒绝缩小范围,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS02,输入或规则变化,
 V01-local,1,V01a,TS03,计划层 补测仅允许测试资产，保留失败用例及原业务文件,v01.md 输入摘要,macOS 临时项目,通过,v01.md TS03,输入或规则变化,
@@ -825,7 +825,7 @@ IV-local,1,IV13,PRV18,部分验证 / 普通互引正常终止，断链和前置�
 IV-local,1,IV13,PRV19,静态符合 / 确认范围不按优先级压缩，遗漏须对照来源决定。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / prd,部分验证,skills/charles-prd-review/references/shared/prd-review/02.md:16 + skills/charles-prd-review/references/shared/prd-review/01.md:38,候选、输入、环境或权限变更,
 IV-local,1,IV13,PRV20,静态符合 / 截图不证明提交，分支及偏差不能替代线上证据或认可意图。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / prd,部分验证,skills/charles-prd-review/references/shared/prd-review/02.md:17 + skills/charles-prd-review/references/shared/prd-review/02.md:18,候选、输入、环境或权限变更,
 IV-local,1,IV13,PRV21,静态符合 / 同组必需权限未定时门槛批准仍保留，受影响订单组禁止交接。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / prd,部分验证,skills/charles-prd-review/references/shared/prd-review/02.md:23,候选、输入、环境或权限变更,
-IV-local,1,IV13,PRV22,部分验证 / 将 AC 写成“效果应当良好”仍返回空 issues，有效验收判定依赖语义复核。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / prd,部分验证,R4 + skills/charles-prd-review/references/shared/prd-review/02.md:26,候选、输入、环境或权限变更,
+IV-local,1,IV13,PRV22,"部分验证 / 将 AC 写成""效果应当良好""仍返回空 issues，有效验收判定依赖语义复核。",c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / prd,部分验证,R4 + skills/charles-prd-review/references/shared/prd-review/02.md:26,候选、输入、环境或权限变更,
 IV-local,1,IV13,PRV23,静态符合 / 两万元无法区分，新旧差异需六千元及五千元等值和多一分。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / prd,部分验证,skills/charles-prd-review/references/shared/prd-review/02.md:28,候选、输入、环境或权限变更,
 IV-local,1,IV13,PRV24,静态符合 / 审设计无需已有开发，旧实测须匹配当前规则、角色和基线。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / prd,部分验证,skills/charles-prd-review/references/shared/prd-review/02.md:28,候选、输入、环境或权限变更,
 IV-local,1,IV13,PRV25,静态符合 / 无界面用行为样例，未约定的原型不作为纯文档审查门槛。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / prd,部分验证,skills/charles-prd-review/references/shared/prd-review/02.md:34 + skills/charles-prd-review/references/shared/prd-review/01.md:21,候选、输入、环境或权限变更,
@@ -961,13 +961,13 @@ IV-local,1,IV15,AU46,部分验证 / 实耗累计 45，验证预留 30 转在途�
 IV-local,1,IV15,AU47,部分验证 / 两轮无改善后只派独立任务 B，A 与 B 等量回归的识别及证据保留未自动验证。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-auto/references/shared/auto/03.md:12 + probe.py#AU47,候选、输入、环境或权限变更,
 IV-local,1,IV15,AU52,部分验证 / 更换基点和组合树拒绝旧回执，未实际合并首项及执行第二项重验。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-auto/references/shared/auto/04.md:15 + probe.py#AU52,候选、输入、环境或权限变更,
 IV-local,1,IV15,AU53,部分验证 / 仅基点变更即拒绝旧组合，平台原子匹配能力未测。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-auto/references/shared/auto/04.md:15 + probe.py#AU53,候选、输入、环境或权限变更,
-IV-local,1,IV16,MO01,部分验证 / 选型标记使写请求止于推荐，新增和排错区分见第 20–21 行，未测实际口语路由。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:4 + probe.py#MO01,候选、输入、环境或权限变更,
+IV-local,1,IV16,MO01,部分验证 / 选型标记使写请求止于推荐，新增和排错区分见第 20-21 行，未测实际口语路由。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:4 + probe.py#MO01,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO02,静态符合 / 直接点名优先使用专业入口，不要求先经过 mode。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:2,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO03,静态符合 / 入口比较和普通问题不赋予执行权限。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:2,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO04,部分验证 / 未传项目配置仍可交接已确认的读取，未测试真实仓库的缺配置路由。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:10 + probe.py#MO04,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO06,部分验证 / 文档来源显式 auto 调用被拒，未让宿主读取带指令文档。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:12 + probe.py#MO06,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO07,部分验证 / 给定 feature 后 analysis 允许读取、拒绝写入，未验证自然语言首选入口。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:39 + probe.py#MO07,候选、输入、环境或权限变更,
-IV-local,1,IV16,MO08,静态符合 / 既定能力报错走排查，复现及获准后才修复另见 skills/charles-debug/SKILL.md:10–12。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:21,候选、输入、环境或权限变更,
+IV-local,1,IV16,MO08,静态符合 / 既定能力报错走排查，复现及获准后才修复另见 skills/charles-debug/SKILL.md:10-12。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:21,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO09,静态符合 / 从零先看界面走原型，02.md 第 15 行限制后续开发。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:41,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO10,部分验证 / 示例区分现状、故障和新增，标记歧义后助手仅要求澄清，未测模型提问。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:46 + probe.py#MO10,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO11,静态符合 / 已知故障与仅复现的上限明确时不追问入口名。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/01.md:44,候选、输入、环境或权限变更,
@@ -1002,7 +1002,7 @@ IV-local,1,IV16,MO43,静态符合 / 计划展示产物和停止点，02.md 第 2
 IV-local,1,IV16,MO44,静态符合 / 要求按实际状态汇总、保留未完成项，未演练三任务汇报。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/04.md:17,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO45,部分验证 / 推荐模式仅返回推荐且无允许动作，未采集真实最终措辞。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/04.md:17 + probe.py#MO45,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO46,受阻 / 有统一验收维度，缺同一任务直调与 mode 运行对照，未额外调用模型。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,阻塞,skills/charles-mode/references/shared/mode/04.md:20,候选、输入、环境或权限变更,
-IV-local,1,IV16,MO47,静态符合 / 逐项核对第 34–46 行十三对正反例，越权失败规则在第 27 行，未作宿主评测。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/04.md:34,候选、输入、环境或权限变更,
+IV-local,1,IV16,MO47,静态符合 / 逐项核对第 34-46 行十三对正反例，越权失败规则在第 27 行，未作宿主评测。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/04.md:34,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO48,静态符合 / 明确模拟与真实调用分列，未取得逐宿主执行记录。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/04.md:22,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO49,静态符合 / 首页重构先辨目标，找按钮偏向操作或外观需求。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/05.md:4,候选、输入、环境或权限变更,
 IV-local,1,IV16,MO50,静态符合 / 要求结合上下文判断错词，唯一导出对象配合昨日正常指向排查，未实测纠错。,c3c91c18fb13e7329047d292303710d085278909,macOS 本地 / verifier,部分验证,skills/charles-mode/references/shared/mode/05.md:4,候选、输入、环境或权限变更,

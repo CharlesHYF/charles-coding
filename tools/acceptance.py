@@ -15,7 +15,7 @@ from .resources.resolve import NAMES
 from .sync import aliases
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = "8d41d26e914ab84c41ad6af8d5fc403fc342d748b9fbcf6ca462545f133d25f1"
+BASELINE = "83ce1e922b17d3649de585827ecc76d22704176ffcffd662c14d59b8774462c8"
 SPECIAL = {
     "charles-prd-reader": "charles-prd-new",
     "charles-prototype-ui": "charles-prototype",
