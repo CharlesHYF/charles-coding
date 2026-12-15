@@ -1,0 +1,112 @@
+{
+  "role": "task-verifier",
+  "verified_sha": "1c72148f239428432119f63a35e785a50006b850",
+  "verified_tree": "12b6c41e0b41ccf715e02e61cbcc60b472e69fba",
+  "base_sha": "d14213e91f29cc87262bc7916eba3de9c5b7bc55",
+  "merge_sha": "ed7feaf0bc3cc8e26439d854e642a8bcc83a6c00",
+  "repository": "CharlesHYF/charles-coding",
+  "pr": 3,
+  "task": "drawio-layout",
+  "target_branch": "main",
+  "source_branch": "feature/drawio-layout",
+  "mode": "auto independent review",
+  "author": {
+    "agent_id": "/root"
+  },
+  "participants": [
+    "/root"
+  ],
+  "verifier": {
+    "agent_id": "/root/verifier-sonnet",
+    "model": "claude-sonnet-5-5",
+    "isolation": "new independent clone and detached HEAD, non-author"
+  },
+  "verdict": "pass",
+  "ci": {
+    "exit_code": 0,
+    "scope": "Local full verification on head and on GitHub merge commit (tree identical to head), 272/272 each, run with PyYAML from packaging/requirements.txt in an external venv via make PYTHON=. Cloud CI tracked separately."
+  },
+  "commands": [
+    {
+      "cmd": "make verify PYTHON=<venv with packaging/requirements.txt> SNAPSHOT=commit REV=1c72148f239428432119f63a35e785a50006b850 VERIFY_BASE=d14213e91f29cc87262bc7916eba3de9c5b7bc55 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    },
+    {
+      "cmd": "make verify PYTHON=<venv with packaging/requirements.txt> SNAPSHOT=commit REV=ed7feaf0bc3cc8e26439d854e642a8bcc83a6c00 VERIFY_BASE=d14213e91f29cc87262bc7916eba3de9c5b7bc55 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "ed7feaf0bc3cc8e26439d854e642a8bcc83a6c00"
+    },
+    {
+      "cmd": "make acceptance PYTHON=<venv>",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    },
+    {
+      "cmd": "python3 standards/coding/check_docs.py $(git ls-files '*.md' | grep -v '^tests/')",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    },
+    {
+      "cmd": "python3 standards/coding/check_docs.py --readme README.md",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    },
+    {
+      "cmd": "git diff --check d14213e91f29cc87262bc7916eba3de9c5b7bc55 1c72148f239428432119f63a35e785a50006b850",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    },
+    {
+      "cmd": "python -m unittest tests.contracts.test_legacy_eng (23 tests)",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    },
+    {
+      "cmd": "python -m unittest tests.contracts.test_legacy_eng.DiagramExport on a copy with base render.py in standards/graph and skills/charles-graph (expected nonzero: test_drawio_layout fails at grid alignment)",
+      "exit_code": 1,
+      "claimed_exit": 1,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    },
+    {
+      "cmd": "fuzz: 3000 random graphs (1-9 nodes, self-loops, cycles, isolated nodes) through render drawio, checked with the test's overlap/segment helpers: 0 crashes, 0 node overlaps, 0 edge-through-node",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    },
+    {
+      "cmd": "render.py on single node, self-loop, isolated node, pure cycle, branch+skip+back-edge graph for drawio/mermaid/ascii: rc 0, mermaid and ascii byte-identical to base",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "1c72148f239428432119f63a35e785a50006b850"
+    }
+  ],
+  "scope": "Reviewed d14213e..1c72148 (15 files): render.py find_back_edges (iterative DFS in declaration order), rank_nodes (Kahn on DAG after removing back edges, so cycles with no zero-indegree node still terminate and rank), place_nodes, route_edges and render integration; new test_drawio_layout; tools/verify.py test_legacy_eng 22->23 and sha256 4d71281a in ci.yml match the actual sha256 of tools/verify.py; 23 methods run; 5 skills render.py/usage.md copies byte-identical to standards/graph. Test fails on base implementation (non-multiple-of-10 geometry) and passes on head. Edge inputs: single node, self-loop, isolated node, 3-cycle, empty graph/unknown node/duplicate edge are rejected by existing validation before layout (same errors as base); mermaid and ascii output byte-identical to base on the same inputs. Hands-on: drawio output for a 6-node graph with branch, skip-layer and back edges was drawn to SVG/PNG from node geometry and exitX/exitY/entryX/entryY plus mxPoint waypoints; no line crosses a node, no node overlap, labels readable at node level. Not covered: draw.io desktop is not installed (/Applications/draw.io.app absent), so no native draw.io render; edge label placement by draw.io was not observed (my SVG put labels at the polyline middle approximately); the test only checks segments against non-endpoint nodes, so a line crossing its own source or target node is not asserted (visual check showed none); cloud CI, Windows/Linux, release approval not covered.",
+  "findings": [
+    {
+      "severity": "limitation",
+      "summary": "Default python3 lacks PyYAML; passing run needs a venv from packaging/requirements.txt as CI does. Not a code defect."
+    },
+    {
+      "severity": "minor",
+      "summary": "Cosmetic only: parallel edges between the same layers may share or overlap horizontal gap lines and lane corners in dense graphs (visible in the 6-node sample); no node crossing."
+    }
+  ]
+}
