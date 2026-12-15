@@ -1,0 +1,95 @@
+{
+  "role": "task-verifier",
+  "verified_sha": "91f725c32ffe51d32374c64d33f36399f143b45d",
+  "verified_tree": "e7f3fb396f465dff09919952aca7bf3fe2420abc",
+  "base_sha": "bebd52158af67d75d324f298a509760f8401fa50",
+  "merge_sha": "38d3fadc8bbadc368468c2fd80585791915f04fc",
+  "repository": "CharlesHYF/charles-coding",
+  "pr": 1,
+  "task": "toolkit-1",
+  "target_branch": "main",
+  "source_branch": "feature/toolkit-1",
+  "mode": "auto independent review",
+  "author": {
+    "agent_id": "/root"
+  },
+  "participants": [
+    "/root"
+  ],
+  "verifier": {
+    "agent_id": "/root/verifier-sonnet",
+    "model": "claude-sonnet-5-5",
+    "isolation": "new independent clone and detached HEAD, non-author"
+  },
+  "verdict": "pass",
+  "ci": {
+    "exit_code": 0,
+    "scope": "Local full verification on new head and on the fresh GitHub merge commit (tree identical to head), 268/268 each, run with PyYAML 6.0.3 from packaging/requirements.txt in an external venv via make PYTHON=. Cloud CI tracked separately."
+  },
+  "commands": [
+    {
+      "cmd": "make verify PYTHON=<venv with packaging/requirements.txt> SNAPSHOT=commit REV=91f725c32ffe51d32374c64d33f36399f143b45d VERIFY_BASE=bebd52158af67d75d324f298a509760f8401fa50 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "91f725c32ffe51d32374c64d33f36399f143b45d"
+    },
+    {
+      "cmd": "make verify PYTHON=<venv with packaging/requirements.txt> SNAPSHOT=commit REV=38d3fadc8bbadc368468c2fd80585791915f04fc VERIFY_BASE=bebd52158af67d75d324f298a509760f8401fa50 FORMAT=json",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "38d3fadc8bbadc368468c2fd80585791915f04fc"
+    },
+    {
+      "cmd": "make acceptance",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "91f725c32ffe51d32374c64d33f36399f143b45d"
+    },
+    {
+      "cmd": "python3 standards/coding/check_docs.py --readme README.md",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "91f725c32ffe51d32374c64d33f36399f143b45d"
+    },
+    {
+      "cmd": "python3 standards/coding/check_docs.py $(git ls-files '*.md' | grep -v '^tests/')",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "91f725c32ffe51d32374c64d33f36399f143b45d"
+    },
+    {
+      "cmd": "NODE_PATH=<demo>/node_modules CHROME_BIN=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" node tests/browser/check.cjs <empty tmp dir>",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "91f725c32ffe51d32374c64d33f36399f143b45d"
+    },
+    {
+      "cmd": "git diff --check b0c7ada HEAD",
+      "exit_code": 0,
+      "claimed_exit": 0,
+      "replayed": true,
+      "revision": "91f725c32ffe51d32374c64d33f36399f143b45d"
+    }
+  ],
+  "scope": "Reviewed b0c7ada..91f725c (317 files). acceptance.csv: all 946 rows identical in id/module/source/line/columns; only text change is curly double quotes to CSV-escaped straight quotes (74 chars, 37 rows pairs), line-number column unchanged for every row (baseline-point lines, not edited); evidence.csv only en dash to hyphen and 2 quotes. No curly quotes/CJK corner quotes/Unicode dashes remain in tracked *.md; no URL, table separator or fenced-code damage found by script (only fenced edit is the intended README git clone line). README no longer references feature/toolkit-1 (badge branch query and clone --branch removed). Independent Playwright script on orders/shop/article at widths 1360/1200/1199/390: expanded at >=1200, collapsed below, Alt+P toggles, ?review=0 removes #console and toggle and Alt+P stays inert. Not covered: cloud CI, other browsers, mobile hardware, native builds, release approval.",
+  "findings": [
+    {
+      "severity": "minor",
+      "summary": "Task brief says acceptance.csv line numbers were updated, but none changed: column 4 is the baseline-point line number and is intentionally untouched; only quote characters changed, so clause text and ids are preserved. BASELINE hash in tools/acceptance.py updated consistently and make acceptance passes. docs/m0/acceptance.csv"
+    },
+    {
+      "severity": "limitation",
+      "summary": "Default python3 on verifier host lacks PyYAML, so make verify without the locked dependency exits 2 (58 blocked, 210/268). Passing run requires .venv or PYTHON= pointing to an environment installed from packaging/requirements.txt, as CI does. Not a code defect."
+    },
+    {
+      "severity": "limitation",
+      "summary": "No claim of full historical behavior parity, other browsers, mobile hardware, native builds, remote CI completion, merge or release approval."
+    }
+  ]
+}
