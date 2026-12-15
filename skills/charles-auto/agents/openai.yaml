@@ -1,0 +1,5 @@
+interface:
+  display_name: "Charles · 显式团队执行"
+  short_description: "按明确授权组织工程任务与独立验证"
+policy:
+  allow_implicit_invocation: false

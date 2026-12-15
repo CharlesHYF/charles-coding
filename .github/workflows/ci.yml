@@ -1,0 +1,139 @@
+name: Toolkit CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  resources:
+    name: 14 个 Skill 构建、同步与独立校验
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: packaging/requirements.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: 核对本批调度入口与依赖锁
+        id: policy
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum --check <<'CHECKS'
+          afbc6f0d6f5994effe425f07378d2114ac2abb177e3e96b2e506982e22ee1971  tools/verify.py
+          7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
+          5148bb78ac080dd30192303319d90e2e449f500dd78d6847edfe41b5619a8015  Makefile
+          0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
+          CHECKS
+      - name: 准备锁定的 YAML 校验器
+        run: >-
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt
+      - name: 校验检出组合并执行全部合同与迁移回归
+        if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+        env:
+          TARGET_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$TARGET_BASE" =~ ^[0-9a-f]{40}$ && "$TARGET_BASE" != 0000000000000000000000000000000000000000 ]]; then
+            export VERIFY_BASE="$TARGET_BASE"
+          fi
+          make verify SNAPSHOT=commit REV="$GITHUB_SHA" FORMAT=json
+
+  isolated:
+    name: 无历史目录安装与恢复
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: packaging/requirements.txt
+      - run: >-
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt
+      - name: 核对隔离安装、重复同步和卸载
+        run: |
+          set -eu
+          test ! -e baseline
+          HOME="$(mktemp -d)"
+          export HOME
+          clients=(.agents .codex .claude .cursor .gemini .trae .rovodev)
+          for client in "${clients[@]}"; do mkdir "$HOME/$client"; done
+          make build FORMAT=json > "$RUNNER_TEMP/build.json"
+          git diff --exit-code
+          make acceptance
+          make preview > "$RUNNER_TEMP/plan.json"
+          make sync > "$RUNNER_TEMP/install.json"
+          make sync > "$RUNNER_TEMP/repeat.json"
+          python -c 'import json,sys; rows=json.load(open(sys.argv[1]))["targets"]; assert len(rows)==7 and all(not r["changes"] and len(r["unchanged"])==14 for r in rows)' "$RUNNER_TEMP/repeat.json"
+          for client in "${clients[@]}"; do
+            diff -qr -x .charles-coding.json skills "$HOME/$client/skills"
+          done
+          make uninstall ALL=1 > "$RUNNER_TEMP/remove.json"
+          test -z "$(find "$HOME" -name SKILL.md -print -quit)"
+
+  browser:
+    name: 离线原型和阅读页
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+        working-directory: tests/browser
+      - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/check.cjs "$RUNNER_TEMP"
+
+  lint:
+    name: 16 栈脚手架与钩子
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -B tests/check_templates.py
+
+  ci:
+    name: ci
+    if: ${{ always() }}
+    needs: [resources, isolated, browser, lint]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: 确认所有检查成功
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            test "$result" = success || exit 1
+          done
+          test -n "$RESULTS"

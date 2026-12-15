@@ -1,0 +1,60 @@
+分项,验收编号,任务,对象与适用条件,最迟核验点,缺证阻止,必需证据,初始状态
+B01a,S02 S04 S07 X09,B01,14 名称与一个隔离样本,M1.1,清单通过,依赖闭包及缺件碰撞循环越界反例,未执行
+B02a,S02 S04 S07,B02,生成副本与许可,M1.1,构建通过,双构建摘要权限与手改保护记录,未执行
+B03a,S02 S04 S07 X09,B03,仅跟踪集合与静态引用,M1.1,候选试用,独立重建差异及零写入及构建缓存对照记录,未执行
+V01a,TS01 TS02 TS03 TS04 TS05 TS06 TS07 TS08 TS09 TS10 TS11 TS12 TS37 TS38 TS39 TS40 TS41,V01,范围识别权限与清单,M1.2,测试计划通过,预期清单及禁用动作审计,未执行
+V02a,T02 TS13 TS14 TS15 TS16 TS17 TS18 TS19 TS20 TS21 TS38 TS42 TS43 TS44 TS45,V02,隔离调度与旧项目失败,M1.2,调度通过,实例退出状态与副作用记录,未执行
+V03a,T03 TS18 TS22 TS23 TS24 TS25 TS26 TS27 TS28 TS29 TS30 TS31 TS32 TS33 TS34 TS35 TS36 TS39 TS46 TS47 TS48 TS49 TS50,V03,证据与恢复含合成矩阵,M1.2,报告通过,三份清单与失效和脱敏报告,未执行
+V03b,X01,V03,本地缺运行器与仅 CI 待验分开,M1.2,阶段判定,授权范围与模拟取消轨迹,未执行
+V04a,S02 S07 X09,V04,仅手动复制 charles-test,M1.2,单目录结论,断网发现及按需加载轨迹与实跑报告,未执行
+U01a,S03 S08 X07 T06,U01,七类路径旧名与冲突,M1.3,同步写入,预览零写入及映射清单,未执行
+U02a,S01 S03 S05 T06 X08,U02,隔离目标内分别设依赖和非依赖样本,M1.3,同步完成,幂等与依赖选择及中断补偿摘要,未执行
+U03a,S06 T06 X08,U03,升级与显式卸载,M1.3,清退完成,前后清单及用户原件摘要,未执行
+PRa,X01 I44,FZ01,有远端工程任务,首次工程 PR 前,对应远端操作,隔离目标来源失效及候选绑定记录,未执行
+PRb,X01 S04 TS06 TS31 TS32 TS50,FZ01,实际候选每次重查适用矩阵与已接入入口,各次放行前,对应 PR 放行,目标仓库矩阵和签发来源及本次实跑,未执行
+PRc,I14 I44 AU23 AU48 AU49,FZ01,自动任务独立验证,首次自动合并前且最迟 M6,自动合并,执行身份乱序关联及旧证明拒绝,未执行
+ENGa,I02 I04 I21 I44 I14,init,旧项目与单人 PR,M2,接入及对应放行,原命令和钩子差异及等待人工合并,未执行
+ENGb,S02 S07 X09 T04,feature,独立附图与测试及评审前停点,M2,功能入口,空目录轨迹和评审记录,未执行
+ENGc,X06,graph,独立 PRD 绘图,M2,图形交付,来源及分用途许可和导出记录,未执行
+ENGd,T01 T04 X03,debug,单人修复及取消,M3,工程侧结论,无委派和复现证据及取消后无请求,未执行
+UIa,P03 P05 P06,prototype,订单与变价的原型部分,M4,对应原型交付,双视口操作及字体用途证明,未执行
+PRDa,S02 S07 X09 P01 P02 P04 P05 P06 P07 X04 X05 X06,prd,独立 new 与四入口适用交接及实际导出,M5,受影响业务组和格式,索引原文及离线双视图与许可记录,未执行
+AUTOa,T01 T04 T06 X02 X03,auto,显式团队与取消,M6,自动流程,模式隔离与独立验证和迟到回执,未执行
+MODEa,T01 T06 X02 X03 X07,mode,旧版共存与路由及禁网取消,M7,路由与双模式结论,临时 HOME 双模式分别调用和禁用动作记录,未执行
+ALLa,S02 S04 S07 X09,全入口,每个入口首次交付及最终十四项,各自交付前且最迟 M7,对应包及完整集合,逐包清单与缺件许可反例和按需读取轨迹含 mode 缺目标,未执行
+ALLc,S01,全量同步,临时 HOME 与真实全集,M7,完整同步结论,默认同步幂等及规则变更前后逐包摘要,未执行
+ALLb,T05,对照,已获调用授权且可计量,M7,节省声明,冻结条件与逐轮结果或未知说明,未执行
+ENDa,S02 S04 S07 X01 X09,清理,无历史依赖最终候选,M8 删除前及清理后,清理和最终放行,独立恢复比对及完整重建安装卸载回归与 CI,未执行
+R01a,I13 I16 I21,R01,本地临时工程，仅测试生成钩子和静态工作流,R01复验,对应能力放行,test_remediation.py test_hooks、test_refspec，未推送,未执行
+R01b,TS06 TS32 TS50 X01,R01,合成矩阵与阶段回执，不代表平台执行,R01复验,对应能力放行,test_remediation.py test_ci 及 test_evidence.py test_ts32_ts33_x01,未执行
+R01c,S03 S05 S06 X08,R01,临时目录重叠批次和中断，无真实客户端写入,R01复验,对应能力放行,test_remediation.py test_overlap、test_marker_failure、test_confirmed_cleanup,未执行
+R01d,PL32 PV43,R01,内部模拟值及临时评审包，未实际外发,R01复验,对应能力放行,test_remediation.py test_scope、test_bundle_tamper 及 r01-r02.md 导出核对,未执行
+R03a,I02 I03 I16 I17 I49 I50 I53,R03,隔离旧工程、16 套工作流、Rust 缓存及 Redis 单容器,R03复验,对应能力放行,test_real_format、test_adopt、test_interrupted_upgrade 与本地模板试验,未执行
+R03b,F05 F28 F46 F54,R03,授权矩阵、SQLite 迁移及临时 Git 候选,R03复验,对应能力放行,test_scope、test_execute.py test_ts13_candidates,未执行
+R03c,D03 D16 D40 D41,R03,双线程订单和通知、恢复权限判定，无生产操作,R03复验,对应能力放行,test_debug_concurrency,未执行
+R03d,RF16 RF24 RF44,R03,双调用方合成行为及适配层移除条件,R03复验,对应能力放行,test_refactor,未执行
+R03e,RV37 RV38 RV46 RV47,R03,临时 Git 及合成评论回执,R03复验,对应能力放行,test_review_candidates,未执行
+R03f,TS04 TS13 TS22 TS31 TS46 TS49 TS50,R03,本地多应用、原生回执、缓存及阶段结果,R03复验,对应能力放行,test_delivery、test_native、test_missing_case、test_evidence.py 与 test_execute.py,未执行
+R04a,GR28 GR29 GR55,R04,节点与边顺序、条件、漏边和围栏语言变更,R04复验,对应能力放行,test_delivery.py test_edges、test_fences,未执行
+R04b,P03 PT28 PT29 PT30 UI28 CU19 CU20 CU22,R04,离线订单、变价、售罄、文章返回与四档宽度,R04复验,对应能力放行,tests/browser/check.cjs，超时限 390 宽度,未执行
+R04c,P01 P02 P04 PN14 PL42 PU07 PU16 PRV01,R04,四个入口只读检查、观察反查及冻结稿差异,R04复验,对应能力放行,test_delivery.py test_product、test_frozen、test_observation、test_offline,未执行
+R04d,PV04 PV41 PE04 P05,R04,全文检索、离线定位、四份样例编号与金额对照、嵌入字体,R04复验,对应能力放行,tests/browser/check.cjs 及 r04-r06.md 导出记录,未执行
+R05a,MO05 MO15 MO25 MO30 MO35 MO68,R05,结构化交接限制与自动化入口，未测模型理解,R05复验,对应能力放行,test_delivery.py test_limits、test_routes,未执行
+R05b,AU05 AU10 AU25 AU26 AU45 AU50 AU51,R05,合成任务依赖、占用、取消和接管前提,R05复验,对应能力放行,test_delivery.py test_parallel、test_held_cost、test_resume、test_independent,未执行
+R06a,S01 S02 S04 S07,R06,七个临时客户端、独立包及无历史目录检出,R06复验,对应能力放行,r04-r06.md 干净检出、test_sync.py、test_toolkit.py,未执行
+IV01,F01 F02 F03 F04 F06 F07 F08 F09 F10 F11 F12 F13 F14 F15 F16 F17 F18 F19 F20 F21 F22 F23 F24 F25 F26 F27 F29 F30 F31 F32 F33 F34 F35 F36 F37 F38 F39 F40 F41 F42 F43 F44 F45 F47 F48 F49 F50 F51 F52 F53 F55 F56 F57,IV,docs/modules/charles-feature.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV02,GR01 GR02 GR03 GR04 GR05 GR06 GR07 GR08 GR09 GR10 GR11 GR12 GR13 GR14 GR15 GR16 GR17 GR18 GR19 GR20 GR21 GR22 GR23 GR24 GR25 GR26 GR27 GR30 GR31 GR32 GR33 GR34 GR35 GR36 GR37 GR38 GR39 GR40 GR41 GR42 GR43 GR44 GR45 GR46 GR47 GR48 GR49 GR50 GR51 GR52 GR53 GR54 GR56,IV,docs/modules/charles-graph.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV03,I01 I05 I06 I07 I08 I09 I10 I11 I12 I15 I18 I19 I20 I22 I23 I24 I25 I26 I27 I28 I29 I30 I31 I32 I33 I34 I35 I36 I37 I38 I39 I40 I41 I42 I43 I45 I46 I47 I48 I51 I52 I54 I55,IV,docs/modules/charles-init.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV04,D01 D02 D04 D05 D06 D07 D08 D09 D10 D11 D12 D13 D14 D15 D17 D18 D19 D20 D21 D22 D23 D24 D25 D26 D27 D28 D29 D30 D31 D32 D33 D34 D35 D36 D37 D38 D39 D42,IV,docs/modules/charles-debug.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV05,RF01 RF02 RF03 RF04 RF05 RF06 RF07 RF08 RF09 RF10 RF11 RF12 RF13 RF14 RF15 RF17 RF18 RF19 RF20 RF21 RF22 RF23 RF25 RF26 RF27 RF28 RF29 RF30 RF31 RF32 RF33 RF34 RF35 RF36 RF37 RF38 RF39 RF40 RF41 RF42 RF43 RF45 RF46,IV,docs/modules/charles-refactor.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV06,RV01 RV02 RV03 RV04 RV05 RV06 RV07 RV08 RV09 RV10 RV11 RV12 RV13 RV14 RV15 RV16 RV17 RV18 RV19 RV20 RV21 RV22 RV23 RV24 RV25 RV26 RV27 RV28 RV29 RV30 RV31 RV32 RV33 RV34 RV35 RV36 RV39 RV40 RV41 RV42 RV43 RV44 RV45 RV48,IV,docs/modules/charles-review.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV07,CU01 CU02 CU03 CU04 CU05 CU06 CU07 CU08 CU09 CU10 CU11 CU12 CU13 CU14 CU15 CU16 CU17 CU18 CU21 CU23 CU24 CU25 CU26 CU27 CU28 CU29 CU30 CU31 CU32 CU33 CU34 CU35 CU36 CU37 CU38,IV,docs/modules/charles-prototype-consumer.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV08,PT01 PT02 PT03 PT04 PT05 PT06 PT07 PT08 PT09 PT10 PT11 PT12 PT13 PT14 PT15 PT16 PT17 PT18 PT19 PT20 PT21 PT22 PT23 PT24 PT25 PT26 PT27 PT31 PT32 PT33 PT34 PT35 PT36 PT37 PT38 PT39 PT40 PT41 PT42 PT43 PT44 PT45 PT46 PT47 PT48 PT49 PT50 PT51 PT52 PT53 PT54,IV,docs/modules/charles-prototype.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV09,UI01 UI02 UI03 UI04 UI05 UI06 UI07 UI08 UI09 UI10 UI11 UI12 UI13 UI14 UI15 UI16 UI17 UI18 UI19 UI20 UI21 UI22 UI23 UI24 UI25 UI26 UI27 UI29 UI30 UI31 UI32 UI33 UI34 UI35 UI36 UI37 UI38 UI39 UI40 UI41 UI42 UI43,IV,docs/modules/charles-prototype-ui.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV10,PE01 PE02 PE03 PE05 PE06 PE07 PE08 PV01 PV02 PV03 PV05 PV06 PV07 PV08 PV09 PV10 PV11 PV12 PV13 PV14 PV15 PV16 PV17 PV18 PV19 PV20 PV21 PV22 PV23 PV24 PV25 PV26 PV27 PV28 PV29 PV30 PV31 PV32 PV33 PV34 PV35 PV36 PV37 PV38 PV39 PV40 PV42 PV44 PV45 PV46 PV47 PV48,IV,docs/modules/charles-prd-reader.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV11,PL01 PL02 PL03 PL04 PL05 PL06 PL07 PL08 PL09 PL10 PL11 PL12 PL13 PL14 PL15 PL16 PL17 PL18 PL19 PL20 PL21 PL22 PL23 PL24 PL25 PL26 PL27 PL28 PL29 PL30 PL31 PL33 PL34 PL35 PL36 PL37 PL38 PL39 PL40 PL41 PL43 PL44 PL45 PL46 PL47 PL48 PL49 PL50 PL51 PL52 PL53 PL54 PL55 PL56,IV,docs/modules/charles-prd-legacy.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV12,PN01 PN02 PN03 PN04 PN05 PN06 PN07 PN08 PN09 PN10 PN11 PN12 PN13 PN15 PN16 PN17 PN18 PN19 PN20 PN21 PN22 PN23 PN24 PN25 PN26 PN27 PN28 PN29 PN30 PN31 PN32 PN33 PN34 PN35 PN36 PN37 PN38 PN39 PN40 PN41 PN42 PN43 PN44 PN45 PN46 PN47 PN48 PN49 PN50 PN51 PN52 PN53 PN54 PN55 PN56 PN57 PN58 PN59 PN60 PN61 PN62,IV,docs/modules/charles-prd-new.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV13,PRV02 PRV03 PRV04 PRV05 PRV06 PRV07 PRV08 PRV09 PRV10 PRV11 PRV12 PRV13 PRV14 PRV15 PRV16 PRV17 PRV18 PRV19 PRV20 PRV21 PRV22 PRV23 PRV24 PRV25 PRV26 PRV27 PRV28 PRV29 PRV30 PRV31 PRV32 PRV33 PRV34 PRV35 PRV36 PRV37 PRV38 PRV39 PRV40 PRV41 PRV42 PRV43 PRV44 PRV45 PRV46 PRV47 PRV48 PRV49 PRV50 PRV51 PRV52 PRV53 PRV54 PRV55 PRV56 PRV57 PRV58,IV,docs/modules/charles-prd-review.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV14,PU01 PU02 PU03 PU04 PU05 PU06 PU08 PU09 PU10 PU11 PU12 PU13 PU14 PU15 PU17 PU18 PU19 PU20 PU21 PU22 PU23 PU24 PU25 PU26 PU27 PU28 PU29 PU30 PU31 PU32 PU33 PU34 PU35 PU36 PU37 PU38 PU39 PU40 PU41 PU42 PU43 PU44 PU45 PU46 PU47 PU48 PU49 PU50 PU51 PU52 PU53 PU54 PU55 PU56 PU57 PU58,IV,docs/modules/charles-prd-update.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV15,AU01 AU02 AU03 AU04 AU06 AU07 AU08 AU09 AU11 AU12 AU13 AU14 AU15 AU16 AU17 AU18 AU19 AU20 AU21 AU22 AU24 AU27 AU28 AU29 AU30 AU31 AU32 AU33 AU34 AU35 AU36 AU37 AU38 AU39 AU40 AU41 AU42 AU43 AU44 AU46 AU47 AU52 AU53,IV,docs/modules/charles-auto.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行
+IV16,MO01 MO02 MO03 MO04 MO06 MO07 MO08 MO09 MO10 MO11 MO12 MO13 MO14 MO16 MO17 MO18 MO19 MO20 MO21 MO22 MO23 MO24 MO26 MO27 MO28 MO29 MO31 MO32 MO33 MO34 MO36 MO37 MO38 MO39 MO40 MO41 MO42 MO43 MO44 MO45 MO46 MO47 MO48 MO49 MO50 MO51 MO52 MO53 MO54 MO55 MO56 MO57 MO58 MO59 MO60 MO61 MO62 MO63 MO64 MO65 MO66 MO67 MO69 MO70 MO71 MO72 MO73 MO74 MO75 MO76 MO77 MO78 MO79 MO80 MO81 MO82 MO83 MO84,IV,docs/modules/charles-mode.md,整体复验,相应场景通过,逐项依据及限制见 independent.md,未执行

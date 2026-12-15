@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>需求工作稿</title>
+<style>
+@font-face{font-family:Bridge;src:url(bridge.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+body{font:15px/1.8 Bridge,sans-serif;color:#1b302f;background:#f7f8f6;margin:0}header{display:flex;align-items:center;gap:13px;padding:14px 4vw;background:#153f3a;color:white}header b{font-size:17px}header a{color:#e7fff3;margin-left:auto;font-size:13px}header i{width:22px;height:22px;border:2px solid #aff0d0;border-radius:50% 50% 50% 0;transform:rotate(45deg)}.layout{display:grid;grid-template-columns:260px minmax(0,770px);gap:6%;max-width:1200px;margin:auto;padding:38px 4vw}aside{position:sticky;top:20px;align-self:start;max-height:91vh;overflow:auto}input,button{font:inherit;padding:10px 14px;background:white;color:inherit;border:1px solid #d2ddd7;border-radius:9px}button{cursor:pointer}input{width:100%}nav{margin-top:18px}nav a{display:block;padding:11px 13px;color:#33514d;border-radius:9px;text-decoration:none;font-size:14px}nav a:hover,nav .active{background:#deede6}small,.tag{color:#347462;font-size:12px;letter-spacing:.07em;font-weight:600}small{display:block}h1{font-size:29px;line-height:1.4;margin:10px 0}h2{font-size:20px;line-height:1.5;margin:6px 0 12px}p{white-space:pre-wrap;margin:10px 0;overflow-wrap:anywhere}a{color:#177460;text-underline-offset:4px}section{padding:24px 0;border-top:1px solid #dce4df;scroll-margin:16px}section:target{border-color:#308462}section p{color:#435654}main>p{margin-bottom:30px}#decisions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 28px}#decisions a{color:#784614;background:#fff1d9;border-radius:8px;padding:8px 12px;text-decoration:none;font-size:14px}footer{font-size:12px;color:#697a73}#end{height:35vh}
+@media(max-width:760px){.layout{display:block;padding:18px}aside{position:static;max-height:none}nav{display:flex;overflow:auto;margin:8px 0 18px}nav a{flex:none;max-width:240px}h1{font-size:24px}header b{font-size:15px}header a{white-space:nowrap}section{padding:18px 0}}
+@media print{aside,header,#end,#decisions,button{display:none}.layout{display:block;padding:0}body{background:white;font-size:11pt}section{break-inside:avoid}h2{break-after:avoid}}
+main,aside{min-width:0}h1,h2,nav a,.tag{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #16806e;outline-offset:3px}
+#results{margin:9px 0}#filters{display:flex;align-items:center;gap:8px}
+#filters button{padding:6px 10px;font-size:13px;white-space:nowrap}
+#filters input{min-width:0}
+#items section:target{box-shadow:inset 3px 0 #308462;padding-left:18px}
+@media(max-width:760px){nav{scroll-snap-type:x proximity}nav a{scroll-snap-align:start}}
+#feedback{width:min(560px,92vw);border:1px solid #b8cdc6;border-radius:14px;color:inherit}#feedback::backdrop{background:#173a3755}
+textarea{width:100%;font:inherit;min-height:10em}section .tool{margin:10px 14px 0 0;display:inline-block;font-size:14px;padding:7px 12px}
+section .scene{background:#155948;color:white;border-radius:9px;text-decoration:none}main{overflow-wrap:anywhere}
+@media print{section .tool,#feedback{display:none}}
+</style>
+<header id="top"><i></i><b>产品需求　/　工作稿</b><a href="source.md">查看原文</a></header><div class="layout"><aside><div id="filters"><input type="search" placeholder="查找任务、规则或编号" aria-label="查找"><button id="clear" type="button">清空</button></div><small id="results" role="status"></small><nav aria-label="目录"></nav><small id="empty" hidden>未找到，请检查关键词</small></aside>
+<main><span class="tag" id="draft"></span><h1></h1><p id="intro"></p><div id="decisions"></div><div id="items"></div><footer></footer><a href="#top">返回目录</a><div id="end"></div></main></div>
+<dialog id="feedback" aria-labelledby="feedback-title"><h2 id="feedback-title">工作稿</h2><textarea readonly aria-label="工作稿"></textarea><p role="status"></p><button id="copy">复制</button> <button id="close">返回</button></dialog>
+<script>
+const scenes=__SCENES__;
+
+const doc=__DATA__,get=s=>document.querySelector(s),create=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+document.title=get('h1').textContent=doc.title;get('#draft').textContent=doc.draft;get('#intro').textContent=doc.intro;
+const feedback=get('#feedback'),field=get('textarea');
+get('#close').onclick=()=>feedback.close();
+get('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(field.value);get('#feedback p').textContent='已复制'}
+ catch{field.focus();field.select();get('#feedback p').textContent='请手动复制'}
+};
+for(const [key,r] of Object.entries(doc.items)){
+ const nav=create(get('nav'),'a','');nav.href='#'+key;create(nav,'small',key);nav.append(r.title);
+ if(key.startsWith('DEC')&&r.body.includes('待确认'))create(get('#decisions'),'a','待确认 · '+r.title).href=nav.href;
+ const el=create(get('#items'),'section','');el.id=key;create(el,'span',key+'　/　原文第 '+r.line+' 行').className='tag';create(el,'h2',r.title);
+ const p=create(el,'p','');for(const piece of r.body.split(/((?:Task|REQ|AC|DEC|OBS|CHG)-[0-9]+(?![0-9]|[.-][0-9]))/g)){
+ if(doc.items[piece])create(p,'a',piece).href='#'+piece;else p.append(piece)}
+ for(const url of scenes[key]||[]){
+  const a=create(el,'a','打开模拟场景');a.href=url;a.target='_blank';a.rel='noopener';a.className='tool scene'
+ }
+ if(!scenes[key]&&/(?:orders|shop|article)\.html/.test(r.body))create(el,'small','场景未提供，请核对原文');
+ const button=create(el,'button','复制定位');button.className='tool';
+ button.onclick=()=>{
+  field.value=[doc.title,doc.draft,'reader.html#'+key,r.title,r.body,doc.source].join('\n');
+  get('#feedback p').textContent='';feedback.showModal();field.focus();field.select()
+ };
+ if(r.back.length){const row=create(el,'small','关联　');for(const id of r.back)create(row,'a',id+'　').href='#'+id}
+}
+get('footer').textContent='原文摘要　'+doc.source.slice(0,16);
+const search=get('input'),links=[...get('nav').children];
+function filter(){
+ const q=search.value.trim().toLowerCase();let count=0;
+ for(const link of links){
+  const item=doc.items[link.hash.slice(1)];
+  link.hidden=!(link.textContent+' '+item.body).toLowerCase().includes(q);
+  link.style.display=link.hidden?'none':'';
+  if(!link.hidden)count++;
+ }
+ const exact=links.find(link=>link.hash.slice(1).toLowerCase()===q);
+ get('nav').append(...(exact?[exact,...links.filter(link=>link!==exact)]:links));
+ get('#results').textContent=count+' / '+links.length;get('#empty').hidden=!!count;
+}
+search.oninput=filter;
+get('#clear').onclick=()=>{search.value='';filter();search.focus()};
+search.onkeydown=e=>{
+ if(e.key==='Escape'){e.preventDefault();get('#clear').click()}
+ if(e.key==='Enter')get('nav a:not([hidden])')?.click();
+};
+function mark(){
+ const current=links.find(el=>el.hash===location.hash);
+ for(const el of links){
+  el.classList.toggle('active',el===current);
+  if(el===current)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current');
+ }
+ if(current){
+  if(current.hidden)get('#results').textContent='保留筛选，查看关联条目';
+  const target=document.getElementById(current.hash.slice(1));
+  target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView();
+  const nav=get('nav');
+  if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=current.offsetLeft-nav.offsetLeft;
+  else get('aside').scrollTop=current.offsetTop-150;
+ }
+}
+window.onhashchange=mark;
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href^="#"]');
+ if(!link)return;
+ history.replaceState({query:search.value,y:scrollY,focus:[...document.links].indexOf(link)},'');
+ if(link.hash===location.hash)mark()
+});
+window.addEventListener('popstate',event=>{
+ const state=event.state;if(!state)return;
+ search.value=state.query;filter();
+ setTimeout(()=>{document.links[state.focus]?.focus({preventScroll:true});scrollTo(0,state.y)},0)
+});
+filter();mark()
+</script></html>
