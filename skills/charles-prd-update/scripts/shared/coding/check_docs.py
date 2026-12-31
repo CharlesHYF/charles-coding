@@ -6,6 +6,7 @@
 import argparse
 import json
 from urllib.parse import unquote, urlsplit
+from collections.abc import Iterator
 import re
 from pathlib import Path
 
@@ -28,7 +29,7 @@ SECTIONS = [
 ]
 
 
-def body(lines: list[str]) -> dict[int, str]:
+def body(lines: list[str], *, instructions: bool = False) -> dict[int, str]:
     """略过开头成对的 YAML 边界及围栏代码，保留原始行号"""
     start = 0
     if lines[:1] == ["---"] and "---" in lines[1:]:
@@ -37,14 +38,20 @@ def body(lines: list[str]) -> dict[int, str]:
             start = end + 1
     result = {}
     fence = ""
+    prompt = False
     for index, line in enumerate(lines[start:], start + 1):
         if fence:
             if re.fullmatch(
                 r" {0,3}" + fence[0] + "{" + str(len(fence)) + r",}\s*", line
             ):
                 fence = ""
+            elif prompt:
+                result[index] = line
         elif match := re.match(r"^ {0,3}(`{3,}|~{3,})", line):
             fence = match[1]
+            prompt = instructions and line[match.end():].strip().lower() in {
+                "", "text", "plaintext", "prompt",
+            }
         else:
             result[index] = line
     return result
@@ -93,11 +100,70 @@ def readme(path: Path, content: dict[int, str]) -> list[str]:
     return errors
 
 
+# 检查直接指示在正文插入操作结果的语句，冲突需要人判断，不能据此自动改写项目决定。
+RESULT_LOCATION = re.compile(
+    r"(?:原(?:登录)?(?:位置|区域)|(?:登录|表单|页面|正文|原页|卡片)(?:区域|内|上)?|按钮(?:下方|下面|旁边|后面))"
+    r".{0,8}?(?:插入|展示|显示|添加|追加|渲染|放置).{0,10}?(?:结果|消息|提示|错误|反馈)"
+    r"|(?:结果|消息|提示|错误|反馈).{0,8}?(?:插入|展示|显示|添加|追加|渲染|放)"
+    r"在(?:原登录区域|原位置|正文|页面上|按钮下方|按钮下面)"
+)
+LOCAL_STATE = re.compile(r"字段|表单校验|输入框|必填|持续|断网|离线|无权限|不可用|部分失败|结果未知|首次加载|长任务|进度|(?:查询|搜索|筛选|计算)结果")
+NEGATIVE = re.compile(r"禁止|避免|不应|不允许|不要|不得|不能|不再|不在|不把|严禁|请勿|切勿|无需|反例|错误示例")
+
+
+def instructions_by_line(content: dict[int, str]) -> Iterator[tuple[int, str]]:
+    """合并同一指令的 Markdown 软换行，分开列表、标题、表格和独立段落。"""
+    first = previous = 0
+    parts: list[str] = []
+    for number, line in sorted(content.items()):
+        text = line.strip()
+        boundary = not text or text.startswith((">", "#", "|"))
+        item = re.match(r"(?:[-+*]|\d+[.)、])\s*", text)
+        if parts and (
+            boundary or item or parts[-1].startswith("|") or number != previous + 1
+            or parts[-1].endswith(("。", "；", "！", "？", ".", "!", "?"))
+        ):
+            yield first, "".join(parts)
+            parts = []
+        if not text or text.startswith((">", "#")):
+            continue
+        if not parts:
+            first = number
+        parts.append(text)
+        previous = number
+    if parts:
+        yield first, "".join(parts)
+
+
+def feedback_issues(path: Path, lines: list[str]) -> list[str]:
+    """指令文件常把可复制的 Prompt 放在 text 围栏中，保留原文件行号。"""
+    instructions = path.name.lower() in {
+        "prompt.md", "agents.md", "claude.md", "design.md", ".cursorrules",
+    }
+    selected = body(lines, instructions=instructions)
+    errors = []
+    for number, line in instructions_by_line(selected):
+        for sentence in re.split(r"[。！？；]", line):
+            if LOCAL_STATE.search(sentence):
+                continue
+            match = RESULT_LOCATION.search(sentence)
+            if not match:
+                continue
+            if not re.search(r"授权|登录|操作|单次|提交|保存|取消|失败|成功|复制|发送|请求|按钮|原位置|消息条", sentence):
+                continue
+            clause = re.split(r"[，,]", sentence[:match.start()])[-1] + match[0]
+            if NEGATIVE.search(clause) or re.search(r"Toast|Snackbar|浮层", clause, re.I):
+                continue
+            errors.append(f"{number} F21 核对单次结果的呈现渠道。原位指返回位置，单次结果用 Toast，勿在正文插入消息")
+            break
+    return errors
+
+
 def check(path: Path, project: bool = False) -> list[str]:
     """返回指定文件可自动判定的问题，不写文件或访问网络"""
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     content = body(lines)
-    errors = []
+    errors = feedback_issues(path, lines)
     for number, line in content.items():
         if RULE.fullmatch(line):
             errors.append(f"{number} 禁止水平分割线")
@@ -199,21 +265,27 @@ def main() -> int:
     )
     parser.add_argument("--root", type=Path, help="同时检查根目录内链接和静态命令")
     parser.add_argument("--release", help="正式发版时逐份核对 README 的发布版本")
+    parser.add_argument("--feedback-only", action="store_true", help="仅检查指定指令与文档中的反馈渠道冲突")
     parser.add_argument("files", nargs="+", type=Path)
     args = parser.parse_args()
+    if args.feedback_only and (args.release is not None or args.readme):
+        parser.error("消息专项检查不能代替发布或首页检查")
     if args.release is not None and not any(p.name.startswith("README") for p in args.files):
         parser.error("发版核对需要 README")
     failed = False
     for path in args.files:
         if path.is_symlink() or not path.is_file():
             parser.error(f"需要普通文件 {path}")
-        issues = check(path, args.readme and path.name == "README.md")
-        if path.name.startswith("README"):
-            issues.extend(version_issues(path, args.release))
-        if args.root:
-            if not path.resolve().is_relative_to(args.root.resolve()):
-                parser.error("文档越界")
-            issues.extend(content_issues(path, args.root))
+        if args.root and not path.resolve().is_relative_to(args.root.resolve()):
+            parser.error("文档越界")
+        if args.feedback_only:
+            issues = feedback_issues(path, path.read_text(encoding="utf-8-sig").splitlines())
+        else:
+            issues = check(path, args.readme and path.name == "README.md")
+            if path.name.startswith("README"):
+                issues.extend(version_issues(path, args.release))
+            if args.root:
+                issues.extend(content_issues(path, args.root))
         for error in issues:
             print(f"{path}:{error}")
             failed = True

@@ -2,10 +2,12 @@
 name: charles-mode
 description: 不知道选哪个 Skill、需求混杂、口语愿望或 wishcoding 时，协调从需求探索到交付、改口和任务恢复。清晰点名其他入口时直接使用该入口。
 metadata:
-  version: "v1.1.0"
+  version: "v1.1.1"
 ---
 
 # 选择下一步
+涉及界面反馈时，交接时明确返回位置和通知方式。单次结果用 Toast 且只提示一次，字段错误就地说明，持续状态保留恢复入口。先核对项目 PROMPT.md 等约定，遇到冲突追溯用户决定。
+
 按[任务工作流](references/shared/mode/workflow.md)保持同一任务上下文。直接在聊天里讨论，按风险挑战用户未想到的场景。仅问选型或只要方案时在约定位置停止。
 先核对[操作边界](references/shared/common/boundaries.md)。保留原话、否定、阶段和停止点。先识别想拿到的结果，再看是否已有实现、已有需求或出现故障。只用当前已知信息，别为路由通读其他技能。
 

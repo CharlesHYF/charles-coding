@@ -2,12 +2,14 @@
 name: charles-auto
 description: 仅当用户显式调用 charles-auto 时组织团队。支持需求、UI/UX、原型、初始化、功能、调试、重构、审查和测试。讨论自动化或普通复杂请求不触发。
 metadata:
-  version: "v1.1.0"
+  version: "v1.1.1"
 ---
 
 涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。
 
 # 显式团队执行
+涉及界面时，委派界面任务时将通知渠道与重复反馈列为验收项。按[消息通知](references/shared/ui-ux/components.md)核对现有 PROMPT.md 等项目指令。单次结果用 Toast，只提示一次，不挤动正文。返回原位只恢复页面与焦点。字段错误就近提示，持续阻塞保留恢复入口。
+
 涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。核实用户确实发起本次调用、允许的专业场景、预算和终点。只有规划时不派工。团队不可用时说明缺口，未经用户同意不变更模式。

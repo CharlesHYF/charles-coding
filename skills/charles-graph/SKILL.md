@@ -2,7 +2,7 @@
 name: charles-graph
 description: 从业务描述或代码提取关系，创建、检查、转换 Mermaid、ASCII 或可编辑 Draw.io 图。仅查看时不改源图。
 metadata:
-  version: "v1.1.0"
+  version: "v1.1.1"
 ---
 
 # 绘图与核验

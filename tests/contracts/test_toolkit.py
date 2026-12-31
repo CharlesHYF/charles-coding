@@ -92,7 +92,10 @@ class Toolkit(unittest.TestCase):
 
         for role in ("ui-ux", "prototype", "feature", "review", "debug", "test", "auto", "refactor"):
             base = ROOT / ("charles-" + role)
-            self.assertIn("ui-ux/guide.md", (base / "SKILL.md").read_text())
+            entry_text = (base / "SKILL.md").read_text()
+            self.assertIn("ui-ux/guide.md", entry_text)
+            for token in ("ui-ux/components.md", "Toast", "一次", "PROMPT.md"):
+                self.assertIn(token, entry_text, role)
             for file, terms in {
                 "data-display": ["尾缀", "重入"],
                 "components": ["Toast", "aria-describedby", "拦截器"],
@@ -121,6 +124,36 @@ class Toolkit(unittest.TestCase):
         self.assertEqual(len(docs["version_issues"](home, "v1.1.0")), 3)
         home.write_text("发布版本 v1.1.0\n" + chr(96) + "vue@3.5.39" + chr(96))
         self.assertFalse(docs["version_issues"](home, "v1.1.0"))
+        prompt = self.work / "PROMPT.md"
+        prompt.write_text("授权后回到原页面，在原登录区域显示结果。\n单次登录结果统一用 Toast。")
+        self.assertRegex("\n".join(check(prompt)), r"1 F21.*Toast")
+        prompt.write_text("## Prompt\n~~~text\n返回原页，在原登录区域显示结果。\n~~~\n")
+        self.assertRegex("\n".join(check(prompt)), r"3 F21")
+        cli = [
+            "python3", str(self.work / "prd-review/scripts/shared/coding/check_docs.py"),
+            "--feedback-only", "--root", str(self.work), str(prompt),
+        ]
+        result = subprocess.run(cli, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("PROMPT.md:3 F21", result.stdout)
+        prompt.write_text("## 登录\n- 授权完成，在原登录区域\n  显示结果。\n")
+        self.assertRegex("\n".join(check(prompt)), r"2 F21")
+        prompt.write_text("单次请求后在按钮下方显示提示。")
+        self.assertTrue(any("F21" in issue for issue in check(prompt)))
+        prompt.write_text("保存失败时，在按钮下方插入一条消息。")
+        self.assertTrue(any("F21" in issue for issue in check(prompt)))
+        prompt.write_text(
+            "授权后回到原页面并恢复原登录面板，单次结果用 Toast。\n"
+            "不要在原登录区域显示结果。字段校验在输入框下方显示错误。\n"
+            "持续断网时在页面上显示错误和重试操作。\n"
+            "查询完成后在页面展示搜索结果。\n"
+            "- 按钮下方\n- 显示提示\n"
+            "授权返回原登录区域\n\n显示结果。\n"
+            "禁止在按钮下方\n显示提示。\n"
+            "~~~md\n在原登录区域显示结果。\n~~~\n"
+        )
+        self.assertEqual(check(prompt), [])
+        subprocess.run(cli, check=True)
         folder = ROOT.parent / "standards/coding"
         for path in folder.rglob("*.md"):
             self.assertEqual(check(path), [], path)
