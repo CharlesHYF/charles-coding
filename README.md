@@ -2,7 +2,7 @@
 <p align="center">从产品原型、需求评审到编码与交付的 15 个独立 Skill</p>
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-376996) [![Toolkit CI](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml/badge.svg)](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-MIT-166455)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.10%2B-376996) [![Release](https://img.shields.io/badge/Release-v1.1.0-3159D5)](https://github.com/CharlesHYF/charles-coding/releases/tag/v1.1.0) [![Toolkit CI](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml/badge.svg)](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-MIT-166455)](LICENSE)
 
 </div>
 

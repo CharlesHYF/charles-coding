@@ -58,6 +58,24 @@ try {
 		}
 	}
 
+	const mixed = path.join(temp, "mixed.vue");
+	const fragments = [
+		"<p>abc<span>def</span>ghi</p>",
+
+		"<p>{{ price }}<strong><span>元</span></strong></p>",
+
+		"<p><span>订</span><em>单</em></p>",
+
+		"<p><span>{{ first }}</span> <span>{{ last }}</span></p>",
+	];
+
+	for (const fragment of fragments) {
+		const input = "<template>" + fragment + "</template>\n";
+		fs.writeFileSync(mixed, input);
+		assert.match(run("fix", mixed, 1), /F0[46].*空白/);
+		assert.equal(fs.readFileSync(mixed, "utf8"), input);
+	}
+
 	const leaks = {
 		vue: "<template><p>{{ errorMsg }}</p></template>\n",
 		tsx: "const bad = <div>{error.message}</div>;\n",

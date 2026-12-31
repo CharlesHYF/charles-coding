@@ -1,6 +1,6 @@
 """验证独立安装的入口资源和跨模块行为
 创建日期：2026-12-14
-修改日期：2026-12-15
+修改日期：2026-12-31
 """
 
 import hashlib
@@ -406,6 +406,8 @@ class Toolkit(unittest.TestCase):
         self.assertFalse(dispatch([coding | {"writes": ["designs"]}], **cfg))
         self.assertEqual(dispatch([request, design | {"needs": ["request"]}], **cfg), ["request"])
         self.assertFalse(dispatch([design, proto | {"taskId": "123"}], **cfg))
+        self.assertFalse(dispatch([design, proto | {"base": "def"}], **cfg))
+        self.assertEqual(dispatch([design, proto], **cfg), ["design", "prototype"])
 
     def test_receipts(self):
         permitted = self.load("auto", "auto/control.py")["permitted"]

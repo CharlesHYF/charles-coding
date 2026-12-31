@@ -145,6 +145,7 @@ function plan(source, ext) {
 
 			const elements = children.filter(child => child.type === 1);
 			const meaningful = children.filter(child => child.loc.source.trim());
+			const contentStart = edits.length;
 
 			if (meaningful.length === 1 && [
 				2,
@@ -174,6 +175,20 @@ function plan(source, ext) {
 
 			for (const child of elements) {
 				element(child, childDepth);
+			}
+
+			// Vue 会折叠文本行首尾的空白，也可能丢掉相邻标签间原有的空格。
+			if (ext === "vue" && elements.length && edits.length > contentStart) {
+				const mixed = children.some(child => child.type === 2 || child.type === 5);
+				const adjacent = elements.some((child, i) => i && inline.test(child.tag) && inline.test(elements[i - 1].tag));
+
+				if (mixed || adjacent) {
+					const change = edits.slice(contentStart).find(edit => edit.rule === "F04" || edit.rule === "F06");
+
+					if (change) {
+						issue(change.start, change.rule, "换行可能改变混排或行内空白，请人工核对");
+					}
+				}
 			}
 		}
 

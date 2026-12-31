@@ -23,4 +23,4 @@
 | prototype | prototype | agents/feature/order-pay-prototype | prototypes/000-111/ |
 | coding | feature | agents/feature/order-pay-coding | 授权的工程文件、模块设计和测试，排除前三类目录 |
 
-跨角色图使用 feature，写任务逐项传 role、feature（order-pay）、taskId（000-111）、branch。其他独立专业 scope 仅可写对应角色范围。两种 review 只读。需求确认后交设计，原型读同一规格与设计，编码读评审通过的模块方案与验收规则。用 needs 表示依赖，输入变更先撤销受影响的通过状态。不可用不同身份名冒充独立验证。负责人复核实际 Git 分支、真实路径和最终差异，脚本只能核对声明。
+跨角色图使用 feature，写任务逐项传 role、feature（order-pay）、taskId（000-111）、branch。任务号、功能名或批准的基准提交 base 不一致时，整组不派发。其他独立专业 scope 仅可写对应角色范围。两种 review 只读。需求确认后交设计，原型读同一规格与设计，编码读评审通过的模块方案与验收规则。用 needs 表示依赖，输入变更先撤销受影响的通过状态。不可用不同身份名冒充独立验证。负责人复核实际 Git 分支、真实路径和最终差异，脚本只能核对声明。

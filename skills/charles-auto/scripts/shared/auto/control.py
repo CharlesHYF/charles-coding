@@ -152,8 +152,11 @@ def dispatch(
     ]
     grouped = any("role" in t or "taskId" in t or "feature" in t for t in tasks)
     if grouped:
-        bindings = [(t.get("taskId"), t.get("feature")) for t in tasks if t["writes"]]
-        if any(pair != bindings[0] for pair in bindings):
+        bindings = [
+            (t.get("taskId"), t.get("feature"), t.get("base"))
+            for t in tasks if t["writes"]
+        ]
+        if any(binding != bindings[0] for binding in bindings):
             return []
     selected = []
     for t in tasks:
