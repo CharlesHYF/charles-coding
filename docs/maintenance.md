@@ -47,12 +47,12 @@ printf '%s\n' '{"request":{"intent":"run","task":"orders","authority":"user-requ
 ## R04 至 R06 产品、选型和整体复验
 [复验范围和限制](../docs/m0/r04-r06.md) · [分项证据](../docs/m0/evidence.csv) · [云端检查](https://github.com/CharlesHYF/charles-coding/actions)
 
-在仓库外准备浏览器依赖，避免污染工作区校验。设置 CHROME_BIN 为已安装的 Chrome 可执行文件绝对路径。在仓库根目录执行以下命令。输出包含临时预览目录和分辨率结果。
+在仓库外准备浏览器依赖，避免污染工作区校验。直接在临时目录内执行 npm ci，避免 macOS 临时路径别名让 npm 把本地路径当成额外依赖。设置 CHROME_BIN 为已安装的 Chrome 可执行文件绝对路径。在仓库根目录执行以下命令。输出包含临时预览目录和分辨率结果。
 
 ```bash
 demo="$(mktemp -d)"
 cp tests/browser/package*.json "$demo/"
-npm --prefix "$demo" ci --ignore-scripts --prefer-offline --no-audit --no-fund
+(cd "$demo" && npm ci --ignore-scripts --prefer-offline --no-audit --no-fund)
 NODE_PATH="$demo/node_modules" CHROME_BIN="${CHROME_BIN:?}" node tests/browser/check.cjs "$demo"
 ```
 
@@ -92,7 +92,7 @@ make verify SNAPSHOT=commit REV=HEAD FORMAT=json
 
 CI 使用完整历史，并校对调度器、报告工具、Makefile 和依赖锁的 SHA-256。调整这四项时应在评审中核对工作流的对应摘要。工作流本身仍需独立审查。
 
-Make 默认输出中文摘要，`FORMAT=json` 输出一份含输入摘要、各组结果和未验证范围的报告。非零退出时先检查缺件、差异或阻塞组。覆盖 14 个入口及隔离样本，范围见[本地验证记录](../docs/m0/delivery.md)。
+Make 默认输出中文摘要，`FORMAT=json` 输出一份含输入摘要、各组结果和未验证范围的报告。非零退出时先检查缺件、差异或阻塞组。本轮覆盖 15 个入口及隔离样本。首次发布历史范围见[本地验证记录](../docs/m0/delivery.md)。
 
 `blocked` 统计因缺少依赖而不能运行的实例，属于 `notStarted` 的一部分。组级取消或超时另查 `blockedGroups`、`notStartedGroups` 和各组回执。参数错误与环境阻塞都返回非零，以 `result` 区分。
 
@@ -110,5 +110,21 @@ CHROME_BIN="$(command -v google-chrome)" node tests/browser/check.cjs "$tmp"
 
 macOS 将 CHROME_BIN 改为 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome 的完整路径并用引号包裹。仅在临时目录写入测试产物。安装 npm 依赖需要已有缓存或联网授权。浏览器交互阶段使用离线环境。
 
+## 手册、排版和发布检查
+在仓库外安装依赖的写法见上文 R04 至 R06。以下命令沿用该段的 demo 临时目录及已核实的 CHROME_BIN，从仓库根目录运行。HTML 是手册唯一原件。普通检查不改 PDF。更新手册时显式生成，再逐页检查。
+
+```sh
+export NODE_PATH="$demo/node_modules"
+node tests/browser/format.cjs skills/charles-prototype/scripts/shared/coding/frontend
+node standards/coding/frontend/check.mjs standards/prototype/orders.html standards/prototype/article.html standards/product/reader.html docs/guide/index.html
+node tests/browser/layout.cjs "$demo"
+node tests/browser/guide.cjs
+node tests/browser/guide.cjs --pdf
+pdfinfo output/pdf/charles-coding-guide.pdf
+pdftoppm -scale-to 980 -png output/pdf/charles-coding-guide.pdf "$demo/guide"
+python3 -B standards/coding/check_docs.py --readme --root . README.md
+```
+
+正式发布时核实 vX.Y.Z、变更级别与已确认标签。将同一版本写入 README 的发布版本和各入口 SKILL.md 的 metadata.version。更新 HTML 手册并重新导出 PDF。给上述文档检查追加 --release 和目标版本，逐份核对各语言与子应用的 README。固定的包名@版本对照 package.json，再核实锁文件与 CI。同步能力清单、用法、框架、运行时、更新记录和相关徽章。未发版不预写下一个号。当前工作流采用 15 个入口，历史 M1.1 规划样本保持原 14 个。
 ## 历史来源
 [回归迁移与清理](m0/retirement.md)列出保留项和退役边界。旧工程和 PRD 的原始 Git 对象由[迁移台账](m0/migration.csv)记录。可从[迁移前提交](https://github.com/CharlesHYF/charles-coding/tree/ce9a73decf5fd52867da01c1d7e770f47b0a275f)查看当时的来源与许可。日常构建、验证和安装不要求恢复旧目录。

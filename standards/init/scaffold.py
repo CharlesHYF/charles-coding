@@ -384,6 +384,8 @@ def scaffold(target, stack, name, ci=False, docker=False):
 - 新功能先编写 docs/modules/ 下的模块文档并通过评审。修复、小改和等价重构在提交说明豁免原因。
 - 标识符按语言惯例表达职责。分开入口、业务规则和外部访问，避免跨层绕过校验。文件头用中文说明职责、创建与修改日期，历史日期不可编造。
 - 使用 UTF-8、LF 和 ASCII 直引号，不使用 Unicode 破折号或表情。Markdown 标题后紧接正文，不用水平分割线。
+- 复杂界面先评估引导。前端变更按项目确认的排版协议执行只读检查和渲染复验，记录未能自动核实的条目。迭代只跑相关测试，最终交付实跑全量。
+- 正式发版使用 vX.Y.Z，功能增次版本，修复增修订号。修改时同步各语言 README、框架及运行时版本，未发版不预填新版本。
 ## 验证与提交
 - make setup 准备工具，make dev 启动，make build 构建，make test 实跑测试。交付前 make verify 全部通过，失败和未验证项如实报告。
 - 本地使用 agents/feature/ 分支，保留且不推送同名分支。获准后推送 feature/ 并开 PR，禁止直推默认分支。只用 Charles 本人署名。默认单 Agent，CI 通过后等待手动 Squash Merge。
@@ -393,7 +395,7 @@ def scaffold(target, stack, name, ci=False, docker=False):
                 Path(__file__).parent.parent / "coding/check_docs.py"
             ).read_text(encoding="utf-8"),
             ".gitignore": ".env\n.env.*\n!.env.example\n!.env.*.example\n.venv/\n__pycache__/\n*.pyc\n.DS_Store\n.idea/\n.vscode/\n.charles/local.yaml\n.charles/cache/\n.charles/backups/\n.charles/runs/\nnode_modules/\n.next/\n.gradle/\nvolumes/\n*.log\n/target/\n/dist/\n/build/\n/app",
-            ".editorconfig": "root = true\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true",
+            ".editorconfig": "root = true\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true\n[*.{vue,tsx,jsx,ts,js,css,html}]\nindent_style = tab\nindent_size = 2",
             ".gitattributes": "* text=auto eol=lf",
             ".githooks/commit-msg": r"""#!/usr/bin/env python3
 import re
@@ -448,7 +450,7 @@ for f in [*root.glob("*.py"),*root.glob("scripts/*.py"),*root.glob("tests/*.py")
 docs = ["README.md", "AGENTS.md"]
 if (root/"README.en.md").exists():
     docs.append("README.en.md")
-subprocess.run([sys.executable, "scripts/check_docs.py", "--readme", *docs], check=True)
+subprocess.run([sys.executable, "scripts/check_docs.py", "--root", ".", "--readme", *docs], check=True)
 """,
             "scripts/format.py": r"""from pathlib import Path
 import json
@@ -457,7 +459,7 @@ import subprocess
 root = Path.cwd()
 for name in json.loads(Path(".charles/managed.yaml").read_text()):
     file = root / name
-    if file.suffix not in (".py",".js",".ts",".jsx",".mjs",".cjs",".css",".go",".rs",".java",".kt",".html",".json",".kts"):
+    if file.suffix not in (".py",".js",".ts",".jsx",".tsx",".vue",".mjs",".cjs",".css",".go",".rs",".java",".kt",".html",".json",".kts"):
         continue
     if not file.is_relative_to(root) or ".." in file.parts or file.resolve()!=file or file.stat().st_nlink!=1:
         raise ValueError(name)

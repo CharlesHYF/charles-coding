@@ -1,9 +1,10 @@
 """按已核实的权限、工作区与预算计算可派发任务。
 创建日期：2026-12-14
-修改日期：2026-12-14
+修改日期：2026-12-31
 """
 
 import math
+import re
 import unicodedata
 from pathlib import PurePosixPath
 
@@ -29,6 +30,8 @@ def overlap(a, b):
 
 def conflicts(left, right):
     if overlap(normalized(left["workspace"]), normalized(right["workspace"])):
+        return True
+    if left.get("branch") and left["branch"] == right.get("branch"):
         return True
     if set(left.get("resources", [])) & set(right.get("resources", [])):
         return True
@@ -60,6 +63,46 @@ def resume(saved, current):
     return "重新预检"
 
 
+PRODUCT_ROLES = {
+    "prd-new": "request",
+    "prd-update": "request",
+    "prd-legacy": "request",
+    "ui-ux": "design",
+    "prototype": "prototype",
+}
+SCOPES = set(PRODUCT_ROLES) | {
+    "init", "feature", "debug", "refactor", "review", "test", "prd-review",
+}
+
+
+def role_allowed(task, scope, grouped):
+    if not task["writes"]:
+        return True
+    if scope in {"review", "prd-review"}:
+        return False
+    if not grouped and scope not in PRODUCT_ROLES:
+        return True
+    role = task.get("role")
+    if scope != "feature" and role != PRODUCT_ROLES.get(scope, "coding"):
+        return False
+    number, feature = task.get("taskId"), task.get("feature")
+    if not all(
+        isinstance(item, str) and re.fullmatch(r"[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*", item)
+        for item in (number, feature)
+    ) or task.get("branch") != f"agents/feature/{feature}-{role}":
+        return False
+    paths = [normalized(p) for p in task["writes"]]
+    if role == "coding":
+        protected = ("docs/tasks", "designs", "prototypes")
+        return not any(overlap(p, normalized(d)) for p in paths for d in protected)
+    if role == "request":
+        return paths == [normalized(f"docs/tasks/{number}/spec.md")]
+    directory = {"design": "designs", "prototype": "prototypes"}.get(role)
+    return bool(directory) and all(
+        p.is_relative_to(normalized(f"{directory}/{number}")) for p in paths
+    )
+
+
 def dispatch(
     tasks,
     *,
@@ -84,7 +127,7 @@ def dispatch(
             type(n) not in (float, int) or not math.isfinite(n) or n < 0
             for n in (spent, reserve)
         )
-        or scope not in {"init", "feature", "debug", "refactor", "review", "test"}
+        or scope not in SCOPES
         or stopped
     ):
         return []
@@ -107,6 +150,14 @@ def dispatch(
     running = [
         t for t in tasks if t["state"] in {"running", "unknown", "lost", "cancelling"}
     ]
+    grouped = any("role" in t or "taskId" in t or "feature" in t for t in tasks)
+    if grouped:
+        bindings = [
+            (t.get("taskId"), t.get("feature"), t.get("base"))
+            for t in tasks if t["writes"]
+        ]
+        if any(binding != bindings[0] for binding in bindings):
+            return []
     selected = []
     for t in tasks:
         paths = [normalized(p) for p in [*t["writes"], *t.get("reads", [])]]
@@ -141,7 +192,7 @@ def dispatch(
             t.get("cancelled")
             or t.get("noProgress", 0) >= 2
             or t.get("retryConsumed")
-            or (scope == "review" and t["writes"])
+            or not role_allowed(t, scope, grouped)
             or not t["owner"]
             or not t["workspace"]
             or not t["base"]

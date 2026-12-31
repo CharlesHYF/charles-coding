@@ -82,7 +82,12 @@ for (const order of orders) {
 4. **常量、配置与其余代码**
 
 ```ts
-import { ChevronDown, ChevronLeft, ChevronRight, Clock } from "lucide";
+import {
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	Clock,
+} from "lucide";
 import { MorphIcon } from "morphicons/vue";
 
 import { getDashboardOperations } from "@/api/admin/dashboard";

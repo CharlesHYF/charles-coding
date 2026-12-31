@@ -1,9 +1,12 @@
 ---
 name: charles-prototype
 description: 探索、还原或改进可交互产品原型与视觉设计，覆盖企业流程、消费端和移动交互。单独校验可用性时不修改产品需求。
+metadata:
+  version: "v1.1.0"
 ---
 
 # 可交互原型
+按[设计规范](references/shared/ui-ux/guide.md)复用已确认交互。每次编写 HTML、样式、脚本和框架组件都读[编码索引](references/shared/coding/guide.md)的前端排版协议。交付可离线打开的完整 HTML Mock 前端，默认放 prototypes/<任务号>/index.html，按需配本地 assets/ 和 mock/。覆盖实际状态、动效与失败恢复，复杂流程先评估引导。模拟逻辑禁止直接搬到生产。
 编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。明确这是探索、现状还原、已批准规则的演示还是只读检查。记录角色、设备、目标、不可改项和场景证据。先用一条真实任务验证方向，探索假设单列。

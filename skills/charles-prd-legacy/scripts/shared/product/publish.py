@@ -52,7 +52,7 @@ def parse(path, draft):
         rows[key] = {
             "title": m[2].strip(),
             "body": body,
-            "refs": sorted(set(re.findall(TOKEN, body))),
+            "refs": sorted(set(re.findall(TOKEN, re.sub(r"(?m)^移除[：:]\s*(?:REQ|AC|DEC)-[0-9]+\s*$", "", body)))),
             "back": [],
             "line": text.count("\n", 0, m.start()) + 1,
         }
@@ -95,6 +95,11 @@ def lookup(doc, key):
         if k not in chosen:
             chosen[k] = doc["items"][k]
             todo.extend(chosen[k]["refs"])
+    # 反向记录只作为依据，不把同一变更涉及的其他任务拉入执行范围。
+    for row in list(chosen.values()):
+        for note in row["back"]:
+            if note.startswith(("DEC-", "CHG-")):
+                chosen[note] = doc["items"][note]
     return {"draft": doc["draft"], "source": doc["source"], "items": chosen}
 
 
@@ -103,6 +108,7 @@ def audit(doc, scene, previous=None):
     rows = doc["items"]
     issues = []
     observations = {}
+    expectation_gaps = {}
     tasks = {}
 
     def flag(key, reason):
@@ -120,7 +126,10 @@ def audit(doc, scene, previous=None):
             tasks[key] = sorted(closure)
             for prefix in ("REQ-", "AC-"):
                 if not any(item.startswith(prefix) for item in closure):
-                    flag(key, "缺关联 " + prefix.rstrip("-"))
+                    if scene == "legacy" and any(v.startswith("OBS-") for v in closure):
+                        expectation_gaps.setdefault(key, []).append(prefix.rstrip("-"))
+                    else:
+                        flag(key, "缺关联 " + prefix.rstrip("-"))
         if key.startswith("OBS-"):
             observations[key] = sorted(set(row["back"] + row["refs"]))
             if not re.search(r"^(来源|依据|证据)[：:] *\S", row["body"], re.MULTILINE):
@@ -129,7 +138,7 @@ def audit(doc, scene, previous=None):
             flag(key, "待核实，不能作为已批准规则")
     if scene == "legacy" and not observations:
         flag("", "缺现状观察")
-    if scene == "new" and not tasks:
+    if scene in {"new", "review"} and not tasks:
         flag("", "缺任务入口")
     if scene == "update" and not previous:
         raise ValueError("缺已核实的基线稿")
@@ -166,12 +175,30 @@ def audit(doc, scene, previous=None):
             and not any(k.startswith("CHG-") for k in added + modified)
         ):
             flag("", "缺本次变更记录")
+        elif scene == "update":
+            changes = [rows[k] for k in added + modified if k.startswith("CHG-")]
+            covered = {ref for record in changes for ref in record["refs"]}
+            for record in changes:
+                covered.update(re.findall(r"(?m)^移除[：:]\s*((?:REQ|AC|DEC)-[0-9]+)", record["body"]))
+            for target in sorted(set(added + modified + removed) - covered):
+                if target.startswith(("REQ-", "AC-", "DEC-")):
+                    flag(target, "变更记录未关联该条目")
     return {
         "scene": scene,
         "draft": doc["draft"],
         "source": doc["source"],
         "observations": observations,
+        "expectationGaps": expectation_gaps,
         "tasks": tasks,
+        "coverage": {
+            "taskCount": len(tasks),
+            "unlinked": sorted(
+                key for key in rows
+                if key.startswith(("REQ-", "AC-"))
+                and not any(key in closure for closure in tasks.values())
+            ),
+            "interactionVerified": False,
+        },
         "diff": diff,
         "issues": issues,
     }
@@ -301,6 +328,12 @@ def local_scenes(doc, folder):
             scenes.setdefault(key, [])
             if url not in scenes[key]:
                 scenes[key].append(url)
+    for key, row in doc["items"].items():
+        if key.startswith("AC-") and key not in scenes:
+            urls = {url for parent in row["back"] if parent.startswith("Task-")
+                    for url in scenes.get(parent, [])}
+            if len(urls) == 1:
+                scenes[key] = sorted(urls)
     return scenes
 
 

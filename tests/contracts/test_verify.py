@@ -156,7 +156,7 @@ class SnapshotTests(unittest.TestCase):
         path.write_text(
             "import json, pathlib\n"
             "def main():\n"
-            "    print(json.dumps(dict(result='通过', declared=14, entries=0, differences=[], marker=pathlib.Path('tests/marker').read_text())))\n"
+            "    print(json.dumps(dict(result='通过', declared=15, entries=0, differences=[], marker=pathlib.Path('tests/marker').read_text())))\n"
         )
         marker = self.root / "tests/marker"
         marker.parent.mkdir(exist_ok=True)

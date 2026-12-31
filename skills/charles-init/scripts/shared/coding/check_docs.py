@@ -1,9 +1,11 @@
 """离线检查 Markdown 正文和项目 README，按文件及行号报告可复核的问题
 创建日期：2026-12-15
-修改日期：2026-12-15
+修改日期：2026-12-31
 """
 
 import argparse
+import json
+from urllib.parse import unquote, urlsplit
 import re
 from pathlib import Path
 
@@ -112,19 +114,107 @@ def check(path: Path, project: bool = False) -> list[str]:
     return errors
 
 
+def content_issues(path: Path, root: Path) -> list[str]:
+    """按显式根目录检查本地 Markdown 链接和 Make 目标，不执行文档命令。"""
+    root = root.resolve()
+    text = path.read_text(encoding="utf-8-sig")
+    errors = []
+    for number, line in body(text.splitlines()).items():
+        line = re.sub(r"`[^`]*`", "", line)
+        for href in re.findall(r"\[[^\]]*\]\(([^)]+)\)", line):
+            target = urlsplit(href.split(" ")[0])
+            if target.scheme or target.netloc or target.path.startswith("/"):
+                continue
+            link = (path.parent / unquote(target.path)).resolve() if target.path else path.resolve()
+            if not link.is_relative_to(root) or not link.exists():
+                errors.append(f"{number} 本地目标不存在或越界 {href}")
+            elif target.fragment and link.suffix == ".md" and link.is_file():
+                if re.fullmatch("L[0-9]+(-L[0-9]+)?", target.fragment):
+                    continue
+                titles = body(link.read_text(encoding="utf-8-sig").splitlines()).values()
+                anchors = {re.sub(r"[^\w -]", "", v.lstrip("# ").lower()).replace(" ", "-")
+                           for v in titles if v.startswith("#")}
+                if unquote(target.fragment).lower() not in anchors:
+                    errors.append(f"{number} 找不到标题 {href}")
+    if path.name.startswith("README"):
+        make = path.parent / "Makefile"
+        if make.is_file() and not make.is_symlink():
+            targets = set()
+            for line in make.read_text().splitlines():
+                if re.match(r"^[\w.-][\w. -]*:", line):
+                    targets.update(line.partition(":")[0].split())
+            for number, line in enumerate(text.splitlines(), 1):
+                for command in re.findall(r"(?:^\s*|`)make ([\w.-]+)(?![\w.=-])", line):
+                    if command not in targets:
+                        errors.append(f"{number} 未找到静态 Make 目标 {command}")
+        registry = path.parent / "packaging/skills.json"
+        if registry.resolve().is_relative_to(root) and registry.is_file():
+            count = len(json.loads(registry.read_text())["entries"])
+            for number, line in enumerate(text.splitlines(), 1):
+                for value in re.findall(r"(\d+) 个(?:可单独安装的|独立) Skill", line):
+                    if int(value) != count:
+                        errors.append(f"{number} 清单有 {count} 个 Skill")
+    return errors
+
+
+def version_issues(path: Path, release: str | None = None) -> list[str]:
+    """只比对明确标记和相邻的锁定依赖，不猜测其他数字的含义。"""
+    errors = []
+    lines = body(path.read_text(encoding="utf-8-sig").splitlines())
+    labels = []
+    for number, line in lines.items():
+        match = re.fullmatch(r"(?:发布版本|Release)\s+(\S+)", line.strip())
+        if match:
+            value = match.group(1).strip("`")
+            labels.append(value)
+            if not re.fullmatch(r"v(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", value):
+                errors.append(f"{number} 发布号应为 vX.Y.Z")
+    if release is not None and labels != [release]:
+        errors.append(f"1 须有唯一发布版本 {release}")
+    if len(labels) > 1:
+        errors.append("1 发布版本重复")
+    manifests = [path.parent / "package.json"]
+    if (path.parent / "packaging/skills.json").is_file():
+        manifests.append(path.parent / "tests/browser/package.json")
+    for manifest in manifests:
+        if not manifest.is_file() or not manifest.resolve().is_relative_to(path.parent.resolve()):
+            continue
+        data = json.loads(manifest.read_text())
+        deps = {**data.get("dependencies", {}), **data.get("devDependencies", {})}
+        for name, pin in deps.items():
+            if not re.fullmatch(r"\d+\.\d+\.\d+", pin):
+                continue
+            pattern = r"`" + re.escape(name) + r"@([^`]+)`"
+            for number, line in lines.items():
+                if any(v != pin for v in re.findall(pattern, line)):
+                    errors.append(f"{number} 清单锁定 {name}@{pin}")
+    return errors
+
+
 def main() -> int:
     """按显式文件范围执行，项目首页选项同时检查同目录语言入口"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--readme", action="store_true", help="对 README.md 增查项目首页结构"
     )
+    parser.add_argument("--root", type=Path, help="同时检查根目录内链接和静态命令")
+    parser.add_argument("--release", help="正式发版时逐份核对 README 的发布版本")
     parser.add_argument("files", nargs="+", type=Path)
     args = parser.parse_args()
+    if args.release is not None and not any(p.name.startswith("README") for p in args.files):
+        parser.error("发版核对需要 README")
     failed = False
     for path in args.files:
         if path.is_symlink() or not path.is_file():
             parser.error(f"需要普通文件 {path}")
-        for error in check(path, args.readme and path.name == "README.md"):
+        issues = check(path, args.readme and path.name == "README.md")
+        if path.name.startswith("README"):
+            issues.extend(version_issues(path, args.release))
+        if args.root:
+            if not path.resolve().is_relative_to(args.root.resolve()):
+                parser.error("文档越界")
+            issues.extend(content_issues(path, args.root))
+        for error in issues:
             print(f"{path}:{error}")
             failed = True
     return int(failed)

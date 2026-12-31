@@ -1,0 +1,3805 @@
+<!doctype html>
+<!--
+离线查阅 Charles Coding 的任务用法、场景演示和排查步骤
+创建日期：2026-12-31
+修改日期：2026-12-31
+-->
+<html
+	lang="zh-CN"
+>
+<head>
+	<meta
+		charset="utf-8"
+	/>
+
+	<meta
+		name="viewport"
+		content="width=device-width, initial-scale=1, viewport-fit=cover"
+	/>
+
+	<title>Charles Coding v1.1.0 · 使用手册</title>
+
+	<style>
+		:root {
+			--ink: #161922;
+			--sub: #535965;
+			--link: #254ed1;
+			--primary: #2851da;
+			--line: #e6e8ee;
+			--tint: #f4f6fd;
+			--paper: #ffffff;
+			color-scheme: light;
+			font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+			color: var(--ink);
+			background: var(--paper);
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			line-height: 1.74;
+			font-size: 16px;
+		}
+
+		button,
+		input,
+		a {
+			font: inherit;
+			color: inherit;
+			touch-action: manipulation;
+		}
+
+		a {
+			text-decoration: none;
+		}
+
+		button,
+		.top .actions a,
+		.pager a {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			cursor: pointer;
+			padding: 9px 16px;
+			min-height: 44px;
+			font-size: 14px;
+			font-weight: 550;
+			line-height: 1.45;
+			border: 1px solid #dbdee7;
+			border-radius: 9px;
+			background: white;
+			color: var(--primary);
+			transition:
+				color 0.14s,
+				background-color 0.14s,
+				transform 0.14s;
+		}
+
+		button:disabled {
+			cursor: default;
+			opacity: 0.6;
+		}
+
+		button:active:not(:disabled),
+		.pager a:active {
+			transform: scale(0.97);
+			filter: brightness(0.94);
+		}
+
+		:focus-visible {
+			outline: 3px solid #3d62e6;
+			outline-offset: 3px;
+		}
+
+		h1:focus {
+			outline: none;
+		}
+
+		[hidden] {
+			display: none !important;
+		}
+
+		main {
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.kicker,
+		.mini {
+			color: var(--link);
+			letter-spacing: 1px;
+		}
+
+		.kicker {
+			display: flex;
+			align-items: center;
+			gap: 11px;
+		}
+
+		.kicker:before {
+			content: "";
+			display: block;
+			width: 24px;
+			height: 3px;
+			background: #345be2;
+			border-radius: 2px;
+		}
+
+		h1 {
+			font-size: clamp(26px, 3vw, 32px);
+			font-weight: 720;
+			line-height: 1.3;
+			letter-spacing: -0.035em;
+			margin: 0 0 10px;
+			text-wrap: balance;
+		}
+
+		h2 {
+			font-size: 21px;
+			line-height: 1.5;
+			margin: 30px 0 12px;
+			letter-spacing: -0.01em;
+		}
+
+		p,
+		h3 {
+			margin: 0;
+		}
+
+		h3 {
+			font-size: 18px;
+		}
+
+		p + p {
+			margin-top: 8px;
+		}
+
+		.deck {
+			font-size: 16px;
+			line-height: 1.8;
+			margin: 0 0 26px;
+			color: var(--sub);
+			max-width: 44em;
+		}
+
+		.first,
+		.answers,
+		.demo {
+			background: var(--tint);
+			border-radius: 12px;
+			padding: 24px;
+			margin: 16px 0;
+		}
+
+		.mini + p,
+		.answers p {
+			margin-top: 6px;
+		}
+
+		.snippet {
+			display: grid;
+			position: relative;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: start;
+			gap: 12px;
+			margin: 14px 0 17px;
+			border-radius: 12px;
+			background: #f5f6fa;
+			color: var(--ink);
+			border: 1px solid var(--line);
+			padding: 16px 14px 16px 19px;
+		}
+
+		pre,
+		code,
+		.catalog dt {
+			font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+		}
+
+		pre {
+			margin: 0;
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+			tab-size: 2;
+			font-size: 14px;
+			line-height: 1.8;
+		}
+
+		code {
+			font-size: 0.9em;
+			background: #f2f4f8;
+			padding: 2px 5px;
+			border-radius: 5px;
+		}
+
+		.copy {
+			background: white;
+			color: var(--ink);
+			border-color: #dde0e9;
+			font-size: 13px;
+			padding: 7px 12px;
+			min-width: 60px;
+		}
+
+		.inline {
+			display: inline-flex;
+			align-items: center;
+			gap: 7px;
+			color: var(--link);
+			font-size: 15px;
+			font-weight: 500;
+		}
+
+		.note {
+			font-size: 15px;
+			margin: 22px 0 0;
+			border-left: 3px solid #849fe9;
+			padding: 12px 18px;
+			background: #f5f7fd;
+			color: var(--sub);
+		}
+
+		dl {
+			margin: 14px 0 20px;
+		}
+
+		.pair {
+			display: grid;
+			grid-template-columns: 142px 1fr;
+			gap: 16px;
+			padding: 14px 0;
+			border-top: 1px solid var(--line);
+		}
+
+		dt {
+			font-weight: 650;
+			color: var(--primary);
+		}
+
+		dd {
+			margin: 0;
+		}
+
+		.choices button {
+			flex: auto;
+		}
+
+		.order,
+		.pager,
+		footer {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+		}
+
+		.order {
+			padding: 15px 0;
+			border-bottom: 1px solid #dde1ea;
+			margin-bottom: 15px;
+		}
+
+		.order strong {
+			font-size: 24px;
+			white-space: nowrap;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.order p,
+		#count {
+			font-size: 14px;
+			color: var(--sub);
+		}
+
+		#result {
+			min-height: 3.48em;
+		}
+
+		.demo .actions {
+			margin-top: 8px;
+		}
+
+		#pay {
+			min-width: 120px;
+		}
+
+		.catalog dt {
+			font-size: 14px;
+			font-weight: 600;
+			align-self: center;
+		}
+
+		.catalog .pair {
+			grid-template-columns: 200px 1fr;
+			padding: 10px 0;
+		}
+
+		.pager {
+			border-top: 1px solid var(--line);
+			padding-top: 24px;
+			margin-top: 34px;
+		}
+
+		.pager a {
+			min-width: 92px;
+		}
+
+		footer,
+		.print-tips {
+			display: none;
+		}
+
+		#toast {
+			position: fixed;
+			z-index: 6;
+			top: max(14px, env(safe-area-inset-top));
+			left: 50%;
+			transform: translateX(-50%);
+			pointer-events: none;
+			background: #1a1d28;
+			color: white;
+			font-size: 15px;
+			max-width: 90vw;
+			width: max-content;
+			padding: 12px 19px;
+			box-shadow: 0 5px 22px #1a1d2826;
+			border-radius: 10px;
+			transition: opacity 0.15s;
+		}
+
+		#toast:empty {
+			opacity: 0;
+		}
+
+		dialog {
+			color: var(--ink);
+			max-width: min(465px, 92vw);
+			padding: 30px;
+			border: 0;
+			border-radius: 18px;
+			box-shadow: 0 20px 90px #15193766;
+		}
+
+		dialog::backdrop {
+			background: #0a102966;
+			backdrop-filter: blur(4px);
+		}
+
+		dialog h2 {
+			margin: 12px 0;
+		}
+
+		dialog .actions {
+			margin-top: 24px;
+		}
+
+		#skip {
+			margin-right: auto;
+			border-color: transparent;
+		}
+
+		.stages {
+			display: flex;
+			gap: 8px;
+			flex-wrap: wrap;
+			list-style: none;
+			padding: 0;
+			margin: 15px 0;
+		}
+
+		.stages li {
+			font-size: 14px;
+			color: var(--primary);
+			padding: 8px 0;
+			border-top: 2px solid #8da6f2;
+			flex: 1;
+			min-width: 92px;
+		}
+
+		.stages li {
+			flex: 1;
+			min-width: 0;
+			font-size: 14px;
+			color: var(--sub);
+			border-color: #c6d0ec;
+		}
+
+		.stages [aria-current] {
+			font-weight: 650;
+			color: var(--link);
+			border-color: var(--link);
+		}
+
+		.stages li:before {
+			content: counter(list-item, decimal-leading-zero);
+			display: block;
+			font-size: 11px;
+			color: var(--link);
+			letter-spacing: 1.2px;
+		}
+
+		@media (max-width: 580px) {
+			.actions {
+				gap: 7px;
+			}
+
+			.deck {
+				font-size: 16px;
+				margin-bottom: 20px;
+			}
+
+			.first,
+			.answers,
+			.demo,
+			dialog {
+				padding: 17px;
+			}
+
+			.pair,
+			.catalog .pair {
+				grid-template-columns: 1fr;
+				gap: 5px;
+			}
+
+			.pair {
+				padding: 12px 0;
+			}
+
+			.snippet {
+				grid-template-columns: 1fr;
+				padding: 14px;
+				gap: 8px;
+			}
+
+			.copy {
+				justify-self: end;
+			}
+
+			.choices {
+				gap: 6px;
+			}
+
+			.choices button {
+				font-size: 13px;
+				padding: 8px;
+			}
+
+			.order strong {
+				font-size: 20px;
+			}
+
+			#result {
+				min-height: 5.22em;
+			}
+
+			#pay {
+				min-width: 86px;
+			}
+
+			#count {
+				font-size: 12px;
+			}
+
+			h2 {
+				font-size: 19px;
+			}
+		}
+
+		@media screen {
+			.page > .kicker {
+				display: none;
+			}
+		}
+
+		.top {
+			border-bottom: 1px solid var(--line);
+			background: white;
+			position: sticky;
+			top: 0;
+			z-index: 3;
+		}
+
+		.bar,
+		main {
+			max-width: 1128px;
+			margin: 0 auto;
+			padding-inline: 32px;
+		}
+
+		.bar,
+		.logo,
+		#nav,
+		.actions,
+		.choices,
+		.caption,
+		.demo-top,
+		.searchline {
+			display: flex;
+			align-items: center;
+		}
+
+		.bar {
+			min-height: 68px;
+			gap: 42px;
+		}
+
+		.logo {
+			gap: 9px;
+			white-space: nowrap;
+		}
+
+		.logo b {
+			font:
+				680 18px/1.2 -apple-system,
+				system-ui,
+				sans-serif;
+			letter-spacing: -0.65px;
+		}
+
+		#nav {
+			gap: 25px;
+			align-self: stretch;
+			white-space: nowrap;
+		}
+
+		#nav a {
+			height: 100%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 14px;
+			position: relative;
+			color: #4e5563;
+			font-weight: 500;
+		}
+
+		#nav a[aria-current] {
+			color: var(--link);
+			font-weight: 600;
+		}
+
+		#nav a[aria-current]:after {
+			content: "";
+			background: var(--link);
+			height: 2px;
+			position: absolute;
+			bottom: -1px;
+			left: 0;
+			right: 0;
+		}
+
+		.actions {
+			gap: 10px;
+			margin-left: auto;
+		}
+
+		.choices {
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		#find,
+		.top .actions #pdf {
+			background: transparent;
+			border: 0;
+			color: #404652;
+			font-weight: 500;
+			gap: 6px;
+			padding: 6px 8px;
+			min-height: 38px;
+		}
+
+		#find {
+			padding: 6px 10px;
+			color: #636979;
+			border-radius: 8px;
+			background: #f5f6f9;
+		}
+
+		#find kbd {
+			margin-left: 22px;
+			white-space: nowrap;
+			font: 500 11px/1.6 system-ui;
+			border: 1px solid #dddfe7;
+			border-radius: 5px;
+			padding: 0 5px;
+			background: white;
+		}
+
+		#find svg,
+		#pdf svg,
+		.inline svg,
+		.copy svg {
+			width: 17px;
+			height: 17px;
+			flex-shrink: 0;
+		}
+
+		main {
+			padding-block: 41px 60px;
+		}
+
+		.page:not(#start),
+		#chapters,
+		.pager {
+			max-width: 838px;
+			margin-inline: auto;
+		}
+
+		#chapters {
+			display: flex;
+			align-items: center;
+			gap: 26px;
+			padding-bottom: 20px;
+			border-bottom: 1px solid var(--line);
+			margin: 0 auto 25px;
+			overflow: auto;
+		}
+
+		#chapters a {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			white-space: nowrap;
+			color: var(--sub);
+			font-size: 14px;
+		}
+
+		#chapters a[aria-current] {
+			color: var(--link);
+		}
+
+		#chapters span,
+		.intro-links span {
+			font:
+				500 13px/1.4 ui-monospace,
+				monospace;
+			letter-spacing: 0.4px;
+			color: #707787;
+		}
+
+		#chapters b {
+			font-weight: 500;
+		}
+
+		#quick {
+			display: grid;
+			grid-template-columns: 248px 1fr;
+			border: 1px solid #dfe3eb;
+			border-radius: 14px;
+			overflow: hidden;
+		}
+
+		.scenarios {
+			display: flex;
+			flex-direction: column;
+			gap: 5px;
+			padding: 16px;
+			background: #f8f9fc;
+			border-right: 1px solid var(--line);
+			justify-content: center;
+		}
+
+		.scenarios button {
+			padding: 13px 14px;
+			border: 0;
+			border-radius: 8px;
+			gap: 13px;
+			display: flex;
+			background: transparent;
+			justify-content: start;
+			color: #434a58;
+			min-height: 55px;
+		}
+
+		.scenarios b {
+			font-weight: 500;
+			font-size: 15px;
+		}
+
+		.scenarios button[aria-pressed="true"] {
+			background: #e8eeff;
+			color: var(--link);
+		}
+
+		.scenarios button[aria-pressed="true"] b {
+			font-weight: 620;
+		}
+
+		.scenarios button:not([aria-pressed="true"]) svg:last-child {
+			visibility: hidden;
+		}
+
+		.scenarios svg:last-child {
+			margin-left: auto;
+			width: 16px;
+		}
+
+		.example {
+			min-width: 0;
+			padding: 24px 32px;
+		}
+
+		.caption {
+			justify-content: space-between;
+			gap: 10px;
+		}
+
+		.caption span {
+			font-size: 19px;
+			font-weight: 650;
+		}
+
+		.caption code {
+			background: none;
+			font-size: 13px;
+			color: var(--sub);
+			padding: 0;
+		}
+
+		.example .snippet {
+			background: #f6f7fa;
+			padding: 13px 15px 13px 18px;
+			border: 0;
+			margin: 14px 0 18px;
+			gap: 20px;
+			border-radius: 9px;
+			align-items: center;
+		}
+
+		.example pre {
+			font-weight: 400;
+			line-height: 1.78;
+			display: flex;
+			align-items: center;
+			font-family: inherit;
+			font-size: 15px;
+			min-height: 3.56em;
+		}
+
+		.copy {
+			font-weight: 500;
+			min-height: 36px;
+			border-radius: 7px;
+			white-space: nowrap;
+		}
+
+		.example h3 {
+			font-size: 15px;
+			font-weight: 600;
+			margin-bottom: 4px;
+		}
+
+		.example p {
+			font-size: 15px;
+			color: #4d5361;
+			min-height: 3em;
+		}
+
+		.example .inline {
+			font-size: 14px;
+			min-height: 34px;
+			margin-top: 7px;
+		}
+
+		.intro-links {
+			margin-top: 32px;
+		}
+
+		.intro-links h2 {
+			font-size: 21px;
+			margin-bottom: 12px;
+		}
+
+		.intro-links a {
+			border-top: 1px solid var(--line);
+			display: grid;
+			grid-template-columns: 37px 212px minmax(0, 1fr) 20px;
+			align-items: center;
+			gap: 10px;
+			padding: 16px 6px;
+		}
+
+		.intro-links b {
+			font-size: 15px;
+			font-weight: 550;
+		}
+
+		.intro-links em {
+			font-style: normal;
+			color: var(--sub);
+			font-size: 14px;
+		}
+
+		.intro-links svg {
+			color: #7d8695;
+			width: 18px;
+		}
+
+		.demo-top {
+			justify-content: space-between;
+			gap: 12px;
+		}
+
+		#tour {
+			white-space: nowrap;
+		}
+
+		.catalog dt button {
+			background: none;
+			border: none;
+			padding: 0;
+			min-height: 36px;
+			justify-content: flex-start;
+			text-align: left;
+			font: inherit;
+			color: var(--link);
+			gap: 5px;
+		}
+
+		.catalog dt svg {
+			width: 14px;
+			height: 14px;
+		}
+
+		#lookup {
+			margin: 12vh auto auto;
+			padding: 0;
+			max-width: min(620px, 92vw);
+			width: 100%;
+			border-radius: 14px;
+			max-height: 76dvh;
+		}
+
+		.searchline {
+			padding: 8px 15px;
+			border-bottom: 1px solid var(--line);
+			gap: 10px;
+		}
+
+		.searchline input {
+			min-width: 0;
+			flex: 1;
+			font-size: 16px;
+			outline: 0;
+			border: 0;
+		}
+
+		.searchline button {
+			padding: 8px;
+			border: 0;
+		}
+
+		.search-region {
+			padding: 13px;
+			max-height: calc(76dvh - 70px);
+			overflow: auto;
+		}
+
+		.search-region p {
+			color: var(--sub);
+			font-size: 13px;
+			padding: 5px 10px;
+		}
+
+		#matches button {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			text-align: left;
+			gap: 3px;
+			width: 100%;
+			border: 0;
+			padding: 12px;
+		}
+
+		#matches small {
+			display: block;
+			max-width: 100%;
+			white-space: normal;
+			overflow-wrap: anywhere;
+			font-size: 13px;
+			color: var(--sub);
+			font-weight: 400;
+		}
+
+		.search-target {
+			border-radius: 4px;
+			background: #edf2ff;
+			outline: 4px solid #edf2ff;
+		}
+
+		@media (hover: hover) and (pointer: fine) {
+			button:hover:not(:disabled),
+			#find:hover,
+			.top .actions #pdf:hover,
+			#matches button:hover {
+				background: #edf1fa;
+				color: #203eaa;
+			}
+
+			#nav a:hover,
+			.inline:hover,
+			.intro-links a:hover,
+			.intro-links a:hover svg,
+			#chapters a:hover {
+				color: var(--link);
+			}
+
+			.intro-links a:hover {
+				background: #fafbfe;
+			}
+
+			.mainbtn:hover:not(:disabled),
+			.choices button[aria-pressed="true"]:hover:not(:disabled) {
+				background: #193cba;
+				color: white;
+			}
+		}
+
+		@media (max-width: 1060px) {
+			.bar {
+				gap: 24px;
+			}
+
+			#find kbd {
+				display: none;
+			}
+
+			#nav {
+				gap: 19px;
+			}
+		}
+
+		#nav .short {
+			display: none;
+		}
+
+		@media (max-width: 950px) {
+			.bar {
+				flex-wrap: wrap;
+				gap: 0;
+			}
+
+			.logo {
+				height: 56px;
+			}
+
+			#nav {
+				order: 3;
+				width: 100%;
+				height: 44px;
+				overflow: auto;
+				gap: 25px;
+			}
+
+			#quick {
+				grid-template-columns: 207px 1fr;
+			}
+
+			.scenarios {
+				padding: 10px;
+			}
+
+			.example {
+				padding: 23px;
+			}
+		}
+
+		@media (max-width: 580px) {
+			#nav {
+				justify-content: space-between;
+				gap: 6px !important;
+			}
+
+			#nav .wide {
+				display: none;
+			}
+
+			#nav .short {
+				display: inline;
+				font-weight: 500;
+			}
+
+			#start .deck .inline {
+				white-space: nowrap;
+				display: block;
+				margin-top: 2px;
+			}
+		}
+
+		@media (max-width: 740px) {
+			.top {
+				padding-top: env(safe-area-inset-top);
+			}
+
+			.bar,
+			main {
+				padding-inline: max(19px, env(safe-area-inset-left)) max(19px, env(safe-area-inset-right));
+			}
+
+			main {
+				padding-block: 23px max(42px, env(safe-area-inset-bottom));
+			}
+
+			.logo b {
+				font-size: 16px;
+			}
+
+			.logo svg {
+				width: 24px;
+			}
+
+			#nav {
+				gap: 19px;
+				height: 43px;
+			}
+
+			#nav a {
+				font-size: 14px;
+				min-width: 38px;
+			}
+
+			#find span {
+				display: none;
+			}
+
+			#find,
+			.top .actions #pdf {
+				min-height: 44px;
+				min-width: 42px;
+				padding: 6px;
+				background: white;
+			}
+
+			#find svg,
+			#pdf svg {
+				width: 19px;
+				height: 19px;
+			}
+
+			.top .actions {
+				gap: 0;
+			}
+
+			.deck {
+				font-size: 15px;
+				margin-bottom: 18px;
+			}
+
+			.deck .inline {
+				display: inline;
+			}
+
+			#quick {
+				display: block;
+				border: 0;
+				border-radius: 0;
+				overflow: visible;
+			}
+
+			.scenarios {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 6px;
+				align-items: center;
+				padding: 0;
+				background: transparent;
+				border: 0;
+			}
+
+			.scenarios button {
+				justify-content: center;
+				min-height: 45px;
+				padding: 8px 4px;
+				gap: 7px;
+				background: #f5f6f9;
+			}
+
+			.scenarios b {
+				font-size: 14px;
+			}
+
+			.scenarios svg {
+				width: 18px;
+			}
+
+			.scenarios svg:last-child {
+				display: none;
+			}
+
+			.example {
+				padding: 17px 0 12px;
+			}
+
+			.example .snippet {
+				display: flex;
+				flex-direction: column;
+				align-items: stretch;
+				padding: 13px 15px;
+				gap: 6px;
+				margin: 11px 0 13px;
+			}
+
+			.example .copy {
+				align-self: flex-end;
+				min-height: 42px;
+			}
+
+			.caption span {
+				font-size: 17px;
+			}
+
+			.example pre {
+				font-size: 14px;
+			}
+
+			.example h3,
+			.example p {
+				font-size: 14px;
+			}
+
+			.intro-links {
+				margin-top: 12px;
+			}
+
+			.intro-links a {
+				grid-template-columns: 24px 1fr 18px;
+				gap: 4px;
+			}
+
+			.intro-links svg {
+				grid-area: 1/3/3;
+			}
+
+			.intro-links em {
+				grid-column: 2;
+				font-size: 13px;
+			}
+
+			#chapters {
+				gap: 18px;
+				padding-bottom: 12px;
+				margin-bottom: 17px;
+			}
+
+			#chapters a {
+				min-height: 40px;
+			}
+
+			#chapters span {
+				display: none;
+			}
+
+			#pay {
+				min-width: 86px;
+			}
+
+			.actions {
+				flex-wrap: wrap;
+				gap: 6px;
+			}
+
+			#walk .actions button {
+				padding-inline: 10px;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			button:active:not(:disabled),
+			.pager a:active {
+				transform: none;
+			}
+
+			*,
+			*:before,
+			*:after {
+				transition: none !important;
+				animation: none !important;
+				scroll-behavior: auto !important;
+			}
+		}
+
+		@page {
+			size: A4;
+			margin: 0;
+		}
+
+		@media print {
+			html,
+			body {
+				padding: 0;
+				background: white;
+				print-color-adjust: exact;
+				-webkit-print-color-adjust: exact;
+			}
+
+			body {
+				font-size: 10.5pt;
+				line-height: 1.65;
+			}
+
+			.top,
+			#chapters,
+			.pager,
+			.copy,
+			.choices,
+			.demo .actions,
+			dialog,
+			#toast,
+			.inline,
+			#tour {
+				display: none !important;
+			}
+
+			.shell {
+				padding: 0;
+				display: block;
+			}
+
+			.page,
+			.page[hidden] {
+				display: block !important;
+				position: relative;
+				width: 210mm;
+				min-height: 296.6mm;
+				padding: 18mm 17.5mm 23mm;
+				break-after: page;
+			}
+
+			.page:last-of-type {
+				break-after: auto;
+			}
+
+			.print-tips {
+				display: block;
+			}
+
+			#print-presets {
+				font-size: 9.4pt;
+				line-height: 1.5;
+				margin-bottom: 4mm;
+			}
+
+			#print-presets p {
+				margin: 0 0 2mm;
+			}
+
+			main {
+				max-width: none;
+				width: 100%;
+				padding: 0;
+			}
+
+			.page .kicker {
+				display: flex;
+			}
+
+			#quick {
+				display: block;
+				border: 0;
+			}
+
+			.scenarios {
+				display: none;
+			}
+
+			.example {
+				padding: 5mm;
+				background: var(--tint);
+				border: none;
+			}
+
+			.example .snippet {
+				display: block;
+				background: white;
+				padding: 4mm;
+			}
+
+			.example pre {
+				font-size: 11pt;
+			}
+
+			.example h3 {
+				margin-top: 4mm;
+			}
+
+			.example .inline,
+			.intro-links svg {
+				display: none;
+			}
+
+			.intro-links a {
+				grid-template-columns: 8mm 46mm 1fr;
+				padding: 3.5mm 0;
+				gap: 3mm;
+			}
+
+			.intro-links b,
+			.intro-links em {
+				font-size: 10.5pt;
+			}
+
+			.intro-links em {
+				display: block;
+			}
+
+			.catalog dt button {
+				min-height: 0;
+				border: 0;
+				padding: 0;
+				font: inherit;
+				background: transparent;
+				text-align: left;
+			}
+
+			.catalog dt svg {
+				display: none;
+			}
+
+			footer {
+				display: flex;
+				position: absolute;
+				bottom: 12mm;
+				left: 17.5mm;
+				right: 17.5mm;
+				padding-top: 3mm;
+				border-top: 1px solid var(--line);
+				color: var(--sub);
+				font-size: 8pt;
+			}
+
+			h1 {
+				font-size: 25pt;
+				margin: 4mm 0 3mm;
+			}
+
+			h2 {
+				font-size: 14pt;
+				margin: 5mm 0 2.5mm;
+			}
+
+			h3 {
+				font-size: 11pt;
+			}
+
+			.deck {
+				font-size: 12pt;
+				line-height: 1.7;
+				margin-bottom: 5mm;
+			}
+
+			dl {
+				margin: 3mm 0 4mm;
+			}
+
+			.pair,
+			.catalog .pair {
+				padding: 2.7mm 0;
+				gap: 3mm;
+				grid-template-columns: 32mm 1fr;
+			}
+
+			.catalog .pair {
+				padding: 2.25mm 0;
+				grid-template-columns: 47mm 1fr;
+			}
+
+			.catalog dt {
+				font-size: 9pt;
+			}
+
+			.snippet {
+				display: block;
+				margin: 3.7mm 0;
+				padding: 3.6mm 4.5mm;
+			}
+
+			pre {
+				font-size: 9pt;
+				line-height: 1.65;
+			}
+
+			.first,
+			.answers,
+			.demo {
+				padding: 5mm;
+				margin: 4mm 0;
+			}
+
+			.note {
+				margin-top: 4mm;
+				padding: 3.2mm 4mm;
+				font-size: 10pt;
+			}
+
+			.answers [hidden] {
+				display: block !important;
+			}
+
+			.answers div + div {
+				margin-top: 3mm;
+			}
+
+			#result {
+				display: none;
+			}
+
+			#branch [data-dynamic] {
+				display: none !important;
+			}
+
+			#branch dl:not([data-dynamic])[hidden] {
+				display: block !important;
+			}
+
+			.stages li {
+				border-color: #8da6f2;
+				color: var(--primary);
+				font-weight: 500;
+			}
+
+			.stages [aria-current] {
+				font-weight: 500;
+				color: var(--primary);
+				border-color: #8da6f2;
+			}
+
+			.order {
+				border: 0;
+				margin: 0;
+				padding-bottom: 0;
+			}
+
+			.catalog .pair {
+				padding: 2.1mm 0;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<header
+		class="top"
+	>
+		<div
+			class="bar"
+		>
+			<a
+				class="logo"
+				href="#start"
+				aria-label="Charles Coding 使用手册首页"
+			>
+				<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+					<path d="M14 1 26 8 21 11 14 7 7 11 7 17 14 21 21 17 26 20 14 27 2 20 2 8Z" fill="#2b54de" />
+					<path d="m14 10 6.5 4-6.5 4-6.5-4Z" fill="#131926" />
+				</svg>
+
+				<b>
+					Charles Coding
+				</b>
+			</a>
+
+			<nav
+				aria-label="主导航"
+				id="nav"
+			>
+				<a
+					href="#start"
+				>
+					<span
+						class="wide"
+					>
+						快速开始
+					</span>
+
+					<span
+						class="short"
+					>
+						入门
+					</span>
+				</a>
+
+				<a
+					href="#setup"
+				>
+					<span
+						class="wide"
+					>
+						安装与更新
+					</span>
+
+					<span
+						class="short"
+					>
+						安装
+					</span>
+				</a>
+
+				<a
+					href="#requirements"
+				>
+					<span
+						class="wide"
+					>
+						工作流程
+					</span>
+
+					<span
+						class="short"
+					>
+						流程
+					</span>
+				</a>
+
+				<a
+					href="#index"
+				>
+					<span
+						class="wide"
+					>
+						Skills 索引
+					</span>
+
+					<span
+						class="short"
+					>
+						Skills
+					</span>
+				</a>
+
+				<a
+					href="#recover"
+				>
+					<span
+						class="wide"
+					>
+						常见问题
+					</span>
+
+					<span
+						class="short"
+					>
+						常见问题
+					</span>
+				</a>
+			</nav>
+
+			<div
+				class="actions"
+			>
+				<button
+					id="find"
+					aria-label="搜索手册"
+				>
+					<svg
+						aria-hidden="true"
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linejoin="round"
+						stroke-linecap="round"
+					>
+						<path d="M20 20l-5.25-5.25 M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0" />
+					</svg>
+
+					<span>
+						搜索
+					</span>
+
+					<kbd>
+						⌘ K
+					</kbd>
+				</button>
+
+				<a
+					id="pdf"
+					href="../../output/pdf/charles-coding-guide.pdf"
+					download
+					aria-label="下载 PDF 手册"
+				>
+					<svg
+						aria-hidden="true"
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linejoin="round"
+						stroke-linecap="round"
+					>
+						<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+					</svg>
+
+					<span>
+						PDF
+					</span>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<nav
+			id="chapters"
+			aria-label="工作流程"
+		>
+			<a
+				href="#requirements"
+			>
+				<span>
+					01
+				</span>
+
+				<b>
+					确认需求
+				</b>
+			</a>
+
+			<a
+				href="#task"
+			>
+				<span>
+					02
+				</span>
+
+				<b>
+					任务拆解
+				</b>
+			</a>
+
+			<a
+				href="#experience"
+			>
+				<span>
+					03
+				</span>
+
+				<b>
+					交互原型
+				</b>
+			</a>
+
+			<a
+				href="#quality"
+			>
+				<span>
+					04
+				</span>
+
+				<b>
+					实现与验收
+				</b>
+			</a>
+		</nav>
+
+		<section
+			id="start"
+			aria-labelledby="title-start"
+			class="page"
+		>
+			<div
+				class="kicker"
+			>
+				CHARLES CODING　/　使用手册
+			</div>
+
+			<h1
+				id="title-start"
+				tabindex="-1"
+			>
+				快速开始
+			</h1>
+
+			<p
+				class="deck"
+			>
+				选择任务，复制示例到 AI 编程会话。
+				<a
+					href="#setup"
+					class="inline"
+				>
+					查看安装步骤
+				</a>
+			</p>
+
+			<div
+				id="quick"
+			>
+				<div
+					class="scenarios"
+					role="group"
+					aria-label="选择任务查看示例"
+				>
+					<button
+						aria-pressed="true"
+						data-scenario="0"
+					>
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path
+								d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M8 12h8m-4-4v8"
+							/>
+						</svg>
+
+						<b>
+							开发新功能
+						</b>
+
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path d="M9 6l6 6-6 6" />
+						</svg>
+					</button>
+
+					<button
+						aria-pressed="false"
+						data-scenario="1"
+					>
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path d="M4 4h16v16H4ZM4 9h16M10 9v11" />
+						</svg>
+
+						<b>
+							调整界面
+						</b>
+
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path d="M9 6l6 6-6 6" />
+						</svg>
+					</button>
+
+					<button
+						aria-pressed="false"
+						data-scenario="2"
+					>
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path
+								d="M5 15a7 7 0 0 1 14 0v1a7 7 0 0 1-14 0ZM9 5l-2-2M15 5l2-2M8 9a4 4 0 1 1 8 0M3 9l3 3M21 9l-3 3M2 15h3m14 0h3M3 21l3-2M21 21l-3-2M12 15v6"
+							/>
+						</svg>
+
+						<b>
+							排查问题
+						</b>
+
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path d="M9 6l6 6-6 6" />
+						</svg>
+					</button>
+
+					<button
+						aria-pressed="false"
+						data-scenario="3"
+					>
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6M12 7v5l4 2" />
+						</svg>
+
+						<b>
+							继续上次任务
+						</b>
+
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path d="M9 6l6 6-6 6" />
+						</svg>
+					</button>
+				</div>
+
+				<div
+					class="example"
+					aria-live="polite"
+				>
+					<div
+						class="caption"
+					>
+						<span
+							id="caseName"
+						>
+							删除聊天记录
+						</span>
+
+						<code id="role">charles-mode</code>
+					</div>
+
+					<div
+						class="snippet"
+					>
+						<pre id="prompt">用 charles-mode，我想加一个删除聊天记录的按钮。先给我方案，暂时不写代码。</pre>
+
+						<button
+							class="copy"
+							aria-label="复制这段请求"
+						>
+							<svg
+								aria-hidden="true"
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.8"
+								stroke-linejoin="round"
+								stroke-linecap="round"
+							>
+								<path d="M9 9h11v11H9ZM15 5V4H4v11h1" />
+							</svg>
+
+							<span>
+								复制
+							</span>
+						</button>
+					</div>
+
+					<h3>
+						你会得到什么
+					</h3>
+
+					<p
+						id="outcome"
+					>
+						先确认删除范围。选了账号同步，Agent 会接着讨论断网后其他设备是否还能看见、同步失败怎么处理。
+					</p>
+
+					<a
+						class="inline"
+						id="exampleLink"
+						href="#requirements"
+					>
+						<span>
+							试选一次删除范围
+						</span>
+
+						<svg
+							aria-hidden="true"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path d="M4 12h16m-7-7 7 7-7 7" />
+						</svg>
+					</a>
+				</div>
+			</div>
+
+			<div
+				class="intro-links"
+			>
+				<h2>
+					完成一个功能
+				</h2>
+
+				<a
+					href="#requirements"
+				>
+					<span>
+						01
+					</span>
+
+					<b>
+						把需求说清楚
+					</b>
+
+					<em>
+						确认范围、异常和验收条件
+					</em>
+
+					<svg
+						aria-hidden="true"
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linejoin="round"
+						stroke-linecap="round"
+					>
+						<path d="M4 12h16m-7-7 7 7-7 7" />
+					</svg>
+				</a>
+
+				<a
+					href="#task"
+				>
+					<span>
+						02
+					</span>
+
+					<b>
+						分配任务与文件
+					</b>
+
+					<em>
+						单 Agent 怎么做，多个角色怎么配合
+					</em>
+
+					<svg
+						aria-hidden="true"
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linejoin="round"
+						stroke-linecap="round"
+					>
+						<path d="M4 12h16m-7-7 7 7-7 7" />
+					</svg>
+				</a>
+
+				<a
+					href="#experience"
+				>
+					<span>
+						03
+					</span>
+
+					<b>
+						试用交互原型
+					</b>
+
+					<em>
+						用订单支付演练断网与重复点击
+					</em>
+
+					<svg
+						aria-hidden="true"
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linejoin="round"
+						stroke-linecap="round"
+					>
+						<path d="M4 12h16m-7-7 7 7-7 7" />
+					</svg>
+				</a>
+
+				<a
+					href="#quality"
+				>
+					<span>
+						04
+					</span>
+
+					<b>
+						实现与验收
+					</b>
+
+					<em>
+						确定局部测试和完整测试的范围
+					</em>
+
+					<svg
+						aria-hidden="true"
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linejoin="round"
+						stroke-linecap="round"
+					>
+						<path d="M4 12h16m-7-7 7 7-7 7" />
+					</svg>
+				</a>
+			</div>
+
+			<div
+				class="print-tips"
+			>
+				<h2>
+					其他常用请求
+				</h2>
+
+				<div
+					id="print-presets"
+				></div>
+
+				<p>
+					安装与更新见第 2 页，完整流程见第 3 至 6 页，全部入口和常见问题见第 7 至 8 页。
+				</p>
+			</div>
+
+			<footer>
+				CHARLES CODING　/　v1.1.0
+				<span>
+					项目使用手册　01　/　08
+				</span>
+			</footer>
+		</section>
+
+		<section
+			id="setup"
+			aria-labelledby="title-setup"
+			class="page"
+		>
+			<div
+				class="kicker"
+			>
+				CHARLES CODING　/　环境准备
+			</div>
+
+			<h1
+				id="title-setup"
+				tabindex="-1"
+			>
+				安装与更新
+			</h1>
+
+			<p
+				class="deck"
+			>
+				在工具包目录执行以下命令。已有安装时，更新到确认的代码版本，再次预览、同步并新开会话。
+			</p>
+
+			<h2>
+				01　准备工具包
+			</h2>
+
+			<p>
+				下列命令适用于 macOS 或 Linux。先准备 Git、Make、Python 3.10 以上版本，并至少启动过一次
+				Codex。已有仓库时，进入仓库根目录，跳过前两行。
+			</p>
+
+			<div
+				class="snippet"
+			>
+				<pre>
+git clone https://github.com/CharlesHYF/charles-coding.git
+cd charles-coding
+python3 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r packaging/requirements.txt
+make preview TARGET=&quot;$HOME/.codex/skills&quot;</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<h2>
+				02　确认预览后再安装
+			</h2>
+
+			<p>
+				检查预览是否只包含预期位置。下面的命令会更新受管文件。只安装一个入口时，给预览和安装两条命令都追加
+				<code>SKILL=charles-ui-ux</code>
+				。
+			</p>
+
+			<div
+				class="snippet"
+			>
+				<pre>
+make sync TARGET=&quot;$HOME/.codex/skills&quot;
+test -f &quot;$HOME/.codex/skills/charles-mode/SKILL.md&quot; &amp;&amp; echo OK</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<h2>
+				03　新开会话验收
+			</h2>
+
+			<p>
+				在技能列表中查找安装的名称。仅安装设计入口时，把检查命令里的 charles-mode 改成 charles-ui-ux。装了
+				UI/UX 时，可以请它只读评审一张截图，确认能得到可操作的改法。
+			</p>
+
+			<div
+				class="snippet"
+			>
+				<pre>用 charles-ui-ux 看这张订单截图。只指出影响操作的地方，告诉我该怎样复验，不改文件。</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<aside
+				class="note"
+			>
+				本手册适用于 Charles Coding v1.1.0，共 15 个入口。若看不到 UI/UX，先确认客户端的
+				skills 目录下有 charles-ui-ux/SKILL.md，再新开会话。手动安装时请复制完整目录。
+			</aside>
+
+			<footer>
+				CHARLES CODING　/　v1.1.0
+				<span>
+					项目使用手册　02　/　08
+				</span>
+			</footer>
+		</section>
+
+		<section
+			id="requirements"
+			aria-labelledby="title-requirements"
+			class="page"
+		>
+			<div
+				class="kicker"
+			>
+				CHARLES CODING　/　产品与决策
+			</div>
+
+			<h1
+				id="title-requirements"
+				tabindex="-1"
+			>
+				确认需求与边界
+			</h1>
+
+			<p
+				class="deck"
+			>
+				同一个"删除"按钮，可能对应三种完全不同的行为。先区分目标，一次只确认会改变下一步的选择。
+			</p>
+
+			<h2>
+				第一轮　谁还能看到消息？
+			</h2>
+
+			<div
+				class="choices"
+				role="group"
+				aria-label="选择一个模拟方案"
+			>
+				<button
+					data-choice="local"
+					aria-pressed="false"
+				>
+					仅本机隐藏
+				</button>
+
+				<button
+					data-choice="account"
+					aria-pressed="true"
+				>
+					账号多端删除
+				</button>
+
+				<button
+					data-choice="everyone"
+					aria-pressed="false"
+				>
+					为双方撤回
+				</button>
+			</div>
+
+			<div
+				class="answers"
+				aria-live="polite"
+			>
+				<div
+					id="local"
+					hidden
+				>
+					<h3>
+						仅本机隐藏
+					</h3>
+
+					<p>
+						电脑保留历史。重登后旧记录还要隐藏吗？建议保留本机隐藏标记，并说明清除本机数据可能恢复显示。还需检查搜索和新消息入口。
+					</p>
+				</div>
+
+				<div
+					id="account"
+				>
+					<h3>
+						账号多端删除
+					</h3>
+
+					<p>
+						手机断网时，电脑仍能看到记录。建议先在手机标记"待同步"，联网后重试，收到服务端确认再显示完成。若要求立刻一致，可只允许在线删除。
+					</p>
+				</div>
+
+				<div
+					id="everyone"
+					hidden
+				>
+					<h3>
+						为双方撤回
+					</h3>
+
+					<p>
+						先核对发件人、时限和对方已读状态。建议超时明确提示撤回失败，把"仅我删除"作为单独选项，交给用户选择。
+					</p>
+				</div>
+			</div>
+
+			<h2>
+				第二轮　用反例确认规则
+			</h2>
+
+			<div
+				id="branch"
+			>
+				<dl>
+					<div
+						class="pair"
+					>
+						<dt>
+							例子
+						</dt>
+
+						<dd>
+							选了账号同步后，手机发出请求又断网。服务端可能已经处理，界面暂时无法确定。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							选择
+						</dt>
+
+						<dd>
+							允许后台查状态，还是让用户手动重试？自动查更省操作，手动查更容易掌握请求时机。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							验收
+						</dt>
+
+						<dd>
+							若决定自动查询，重连后先核对原请求。另一台设备离线时，只承诺它联网同步后更新。
+						</dd>
+					</div>
+				</dl>
+			</div>
+
+			<h2>
+				如果我改主意了
+			</h2>
+
+			<div
+				class="snippet"
+			>
+				<pre>改成仅本机隐藏。去掉跨端删除，保留之前确认的入口和文案。告诉我受影响的任务。</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<aside
+				class="note"
+			>
+				改口后重开与同步相关的设计、实现与验收，保留无关决定。只调研时在聊天里停下，不创建项目文件。
+			</aside>
+
+			<footer>
+				CHARLES CODING　/　v1.1.0
+				<span>
+					项目使用手册　03　/　08
+				</span>
+			</footer>
+		</section>
+
+		<section
+			id="task"
+			aria-labelledby="title-task"
+			class="page"
+		>
+			<div
+				class="kicker"
+			>
+				CHARLES CODING　/　任务协作
+			</div>
+
+			<h1
+				id="title-task"
+				tabindex="-1"
+			>
+				分配任务与文件
+			</h1>
+
+			<p
+				class="deck"
+			>
+				以 #000-111 订单支付为例。任务编号用来找到材料，order-pay 用来识别分支。进度只由负责人维护。
+			</p>
+
+			<h2>
+				文件放在哪儿
+			</h2>
+
+			<div
+				class="snippet"
+			>
+				<pre>
+docs/tasks/000-111/spec.md       业务规则、验收与决定
+docs/tasks/000-111/tasks.md      小任务、依赖与证据
+designs/000-111/design.md        设计、状态与组件映射
+prototypes/000-111/index.html    可操作的离线前端
+docs/modules/order-pay.md        接口、权限与恢复设计</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<p>
+				保留已有项目的目录约定。没有界面的功能可跳过设计和原型。新模块先评审技术设计，确认后编码。任务由负责人查验结果再勾选。
+			</p>
+
+			<h2>
+				默认一个 Agent 怎么做
+			</h2>
+
+			<p>
+				在本地
+				<code>agents/feature/order-pay</code>
+				分阶段处理。先对齐需求，再设计和试走原型，接着实现、验证和复审。已经确认的选择随任务保留。
+			</p>
+
+			<h2>
+				显式调用 charles-auto 时
+			</h2>
+
+			<p>
+				在宿主支持隔离和独立身份时，按依赖分工。下表是本地角色分支，主 Agent
+				负责进度和集成。仅在获准后推送集成分支
+				<code>feature/order-pay</code>
+				。
+			</p>
+
+			<dl>
+				<div
+					class="pair"
+				>
+					<dt>
+						需求与规格
+					</dt>
+
+					<dd>
+						agents/feature/order-pay-request
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						界面与体验
+					</dt>
+
+					<dd>
+						agents/feature/order-pay-design
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						交互原型
+					</dt>
+
+					<dd>
+						agents/feature/order-pay-prototype
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						实现与测试
+					</dt>
+
+					<dd>
+						agents/feature/order-pay-coding
+					</dd>
+				</div>
+			</dl>
+
+			<aside
+				class="note"
+			>
+				单 Agent 可以完成全流程和自审。若明确要求独立验证，必须另有可核实的验证者。仅说"自动做完"不会组队。
+			</aside>
+
+			<footer>
+				CHARLES CODING　/　v1.1.0
+				<span>
+					项目使用手册　04　/　08
+				</span>
+			</footer>
+		</section>
+
+		<section
+			id="experience"
+			aria-labelledby="title-experience"
+			class="page"
+		>
+			<div
+				class="kicker"
+			>
+				CHARLES CODING　/　设计与体验
+			</div>
+
+			<h1
+				id="title-experience"
+				tabindex="-1"
+			>
+				设计与试用原型
+			</h1>
+
+			<p
+				class="deck"
+			>
+				先核对现有产品与组件。方向还不清楚时，先看关键屏。确定后用 HTML
+				模拟正常、失败、等待和恢复，验证过再做阅读页。
+			</p>
+
+			<div
+				class="demo"
+			>
+				<div
+					class="demo-top"
+				>
+					<div
+						class="mini"
+					>
+						离线演示 · 不会发起真实支付
+					</div>
+
+					<button
+						id="tour"
+					>
+						操作引导
+					</button>
+				</div>
+
+				<div
+					class="order"
+				>
+					<div>
+						<h3>
+							订单 #000-111
+						</h3>
+
+						<p>
+							项目协作服务 · 1 份
+						</p>
+					</div>
+
+					<strong>
+						¥ 128.30
+					</strong>
+				</div>
+
+				<ol
+					class="stages"
+					aria-label="支付步骤"
+				>
+					<li
+						aria-current="step"
+					>
+						提交支付
+					</li>
+
+					<li>
+						等待查单
+					</li>
+
+					<li>
+						已确认
+					</li>
+				</ol>
+
+				<p
+					role="status"
+					id="result"
+				>
+					提交后模拟断网，试着确认这笔交易是否成功。
+				</p>
+
+				<div
+					class="actions"
+				>
+					<button
+						id="pay"
+						class="mainbtn"
+					>
+						模拟支付
+					</button>
+
+					<button
+						id="reset"
+					>
+						重置
+					</button>
+
+					<span
+						id="count"
+					>
+						创建 0 次
+					</span>
+				</div>
+			</div>
+
+			<p>
+				在模拟支付后点"查原订单"，观察创建次数。结果未知时只能查单，最终仍只创建一次。正式原型还要覆盖明确失败、重复点击、迟到回调和退出再进。
+			</p>
+
+			<h2>
+				交给 Coding 前，实际查这五项
+			</h2>
+
+			<dl>
+				<div
+					class="pair"
+				>
+					<dt>
+						数据
+					</dt>
+
+					<dd>
+						表头、文字、日期和金额默认左对齐。标签与按钮按列设计。长值单行省略，实际溢出时才显示全文。复测鼠标重入、键盘与触摸。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						对齐和动画
+					</dt>
+
+					<dd>
+						图标与文字在同一容器核对可见中心。复测触控、键盘和安全区。中途反向不能跳动。去掉拖慢操作的动画，开启减少动态效果后仍能完成。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						组件
+					</dt>
+
+					<dd>
+						"参考 CH"沿用现有栈还原交互。"使用 CH"需要真实组件与接口。缺少时先确认替代方案。项目 DESIGN.md
+						只记录已确认的长期偏好。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						消息通知
+					</dt>
+
+					<dd>
+						保存或复制失败优先用 Toast，按下立即响应，成功等真实回执。不要展示原始
+						errorMsg。校验错误靠近字段，阻塞状态保留恢复操作。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						引导
+					</dt>
+
+					<dd>
+						入口隐蔽或步骤复杂时，先试就地说明。仍难理解再加可跳过、可重看、按 Esc
+						退出的分步引导。引导不替用户提交。
+					</dd>
+				</div>
+			</dl>
+
+			<footer>
+				CHARLES CODING　/　v1.1.0
+				<span>
+					项目使用手册　05　/　08
+				</span>
+			</footer>
+		</section>
+
+		<section
+			id="quality"
+			aria-labelledby="title-quality"
+			class="page"
+		>
+			<div
+				class="kicker"
+			>
+				CHARLES CODING　/　开发与验收
+			</div>
+
+			<h1
+				id="title-quality"
+				tabindex="-1"
+			>
+				实现与验收
+			</h1>
+
+			<p
+				class="deck"
+			>
+				以交易重试为例。确认关键规则后，逐条写失败用例，最小实现，整理代码，再回归相邻路径。
+			</p>
+
+			<div
+				class="first"
+			>
+				<div
+					class="mini"
+				>
+					BDD　/　AC-001
+				</div>
+
+				<p>
+					假如订单已提交，付款结果未知。当用户恢复网络再次点击时，系统应查询原单。无论点击几次，交易创建次数仍为一。
+				</p>
+			</div>
+
+			<h2>
+				一个任务怎样才算完成
+			</h2>
+
+			<dl>
+				<div
+					class="pair"
+				>
+					<dt>
+						写失败测试
+					</dt>
+
+					<dd>
+						先在公开入口复现重复创建，确认失败原因。只修这一条，重跑通过后再整理。测试没有被发现也要排查。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						查同类入口
+					</dt>
+
+					<dd>
+						从详情查到订单列表、快捷操作和批量入口。检查服务端幂等及回调入账，验证二次请求和乱序结果。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						核对排版
+					</dt>
+
+					<dd>
+						在 Skill 目录执行下方只读检查。使用可信环境中的 TypeScript、Vue 编译器和
+						PostCSS。先在副本修复，再核对差异、渲染和第二次运行结果。
+					</dd>
+				</div>
+			</dl>
+
+			<div
+				class="snippet"
+			>
+				<pre>node scripts/shared/coding/frontend/check.mjs /项目路径/Order.vue</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<h2>
+				什么时候跑完整测试
+			</h2>
+
+			<dl>
+				<div
+					class="pair"
+				>
+					<dt>
+						再改一点
+					</dt>
+
+					<dd>
+						调间距检查同款控件、长数据和窄屏。行为变化跑受影响用例与相邻路径。记录命令、结果、候选和缺口，通过后才打勾。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						准备交付
+					</dt>
+
+					<dd>
+						复审原始目标、未决问题与同类场景。在最终候选跑真实全量、构建及项目指定检查。区分本地、CI、合并和发布。
+					</dd>
+				</div>
+			</dl>
+
+			<aside
+				class="note"
+			>
+				自动排版只覆盖可核实的规则。混合文本、注释、副作用导入、复杂选择器和实际视觉效果仍需人工或浏览器核对。
+			</aside>
+
+			<footer>
+				CHARLES CODING　/　v1.1.0
+				<span>
+					项目使用手册　06　/　08
+				</span>
+			</footer>
+		</section>
+
+		<section
+			id="index"
+			aria-labelledby="title-index"
+			class="page"
+		>
+			<div
+				class="kicker"
+			>
+				CHARLES CODING　/　按需调用
+			</div>
+
+			<h1
+				id="title-index"
+				tabindex="-1"
+			>
+				Skills 索引
+			</h1>
+
+			<p
+				class="deck"
+			>
+				不确定选哪个时，从 charles-mode 开始。网页版点击名称即可复制。
+			</p>
+
+			<div
+				class="catalog"
+			>
+				<h2>
+					需求与讨论
+				</h2>
+
+				<dl>
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-mode
+						</dt>
+
+						<dd>
+							从一句话判断下一步，澄清会改变方案的选择。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-prd-new
+						</dt>
+
+						<dd>
+							从新想法写规格、决定与验收条目。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-prd-legacy
+						</dt>
+
+						<dd>
+							还原当前行为和出处，标出预期缺口。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-prd-update
+						</dt>
+
+						<dd>
+							对照已确认版本，追踪变更与受影响任务。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-prd-review
+						</dt>
+
+						<dd>
+							只读检查遗漏、矛盾和不可验收的条件。
+						</dd>
+					</div>
+				</dl>
+
+				<h2>
+					设计与表达
+				</h2>
+
+				<dl>
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-ui-ux
+						</dt>
+
+						<dd>
+							审查界面、设计关键屏与引导，复用现有体系。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-prototype
+						</dt>
+
+						<dd>
+							制作可交互的离线 HTML，演练失败与恢复。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-graph
+						</dt>
+
+						<dd>
+							把已确认的关系画成流程或结构图。
+						</dd>
+					</div>
+				</dl>
+
+				<h2>
+					开发与交付
+				</h2>
+
+				<dl>
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-init
+						</dt>
+
+						<dd>
+							初始化项目或核对已有工程接入。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-feature
+						</dt>
+
+						<dd>
+							按已评审设计实现功能和测试。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-debug
+						</dt>
+
+						<dd>
+							复现、定位、查同类问题，获准后修复。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-refactor
+						</dt>
+
+						<dd>
+							先验证基线，逐步重构并对照行为。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-review
+						</dt>
+
+						<dd>
+							只读审查差异、风险、证据和测试缺口。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-test
+						</dt>
+
+						<dd>
+							设计、补充、执行或复核测试，说明覆盖范围。
+						</dd>
+					</div>
+
+					<div
+						class="pair"
+					>
+						<dt>
+							charles-auto
+						</dt>
+
+						<dd>
+							仅显式调用后按授权组织团队及独立验证。
+						</dd>
+					</div>
+				</dl>
+			</div>
+
+			<footer>
+				CHARLES CODING　/　v1.1.0
+				<span>
+					项目使用手册　07　/　08
+				</span>
+			</footer>
+		</section>
+
+		<section
+			id="recover"
+			aria-labelledby="title-recover"
+			class="page"
+		>
+			<div
+				class="kicker"
+			>
+				CHARLES CODING　/　常见问题
+			</div>
+
+			<h1
+				id="title-recover"
+				tabindex="-1"
+			>
+				继续任务与常见问题
+			</h1>
+
+			<p
+				class="deck"
+			>
+				换会话后，给出任务编号和新的限制。先看已经确认的内容、当前差异与下一步，再决定从哪里接上。
+			</p>
+
+			<div
+				class="snippet"
+			>
+				<pre>继续 #000-111。先告诉我上次确认了什么，还有什么没过。今天只改支付按钮的间距，不提交。</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<h2>
+				为什么它没有按预期执行？
+			</h2>
+
+			<dl>
+				<div
+					class="pair"
+				>
+					<dt>
+						入口找不到
+					</dt>
+
+					<dd>
+						核对会话加载目录、当前分支和安装范围。遇到同名副本先比对来源，确认后再更新。手动复制的目录需要手动维护。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						直接开始写
+					</dt>
+
+					<dd>
+						明确说"先查现状，每次给一个推荐和备选，决定前不编码"。如果关键规则已在原任务确认，只重开受影响部分。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						页面还会换行
+					</dt>
+
+					<dd>
+						拿出实际最窄视口、长编号和重复悬停步骤。检查父容器最小宽度、文本溢出与组件真实事件。保留修复前后证据。
+					</dd>
+				</div>
+
+				<div
+					class="pair"
+				>
+					<dt>
+						测试只跑一部分
+					</dt>
+
+					<dd>
+						先确认当前是迭代还是最终交付。最终交付按清单补齐缺失项。没有执行的验证保持未完成。
+					</dd>
+				</div>
+			</dl>
+
+			<h2>
+				如何更新或移除
+			</h2>
+
+			<p>
+				在核实的新仓库版本中重新预览，再运行安装命令。只移除 UI/UX
+				时，逐条运行以下命令，检查第一条结果再执行第二条。
+			</p>
+
+			<div
+				class="snippet"
+			>
+				<pre>make preview ACTION=uninstall SKILL=charles-ui-ux TARGET=&quot;$HOME/.codex/skills&quot;</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<div
+				class="snippet"
+			>
+				<pre>make uninstall SKILL=charles-ui-ux TARGET=&quot;$HOME/.codex/skills&quot;</pre>
+
+				<button
+					class="copy"
+				>
+					复制
+				</button>
+			</div>
+
+			<aside
+				class="note"
+			>
+				正式版本格式为 vX.Y.Z。示例从 v1.0.0 新增兼容功能到 v1.1.0，再修复缺陷到 v1.1.1。发版同步核对
+				README、框架、运行时、依赖和标签。
+			</aside>
+
+			<footer>
+				CHARLES CODING　/　v1.1.0
+				<span>
+					项目使用手册　08　/　08
+				</span>
+			</footer>
+		</section>
+
+		<div
+			class="pager"
+		>
+			<a
+				id="prev"
+				href="#start"
+			>
+				上一节
+			</a>
+
+			<a
+				id="next"
+				href="#setup"
+			>
+				下一节
+			</a>
+		</div>
+	</main>
+
+	<div
+		id="toast"
+		role="status"
+		aria-live="polite"
+		aria-atomic="true"
+	></div>
+
+	<dialog
+		id="lookup"
+		aria-label="搜索使用手册"
+	>
+		<div
+			class="searchline"
+		>
+			<svg
+				aria-hidden="true"
+				width="20"
+				height="20"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+				stroke-linejoin="round"
+				stroke-linecap="round"
+			>
+				<path d="M20 20l-5.25-5.25 M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0" />
+			</svg>
+
+			<input
+				id="search"
+				type="search"
+				placeholder="搜索操作、问题或 Skill 名称"
+				aria-label="查找操作"
+				autocomplete="off"
+				spellcheck="false"
+			/>
+
+			<button
+				id="dismiss"
+				aria-label="关闭搜索"
+			>
+				关闭
+			</button>
+		</div>
+
+		<div
+			class="search-region"
+		>
+			<p
+				id="hits"
+				role="status"
+			></p>
+
+			<div
+				id="matches"
+			></div>
+
+			<p
+				id="nothing"
+				hidden
+			>
+				没有找到匹配的内容，请尝试其他关键词。
+			</p>
+		</div>
+	</dialog>
+
+	<dialog
+		id="walk"
+		aria-labelledby="helpTitle"
+		aria-describedby="helpText"
+	>
+		<div
+			id="step"
+			class="kicker"
+		></div>
+
+		<h2
+			id="helpTitle"
+		></h2>
+
+		<p
+			id="helpText"
+			aria-live="polite"
+		></p>
+
+		<div
+			class="actions"
+		>
+			<button
+				id="skip"
+			>
+				跳过
+			</button>
+
+			<button
+				id="back"
+			>
+				上一步
+			</button>
+
+			<button
+				class="mainbtn"
+				id="forward"
+			>
+				下一步
+			</button>
+		</div>
+	</dialog>
+
+	<script>
+		const id = (value) => document.getElementById(value);
+		const pages = Array.from(document.querySelectorAll(".page"));
+		const rootLinks = Array.from(document.querySelectorAll("#nav a"));
+		const chapters = Array.from(document.querySelectorAll("#chapters a"));
+		const query = id("search");
+		const tour = id("walk");
+		const finder = id("lookup");
+		const names = pages.map((page) => page.querySelector("h1").textContent.trim());
+		const scenes = [
+			[
+				"删除聊天记录",
+
+				"charles-mode",
+
+				id("prompt").textContent.trim(),
+
+				id("outcome").textContent.trim(),
+
+				"试选一次删除范围",
+
+				"requirements",
+			],
+
+			[
+				"调整订单列表",
+
+				"charles-ui-ux",
+
+				"用 charles-ui-ux 看一下订单列表，长名称把行撑高了。请先检查同类表格，给我一版改法。",
+
+				"核对实际列宽、长短文本和相邻页面。建议保留可辨别的尾部，只在溢出时显示全文，并说明键盘和触摸怎么用。",
+
+				"查看界面验收方法",
+
+				"experience",
+			],
+
+			[
+				"重复提交",
+
+				"charles-debug",
+
+				"用 charles-debug 看看付款断网后为什么偶尔会重复下单。先定位，不改代码。",
+
+				"先区分重复点击、重复请求和重复入账。查看请求及回调证据，给出能复现问题的最小步骤和受影响的其他入口。",
+
+				"查看复验步骤",
+
+				"quality",
+			],
+
+			[
+				"继续订单支付",
+
+				"charles-mode",
+
+				"用 charles-mode 继续 #000-111 订单支付，先说清楚上次确认了什么。今天只改按钮间距，不提交。",
+
+				"核对任务编号、分支与上次证据，列出已确认、未完成和下一步。只验证相关控件与视口，保留无关进度。",
+
+				"查看任务恢复方法",
+
+				"recover",
+			],
+		];
+		let current = 0;
+		let messageTimer;
+		let copyAttempt = 0;
+		let highlight;
+		let selected = 0;
+		let lastScenario = 0;
+
+		for (const scene of scenes.slice(1)) {
+			const line = document.createElement("p");
+			line.textContent = scene[2];
+			id("print-presets").append(line);
+		}
+
+		function choose(n) {
+			selected = n;
+			document
+				.querySelectorAll("[data-scenario]")
+				.forEach((button, i) => button.setAttribute("aria-pressed", String(i === n)));
+			const [name, role, prompt, outcome, action, destination] = scenes[n];
+			id("caseName").textContent = name;
+			id("role").textContent = role;
+			id("prompt").textContent = prompt;
+			id("outcome").textContent = outcome;
+			id("exampleLink").querySelector("span").textContent = action;
+			id("exampleLink").href = "#" + destination;
+		}
+
+		document.querySelectorAll("[data-scenario]").forEach((button, i) => {
+			button.onclick = () => choose(i);
+		});
+		window.addEventListener("beforeprint", () => {
+			lastScenario = selected;
+			choose(0);
+		});
+		window.addEventListener("afterprint", () => choose(lastScenario));
+
+		function notify(message) {
+			clearTimeout(messageTimer);
+			id("toast").textContent = message;
+			messageTimer = setTimeout(() => {
+				id("toast").textContent = "";
+			}, 3500);
+		}
+
+		function render(focus = true) {
+			current = Math.max(
+				0,
+				pages.findIndex((page) => page.id === location.hash.slice(1)),
+			);
+			copyAttempt++;
+			id("toast").textContent = "";
+			clearTimeout(messageTimer);
+			highlight?.classList.remove("search-target");
+			pages.forEach((page, i) => {
+				page.hidden = i !== current;
+			});
+			const workflow = current >= 2 && current <= 5;
+			id("chapters").hidden = !workflow;
+			const target = workflow ? "#requirements" : "#" + pages[current].id;
+
+			for (const links of [
+				rootLinks,
+
+				chapters,
+			]) {
+				for (const link of links) {
+					if (link.hash === (links === rootLinks ? target : "#" + pages[current].id)) {
+						link.setAttribute("aria-current", "page");
+						link.parentElement.scrollLeft = link.offsetLeft - link.parentElement.offsetLeft - 10;
+					} else {
+						link.removeAttribute("aria-current");
+					}
+				}
+			}
+
+			id("prev").href = "#" + pages[Math.max(current - 1, 0)].id;
+			id("prev").textContent = "←　" + names[Math.max(current - 1, 0)];
+			id("next").href = "#" + pages[(current + 1) % pages.length].id;
+			id("next").textContent = names[(current + 1) % pages.length] + "　→";
+			id("prev").hidden = current === 0;
+			id("next").hidden = current === 0;
+			document.querySelector(".pager").hidden = current === 0;
+			if (focus) pages[current].querySelector("h1").focus({
+				preventScroll: true,
+			});
+			window.scrollTo(0, 0);
+		}
+
+		function openSection(hash = "") {
+			if (hash !== location.hash) history.pushState(null, "", hash);
+			render();
+		}
+
+		window.addEventListener("hashchange", () => render());
+
+		for (const anchor of document.querySelectorAll('a[href^="#"]')) {
+			anchor.addEventListener("click", (event) => {
+				if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+				event.preventDefault();
+				openSection(anchor.hash);
+			});
+		}
+
+		async function copyValue(button, block) {
+			if (button.hasAttribute("aria-busy")) return;
+			const attempt = ++copyAttempt;
+			button.setAttribute("aria-busy", "true");
+
+			try {
+				await navigator.clipboard.writeText(block.textContent.trim());
+				if (attempt === copyAttempt) notify("已复制到剪贴板");
+			} catch {
+				if (attempt === copyAttempt) {
+					const range = document.createRange();
+					range.selectNodeContents(block);
+					const selection = window.getSelection();
+					selection.removeAllRanges();
+					selection.addRange(range);
+					notify("已选中文字，请手动复制");
+				}
+			} finally {
+				button.removeAttribute("aria-busy");
+			}
+		}
+
+		for (const button of document.querySelectorAll(".copy")) {
+			button.onclick = () => copyValue(button, button.previousElementSibling);
+		}
+
+		for (const term of document.querySelectorAll(".catalog dt")) {
+			const button = document.createElement("button");
+			button.textContent = term.textContent.trim();
+			button.setAttribute("aria-label", "复制 " + button.textContent);
+			button.append(document.querySelector(".copy svg").cloneNode(true));
+			button.onclick = () => copyValue(button, button);
+			term.replaceChildren(button);
+		}
+
+		function filter() {
+			const term = query.value.trim().toLowerCase();
+			const list = id("matches");
+			list.replaceChildren();
+
+			for (const [n, page] of pages.entries()) {
+				const candidates = term
+					? page.querySelectorAll(
+							"h1,h2,.deck,.pair,.choices button,.answers>div,p:not(.deck),.note,pre,.intro-links a",
+						)
+					: [
+					page.querySelector("h1"),
+				];
+
+				for (const element of candidates) {
+					if (element.closest("[data-dynamic], .print-tips")) continue;
+					const text = element.innerText?.trim() || element.textContent.trim();
+					const normalized = text.replace(/\s+/g, " ");
+					const position = normalized.toLowerCase().indexOf(term);
+					if (position < 0) continue;
+					const button = document.createElement("button");
+					const summary = document.createElement("strong");
+					const description = document.createElement("small");
+					summary.textContent = names[n];
+					const start = Math.max(0, position - 11);
+					description.textContent = term
+						? (start ? "…" : "") + normalized.slice(start, start + 56) + (normalized.length > start + 56 ? "…" : "")
+						: page.querySelector(".deck").textContent.trim();
+					button.append(summary, description);
+					button.onclick = () => {
+						finder.close();
+						openSection("#" + page.id);
+						const answer = element.closest(".answers > div");
+
+						if (answer) {
+							document.querySelector('[data-choice="' + answer.id + '"]').click();
+						}
+
+						if (element.closest("#branch")) document.querySelector('[data-choice="account"]').click();
+						highlight = element;
+						element.classList.add("search-target");
+						if (
+							!element.hasAttribute("tabindex") &&
+							element.tagName !== "BUTTON" &&
+							element.tagName !== "A"
+						)
+							element.tabIndex = -1;
+						element.focus({
+							preventScroll: true,
+						});
+						element.scrollIntoView({
+							block: "center",
+						});
+					};
+					list.append(button);
+				}
+			}
+
+			id("hits").textContent = term ? list.children.length + " 条匹配结果" : "直达章节";
+			id("nothing").hidden = Boolean(list.children.length);
+		}
+
+		function search() {
+			if (tour.open || finder.open) return;
+			query.value = "";
+			filter();
+			finder.showModal();
+			query.focus();
+		}
+
+		id("find").onclick = search;
+		id("dismiss").onclick = () => finder.close();
+		document.addEventListener("keydown", (event) => {
+			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+				event.preventDefault();
+				search();
+			}
+		});
+		query.addEventListener("input", filter);
+		query.addEventListener("keydown", (event) => {
+			if (event.isComposing) return;
+			if (event.key === "Enter") id("matches").firstElementChild?.click();
+
+			if (event.key === "ArrowDown") {
+				event.preventDefault();
+				id("matches").firstElementChild?.focus();
+			}
+		});
+		id("matches").addEventListener("keydown", (event) => {
+			if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+				event.preventDefault();
+				const button = event.target.closest("button");
+				const next = event.key === "ArrowDown" ? button.nextElementSibling : button.previousElementSibling;
+				(next || query).focus();
+			}
+		});
+
+		const questions = {
+			local: [
+				"手机重登后，服务端又返回了旧消息。列表已经隐藏，搜索结果还能打开它吗？",
+
+				"建议列表、搜索与详情共用本机隐藏规则。新消息能否让会话重新出现，需要单独确认。",
+
+				"重登后本机列表和搜索都找不到旧内容，电脑仍能看到原记录。",
+			],
+			everyone: [
+				"对方已经看过这条消息。提交撤回时刚好超过允许时限，客户端还要提示已撤回吗？",
+
+				"建议由服务端判断时限。超时后保留原消息，允许另选仅本机隐藏。",
+
+				"收到明确失败时，双方消息保持不变，界面清楚告知撤回失败。",
+			],
+		};
+		const accountExample = document.querySelector("#branch dl");
+		const alternate = accountExample.cloneNode(true);
+		alternate.dataset.dynamic = "true";
+		alternate.hidden = true;
+		id("branch").append(alternate);
+
+		const choices = Array.from(document.querySelectorAll("[data-choice]"));
+
+		for (const button of choices) {
+			button.onclick = () => {
+				const texts = questions[button.dataset.choice];
+				alternate.hidden = !texts;
+				accountExample.hidden = Boolean(texts);
+
+				if (texts) {
+					alternate.querySelectorAll("dd").forEach((item, i) => {
+						item.textContent = texts[i];
+					});
+				}
+
+				for (const other of choices) {
+					other.setAttribute("aria-pressed", String(other === button));
+					id(other.dataset.choice).hidden = other !== button;
+				}
+			};
+		}
+
+		let state = 0;
+		const pay = id("pay");
+		const reset = id("reset");
+		const result = id("result");
+		const initial = result.textContent.trim();
+
+		function updateSteps() {
+			document.querySelectorAll(".stages li").forEach((step, i) => {
+				if (state === i) {
+					step.setAttribute("aria-current", "step");
+				} else {
+					step.removeAttribute("aria-current");
+				}
+			});
+		}
+
+		pay.onclick = () => {
+			if (state === 0) {
+				state = 1;
+				pay.textContent = "查原订单";
+				result.textContent = "网络中断，支付结果待确认。已保留原交易，恢复后请查单。";
+				id("count").textContent = "创建 1 次";
+			} else if (state === 1) {
+				state = 2;
+				result.textContent = "查询原交易后确认已付款。没有创建第二笔交易。";
+				pay.textContent = "已付款";
+				pay.disabled = true;
+				reset.focus({
+					preventScroll: true,
+				});
+				notify("原订单已支付");
+			}
+
+			updateSteps();
+		};
+		reset.onclick = () => {
+			state = 0;
+			updateSteps();
+			result.textContent = initial;
+			id("count").textContent = "创建 0 次";
+			id("toast").textContent = "";
+			pay.textContent = "模拟支付";
+			pay.disabled = false;
+			pay.focus({
+				preventScroll: true,
+			});
+		};
+
+		const tips = [
+			[
+				"1. 提交一笔模拟支付",
+
+				"在订单下方点模拟支付，观察创建次数。演示会模拟网络中断，不调用真实支付。",
+			],
+
+			[
+				"2. 查原订单",
+
+				"结果未知时，按钮会从模拟支付变成查原订单。点它确认之前那笔交易，避免重复发起。",
+			],
+
+			[
+				"3. 核对次数",
+
+				"支付结果应为已付款，创建次数仍为 1。点重置可以从头再试。",
+			],
+		];
+		let index = 0;
+
+		function step() {
+			id("step").textContent = "订单演示　/　" + (index + 1) + " · " + tips.length;
+			id("helpTitle").textContent = tips[index][0];
+			id("helpText").textContent = tips[index][1];
+			id("back").disabled = index === 0;
+			id("forward").textContent = index === tips.length - 1 ? "完成" : "下一步";
+		}
+
+		id("tour").onclick = () => {
+			index = 0;
+			step();
+			tour.showModal();
+			id("forward").focus();
+		};
+		id("forward").onclick = () => {
+			if (++index === tips.length) {
+				tour.close();
+			} else {
+				step();
+			}
+		};
+		id("back").onclick = () => {
+			index = Math.max(0, index - 1);
+			step();
+
+			if (!index) {
+				id("forward").focus();
+			}
+		};
+		id("skip").onclick = () => tour.close();
+		tour.addEventListener("close", () => id("tour").focus({
+			preventScroll: true,
+		}));
+		render(false);
+	</script>
+</body>
+</html>

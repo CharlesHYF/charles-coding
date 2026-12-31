@@ -1,6 +1,8 @@
 ---
 name: charles-init
 description: 新建工程或 Skill、接入已有仓库、检查或升级工程规范、配置脚手架与 CI。保留旧项目技术栈和用户修改。
+metadata:
+  version: "v1.1.0"
 ---
 
 # 初始化与接入

@@ -52,7 +52,7 @@ G06 涉及图表时，交接原始稿件、目标格式、接收范围、实际�
 按[迭代 D05、D08](charles-prd-update.md)查询 CHG 或等效定位，返回比较基线、变更前后、适用条件、原文、关联 ID、决定、依赖、阻塞原因及替代或撤回关系。可从 REQ、Task、AC 反查。已有唯一工单定位时不强制另建编号。产品、稿件、子项或修订无法唯一确定时列出候选。阅读页和下游 Agent 均分开显示单项批准、业务组交接条件、实现、验证和发布状态。仅获批但缺少必要依赖的组合不得作为可执行规则交接。
 
 ### 示例交接
-根据 [示例需求](../../baseline/prd/templates/prd-example/versions/1.0/prd.md) 和 [示例任务](../../baseline/prd/templates/prd-example/versions/1.0/tasks.md) 摘录一个动作。以下验收 ID 是提案，原始 Task 还涵盖列表功能。
+根据 [示例需求的迁移记录](../m0/migration.csv)（历史路径 `prd/templates/prd-example/versions/1.0/prd.md`） 和 [示例任务的迁移记录](../m0/migration.csv)（历史路径 `prd/templates/prd-example/versions/1.0/tasks.md`） 摘录一个动作。以下验收 ID 是提案，原始 Task 还涵盖列表功能。
 
 | 字段 | 内容 |
 | --- | --- |

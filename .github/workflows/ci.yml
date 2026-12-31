@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   resources:
-    name: 14 个 Skill 构建、同步与独立校验
+    name: 15 个 Skill 构建、同步与独立校验
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -37,7 +37,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --check <<'CHECKS'
-          4d71281ac959dc8dc617c74b732ac50a30ff85753dfbe93f0938d5ab4cc9e9df  tools/verify.py
+          1b65d78f1c6c51914c8044c06cbec36159bc70be2bb68fe45ecf3113b367014a  tools/verify.py
           7596d76490cb55a289c076213f42c5937a4bd4664df6e56df2053c15f043b526  tools/report.py
           5148bb78ac080dd30192303319d90e2e449f500dd78d6847edfe41b5619a8015  Makefile
           0d156c0ab4655c027a70b997910fc49fc61db3aac9e2e8e57ed3e881da2d3f15  packaging/requirements.txt
@@ -82,10 +82,12 @@ jobs:
           make build FORMAT=json > "$RUNNER_TEMP/build.json"
           git diff --exit-code
           make acceptance
+          python -B standards/coding/check_docs.py --readme --root . README.md docs/maintenance.md docs/tasks/skills-workflow/*.md designs/skills-workflow/design.md
+          python -B skills/charles-prd-new/scripts/shared/product/publish.py docs/tasks/skills-workflow/spec.md skills-workflow --audit new
           make preview > "$RUNNER_TEMP/plan.json"
           make sync > "$RUNNER_TEMP/install.json"
           make sync > "$RUNNER_TEMP/repeat.json"
-          python -c 'import json,sys; rows=json.load(open(sys.argv[1]))["targets"]; assert len(rows)==7 and all(not r["changes"] and len(r["unchanged"])==14 for r in rows)' "$RUNNER_TEMP/repeat.json"
+          python -c 'import json,sys; rows=json.load(open(sys.argv[1]))["targets"]; assert len(rows)==7 and all(not r["changes"] and len(r["unchanged"])==15 for r in rows)' "$RUNNER_TEMP/repeat.json"
           for client in "${clients[@]}"; do
             diff -qr -x .charles-coding.json skills "$HOME/$client/skills"
           done
@@ -107,9 +109,17 @@ jobs:
           cache-dependency-path: tests/browser/package-lock.json
       - run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
         working-directory: tests/browser
-      - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/check.cjs "$RUNNER_TEMP"
+      - run: NODE_PATH="$PWD/tests/browser/node_modules" node tests/browser/format.cjs skills/charles-prototype/scripts/shared/coding/frontend
       - name: 准备中文字体
         run: fc-list :lang=zh | grep -q . || { sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk; }
+      - name: 核对手册、原型和验证脚本排版
+        run: >-
+          NODE_PATH="$PWD/tests/browser/node_modules" node standards/coding/frontend/check.mjs
+          standards/coding/frontend/*.mjs standards/product/reader.html
+          standards/prototype/orders.html standards/prototype/article.html
+          docs/guide/index.html tests/browser/{format,check,guide}.cjs
+      - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/check.cjs "$RUNNER_TEMP"
+      - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/guide.cjs
       - run: CHROME_BIN="$(command -v google-chrome)" node tests/browser/layout.cjs "$RUNNER_TEMP"
 
   lint:

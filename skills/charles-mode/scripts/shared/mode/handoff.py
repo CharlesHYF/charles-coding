@@ -6,6 +6,7 @@ import sys
 ENGINEERING = {"init", "feature", "debug", "refactor", "review", "test"}
 SCENES = ENGINEERING | {
     "graph",
+    "ui-ux",
     "prototype",
     "prd-new",
     "prd-legacy",
@@ -51,7 +52,7 @@ def check(context):
         return end("仅澄清影响路径的分歧")
     if context.get("invokeAuto") is True:
         if (
-            scene not in ENGINEERING
+            scene == "graph"
             or context.get("origin") != "user"
             or context.get("invocation") != "charles-auto"
         ):

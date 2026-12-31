@@ -20,5 +20,10 @@
 | SQL、DDL、迁移、索引或 ORM 映射 | [SQL](languages/sql.md) |
 | .html、.css、样式或页面结构 | [HTML 与 CSS](languages/html-css.md)，涉及浏览器工程再查下行的 Web 分册 |
 | .js、.ts、.jsx、.tsx、.vue | [JavaScript 与 TypeScript](languages/javascript-typescript.md)，按运行端加 [Node.js](stacks/nodejs.md) 或 [Web](stacks/web.md)，实际使用时才加 [Vue](stacks/vue.md) 或 [React](stacks/react.md) |
+## 前端交付前
+每次写入或审查 Vue、React、HTML、JS、TS、JSX、TSX 和 CSS 时同时核对[排版执行协议](frontend/layout.md)。模板与样式还需 HTML/CSS 分册。新增文件时重新计算范围。不要仅凭工具退出码推断未覆盖条款。
 ## 使用边界
 例如只审查 Python 查询就查通用、Python 和 SQL 相关段落，未获授权不执行查询。只改 README 直接查文档分册。遇到未列技术栈，核对项目配置、原生工具和相邻实现，明确适配依据与未覆盖项。示例不授权改动，不强制引入新依赖。已确认的入口流程与项目决策优先，版本仅在正式发版时写入，团队仅显式调用。
+
+### 前端操作和错误
+在原型、开发、调试与评审中先找项目通用消息组件和拦截器。短暂操作反馈优先走 Toast 或等价通知，严禁把 errorMsg 和平台异常原样显示。字段错就近提示，阻塞状态和未确认结果保留恢复入口，核对消息去重和真实回执。前端文件变更跑排版检查，F18 提示必须追溯到文案和实际交互。

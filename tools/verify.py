@@ -487,7 +487,7 @@ def run_group(snapshot: Frozen, group: str, base: Path) -> Row:
         group == "resources"
         and report["result"] == "通过"
         and (
-            report.get("declared") != 14
+            report.get("declared") != len(ACTIVE)
             or report.get("entries") != len(ACTIVE)
             or report.get("differences") != []
         )
@@ -528,6 +528,7 @@ ACTIVE = frozenset(
         "charles-prd-review",
         "charles-prd-update",
         "charles-prototype",
+        "charles-ui-ux",
         "charles-refactor",
         "charles-review",
         "charles-test",

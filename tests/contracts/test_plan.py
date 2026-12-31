@@ -87,7 +87,7 @@ class Plans(unittest.TestCase):
         )
         self.assertEqual(result["policy"]["allowed"], ["test", "test-assets"])
         self.assertEqual(
-            result["policy"]["steps"], ["补测试资产", "定向复验", "阶段全量"]
+            result["policy"]["steps"], ["补测试资产", "定向复验"]
         )
         self.assertEqual(source.read_text(), "def charge(): return 2")
         self.assertIn("失败用例", result["policy"]["preserve"])

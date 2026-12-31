@@ -1,7 +1,11 @@
 ---
 name: charles-debug
 description: 排查异常、性能回退、偶发或并发故障，按授权止损、修复并复验。只给报错时先调查。
+metadata:
+  version: "v1.1.0"
 ---
+
+涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。
 
 # 故障排查
 涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
@@ -10,7 +14,7 @@ description: 排查异常、性能回退、偶发或并发故障，按授权止�
 
 固定故障输入、时间线、原始断言、日志和最近可信基点。区分直接原因和根因。复现不稳定时记录种子、顺序、并发与命中次数。缺证时列最小补证路径。
 
-只有获准才做最小修复，扫描同类入口，保留原失败，在同条件和阶段全量复验。区分止损、已修复和仍需观察。
+只有获准才做最小修复，扫描同类入口，保留原失败，按原条件局部复验，交付时跑全量。区分止损、已修复和仍需观察。
 
 按需查阅[分步规则](references/shared/debug/guide.md)。实施与交付遵循[工程流程](references/shared/engineering/workflow.md)。复杂分支按[附图方法](references/shared/graph/usage.md)处理。
 

@@ -63,7 +63,7 @@
 | [远端仓库](https://github.com/CharlesHYF/charles-coding) 与 [验证工作流](../../.github/workflows/independent-verification.yml)，I13、I14 | GitHub API 返回合并后自动删除分支开启，main 要求 ci 和 independent-verification 两项。当前工作流对所有指向 main 的 PR 运行 | 保留任务分支，验证两种模式实际表现。在替代检查验证通过前保留已有保护 |
 | [CI 工作流](../../.github/workflows/ci.yml) 第 4 至 6 行，I16 | feature/** 推送和 PR 都会触发工作流 | 同一 PR 更新只触发一套完整验证，默认分支合入后另跑 |
 | [忽略规则](../../.gitignore) 第 14 至 31 行，I08、I30、I42 | 实测 .env.example 可跟踪，.env.development.example、.env.test.example、.env.production.example 被忽略。.charles/local.yaml、.charles/runs/、.charles/backups/ 和 volumes/ 的样例路径均未命中忽略规则 | 生成模板同时验证正反例。只共享两份 .charles 配置及已脱敏的环境样例。忽略规则测试不代表实际存在泄漏 |
-| [旧 Makefile](../../baseline/coding-v5/templates/project-template/Makefile) 第 33 至 48 行，I15、I19、I21 | 旧模板保留直推主干目标，规范失败后可能中断后续测试 | 迁移前逐项核对目标与钩子，禁止原样复制旧模板 |
+| [旧 Makefile的迁移记录](../m0/migration.csv)（历史路径 `coding-v5/templates/project-template/Makefile`） 第 33 至 48 行，I15、I19、I21 | 旧模板保留直推主干目标，规范失败后可能中断后续测试 | 迁移前逐项核对目标与钩子，禁止原样复制旧模板 |
 
 ## 四、八轮决定与验收对应表
 编号按主要落点分组，每项只统计一次。跨组依赖在上文列出。
