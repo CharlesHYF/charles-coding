@@ -2,11 +2,13 @@
 name: charles-prd-update
 description: 修改已有可信 PRD，增补功能或规划下一轮迭代。保护已冻结的版本、关联规则与历史产物。
 metadata:
-  version: "v1.1.0"
+  version: "v1.1.1"
 ---
 
 # 变更与迭代
 按[需求探索与任务交接](references/shared/product/discovery.md)在对话中评审。按决定、受影响规则及其验收追踪变更。保留无关进度，已变更候选的验证重新执行。
+
+涉及操作结果时区分返回位置与提示渠道。单次结果用 Toast，字段校验就近，持续不可用保留恢复入口。用文档检查的 --feedback-only 对照项目 PROMPT.md 与规格，矛盾先核对再写入。
 
 编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 

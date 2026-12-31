@@ -2,11 +2,13 @@
 name: charles-prd-new
 description: 从愿望或业务想法建立新产品工作稿、功能地图、任务、需求与验收。支持续写新建工作稿和离线阅读交付。
 metadata:
-  version: "v1.1.0"
+  version: "v1.1.1"
 ---
 
 # 新产品定义
 按[需求探索与任务交接](references/shared/product/discovery.md)在对话中评审。先调查和逐轮推演，确认后默认写 spec.md 和 tasks.md，阅读页按需生成。
+
+涉及操作结果时区分返回位置与提示渠道。单次结果用 Toast，字段校验就近，持续不可用保留恢复入口。用文档检查的 --feedback-only 对照项目 PROMPT.md 与规格，矛盾先核对再写入。
 
 编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 

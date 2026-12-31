@@ -101,9 +101,49 @@ try {
 		assert.equal(fs.readFileSync(file, "utf8"), text);
 	}
 
+	function rejectFeedback(ext, snippet, rule) {
+		const file = path.join(temp, "feedback." + ext);
+		const input = snippet + "\n";
+		fs.writeFileSync(file, input);
+		assert.match(run("check", file, 1), new RegExp(rule));
+		assert.match(run("fix", file, 1), new RegExp(rule));
+		assert.equal(fs.readFileSync(file, "utf8"), input);
+	}
+
+	rejectFeedback("js", 'const line = document.createElement("p");\nline.textContent = "登录失败，请重试";\npanel.appendChild(line);', "F19");
+	rejectFeedback("js", "alert.textContent = mappedText;\noptions.before(alert);", "F19");
+	rejectFeedback("html", "<div role=\"alert\">登录成功</div>", "F19");
+	rejectFeedback("vue", "<template><ChAlert>{{ mappedText }}</ChAlert></template>", "F19");
+	rejectFeedback("vue", "<template><p v-text=\"loginMessage\" /></template>", "F19");
+	rejectFeedback("tsx", "const view = <ChAlert>{mappedText}</ChAlert>;", "F19");
+	rejectFeedback("tsx", "const view = <p>{loginResult}</p>;", "F19");
+	rejectFeedback("ts", 'toast.error("登录失败，请重试");\ntoast.error("登录失败，请重试");', "F20");
+	rejectFeedback("js", 'toast.success("已保存");\nElMessage.success("已保存");', "F20");
+	rejectFeedback("js", "ChUI.toast({message: mappedText});\nmessage.info(mappedText);", "F20");
+	rejectFeedback("js", "toast({message: err.message});", "F18");
+	rejectFeedback("js", "closeToast = toast({message: mappedText});\nChUI.toast.info(mappedText);", "F20");
+	rejectFeedback("ts", "function finish() {\n\tconst close = toast.success(label);\n\treturn message.success(label);\n}", "F20");
+
 	const notice = path.join(temp, "notice.ts");
 	fs.writeFileSync(notice, 'toast.error("保存失败，请重试");\n');
 	run("check", notice, 0);
+	const valid = [
+		'fieldHint.textContent = "请输入手机号";',
+
+		'panel.textContent = "暂无可用的登录方式";',
+
+		'toast.info("授权已取消");\ntoast.success("已保存");',
+
+		'if (submitted) {\n\ttoast.info("已提交");\n} else {\n\ttoast.info("已提交");\n}',
+
+		'function save() {\n\ttoast.success("已保存");\n}\n\nfunction retry() {\n\ttoast.success("已保存");\n}',
+	];
+
+	for (const snippet of valid) {
+		fs.writeFileSync(notice, snippet + "\n");
+		run("check", notice, 0);
+	}
+
 	const alias = path.join(temp, "alias");
 	fs.symlinkSync(root, alias, "dir");
 

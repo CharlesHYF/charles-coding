@@ -2,7 +2,7 @@
 <p align="center">从产品原型、需求评审到编码与交付的 15 个独立 Skill</p>
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-376996) [![Release](https://img.shields.io/badge/Release-v1.1.0-3159D5)](https://github.com/CharlesHYF/charles-coding/releases/tag/v1.1.0) [![Toolkit CI](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml/badge.svg)](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-MIT-166455)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.10%2B-376996) [![Release](https://img.shields.io/badge/Release-v1.1.1-3159D5)](https://github.com/CharlesHYF/charles-coding/releases/tag/v1.1.1) [![Toolkit CI](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml/badge.svg)](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-MIT-166455)](LICENSE)
 
 </div>
 
@@ -11,9 +11,9 @@
 ## 简介
 charles-coding 把产品、设计和工程任务拆成 15 个可单独安装的 Skill。你可以从一句模糊的需求开始，也可以直接指定一个入口，生成原型、审查代码或运行测试。
 
-发布版本 v1.1.0
+发布版本 v1.1.1
 
-新增 `charles-ui-ux`，贯通需求澄清、交互原型、编码和分层测试。查看[发布说明](https://github.com/CharlesHYF/charles-coding/releases/tag/v1.1.0)。
+修复单次操作结果插入正文与重复通知的漏检，增加项目指令冲突检查和浏览器回归。查看[发布说明](https://github.com/CharlesHYF/charles-coding/releases/tag/v1.1.1)。
 
 ## 特性
 - **按场景选入口**。默认单 Agent，需要分工和独立复验时显式调用 `charles-auto`。

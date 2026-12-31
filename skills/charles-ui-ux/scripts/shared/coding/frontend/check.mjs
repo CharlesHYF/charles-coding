@@ -78,6 +78,24 @@ function plan(source, ext) {
 		}
 	}
 
+	// F19 只识别高风险展示位置。字段校验、持续阻塞和异步任务需保留恢复入口。
+	function inlineFeedback(value, at, target, dynamic = false) {
+		const text = value.trim().replace(/^["'\x60]|["'\x60]$/g, "");
+		const context = target + " " + text;
+
+		if (/toast|snackbar|liveRegion|field(?:Error|Hint)|validation|offline|unavailable|无权限|暂无可用|持续断网|请填写|请输入|部分失败|结果未知/i.test(context)) {
+			return;
+		}
+
+		const outcome = /^(?:(?:登录|授权|复制|保存|提交|发送|更新|删除|支付|请求|操作)(?:已)?(?:成功|失败|取消|超时)|已(?:保存|复制|取消|提交|发送|删除))(?:$|[，。！,!:：\s])/u;
+		const mapped = /(?:^|\.)(?:(?:login|oauth|auth|save|submit|request|action|operation|copy)(?:Result|Message|Feedback)|mapped(?:Text|Message)|result\.(?:message|text))\b/i;
+		const alert = /(?:alert|banner|feedback|resultMessage)$/i.test(target);
+
+		if (outcome.test(text) || (dynamic && (mapped.test(text) || (alert && /(?:message|result|feedback|notice|statusText)\b/i.test(text))))) {
+			issue(at, "F19", "疑似将单次操作结果放入正文。复用 Toast 并核对按钮位置，持续状态和字段错误需人工区分");
+		}
+	}
+
 	function markup() {
 		const compiler = load("@vue/compiler-dom");
 		const root = compiler.parse(source, {
@@ -129,9 +147,15 @@ function plan(source, ext) {
 				issue(start, "F07", "非空原生元素须配对，核对闭合范围");
 			}
 
+			const role = props.find(p => p.name === "role")?.value?.content;
+			const target = role === "alert" ? role : tag;
+
 			for (const prop of props) {
 				if (prop.exp && (/^(text|html)$/.test(prop.name) || /^(message|content|description)$/.test(prop.arg?.content))) {
 					rawError(prop.exp.loc.source, prop.loc.start.offset);
+					inlineFeedback(prop.exp.loc.source, prop.loc.start.offset, target, true);
+				} else if (prop.name === "message" && prop.value) {
+					inlineFeedback(prop.value.content, prop.loc.start.offset, target);
 				}
 			}
 
@@ -142,6 +166,9 @@ function plan(source, ext) {
 			for (const child of children) {
 				if (child.type === 5) {
 					rawError(child.content.loc.source, child.loc.start.offset);
+					inlineFeedback(child.content.loc.source, child.loc.start.offset, target, true);
+				} else if (child.type === 2 && child.content.length <= 48) {
+					inlineFeedback(child.content, child.loc.start.offset, target);
 				}
 			}
 
@@ -213,6 +240,59 @@ function plan(source, ext) {
 		const pos = node => offset + node.getStart(tree);
 		const finish = node => offset + node.end;
 
+		function notification(call) {
+			return ts.isCallExpression(call) && /(?:^|\.)(?:toast|message|ElMessage|notification|notify|alert|snackbar)(?:\.(?:error|warning|warn|success|info|show|open))?$/i.test(call.expression.getText(tree));
+		}
+
+		function payload(argument) {
+			if (!ts.isObjectLiteralExpression(argument)) {
+				return argument;
+			}
+
+			const prop = argument.properties.find(item => /^(?:message|content|text)$/.test(item.name?.text));
+
+			return prop?.initializer || prop?.name;
+		}
+
+		// 仅比较同一路径中连续的通知。条件分支、函数和不同操作不共享计数。
+		function repeatedNotices(statements) {
+			const sent = new Set();
+
+			for (const item of statements) {
+				let call;
+
+				if (ts.isExpressionStatement(item) || ts.isReturnStatement(item)) {
+					call = item.expression;
+
+					if (call && ts.isBinaryExpression(call) && call.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+						call = call.right;
+					}
+				} else if (ts.isVariableStatement(item) && item.declarationList.declarations.length === 1) {
+					call = item.declarationList.declarations[0].initializer;
+				}
+
+				if (!call || !notification(call)) {
+					sent.clear();
+					continue;
+				}
+
+				const argument = call.arguments[0];
+				const message = argument && payload(argument);
+
+				if (!message) {
+					continue;
+				}
+
+				const key = ts.isStringLiteralLike(message) ? "text:" + message.text : "binding:" + message.getText(tree);
+
+				if (sent.has(key)) {
+					issue(pos(item), "F20", "相同结果连续通知多次。检查拦截器和业务层，只保留一个反馈来源");
+				}
+
+				sent.add(key);
+			}
+		}
+
 		function visit(node, depth) {
 			const array = ts.isArrayLiteralExpression(node);
 			const object = ts.isObjectLiteralExpression(node);
@@ -223,15 +303,43 @@ function plan(source, ext) {
 
 			if (ts.isJsxExpression(node) && node.expression && !ts.isJsxAttribute(node.parent)) {
 				rawError(node.expression.getText(tree), pos(node));
+
+				if (ts.isJsxElement(node.parent)) {
+					inlineFeedback(node.expression.getText(tree), pos(node), node.parent.openingElement.tagName.getText(tree), true);
+				}
+			}
+
+			if (ts.isJsxText(node) && ts.isJsxElement(node.parent) && node.text.length <= 48) {
+				inlineFeedback(node.text, pos(node), node.parent.openingElement.tagName.getText(tree));
+			}
+
+			if (ts.isJsxAttribute(node) && /^(message|content|description)$/.test(node.name.getText(tree)) && node.initializer) {
+				const value = ts.isJsxExpression(node.initializer) ? node.initializer.expression : node.initializer;
+
+				if (value) {
+					rawError(value.getText(tree), pos(value));
+					inlineFeedback(value.getText(tree), pos(value), node.parent.parent.tagName.getText(tree), true);
+				}
 			}
 
 			if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && /\.(?:textContent|innerText|innerHTML)$/.test(node.left.getText(tree))) {
 				rawError(node.right.getText(tree), pos(node.right));
+				inlineFeedback(node.right.getText(tree), pos(node.right), node.left.expression.getText(tree), true);
 			}
 
-			if (ts.isCallExpression(node) && /(?:^|\.)(?:toast|message|ElMessage|notification|notify|alert)(?:\.(?:error|warning|info|show))?$/i.test(node.expression.getText(tree))) {
+			if (ts.isCallExpression(node) && /\.(?:append|prepend|before|after|insertAdjacentText|insertAdjacentHTML)$/.test(node.expression.getText(tree))) {
+				for (const arg of node.arguments) {
+					inlineFeedback(arg.getText(tree), pos(arg), node.expression.getText(tree), true);
+				}
+			}
+
+			if (notification(node)) {
 				for (const argument of node.arguments) {
-					rawError(argument.getText(tree), pos(argument));
+					const value = payload(argument);
+
+					if (value) {
+						rawError(value.getText(tree), pos(value));
+					}
 				}
 			}
 
@@ -287,6 +395,7 @@ function plan(source, ext) {
 			}
 
 			if (ts.isBlock(node) || ts.isSourceFile(node)) {
+				repeatedNotices(node.statements);
 				let previous;
 
 				for (const item of node.statements) {

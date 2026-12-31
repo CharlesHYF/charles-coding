@@ -2,12 +2,14 @@
 name: charles-test
 description: 设计或补充测试、运行已有测试、核对覆盖和交付证据、恢复中断验证，或在单独授权下评估负载。业务修复和 CI 发布不属于测试授权。
 metadata:
-  version: "v1.1.0"
+  version: "v1.1.1"
 ---
 
 涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。
 
 # 测试与验证
+涉及界面时，断言一次操作的通知次数、输入保留、按钮位置及迟到回执。按[消息通知](references/shared/ui-ux/components.md)核对现有 PROMPT.md 等项目指令。单次结果用 Toast，只提示一次，不挤动正文。返回原位只恢复页面与焦点。字段错误就近提示，持续阻塞保留恢复入口。
+
 涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 读[授权边界](references/shared/common/boundaries.md)，区分"怎么测""补测试""跑测试""接着跑""能否交付"和"能扛多少"。先给风险最大的可观察结果与验证范围。不要以缺少 Charles 配置为由要求初始化。

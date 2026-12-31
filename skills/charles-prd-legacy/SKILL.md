@@ -2,11 +2,13 @@
 name: charles-prd-legacy
 description: 依据现有界面、代码、流程与访谈还原真实产品现状，补录缺失或过期的需求，保留观察依据和冲突。
 metadata:
-  version: "v1.1.0"
+  version: "v1.1.1"
 ---
 
 # 存量产品补录
 按[需求探索与任务交接](references/shared/product/discovery.md)在对话中评审。只还原时只要求可核实的观察证据，单列预期缺口，不虚构需求和验收。
+
+涉及操作结果时区分返回位置与提示渠道。单次结果用 Toast，字段校验就近，持续不可用保留恢复入口。用文档检查的 --feedback-only 对照项目 PROMPT.md 与规格，矛盾先核对再写入。
 
 编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 

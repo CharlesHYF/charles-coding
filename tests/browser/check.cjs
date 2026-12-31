@@ -315,7 +315,36 @@ async function check(browser, width) {
 	await p.click("#AC-001 .tool");
 	assert.match(await p.inputValue("#feedback textarea"), /order-launch.*reader.html#AC-001/s);
 	const position = await p.locator("#close").boundingBox();
+	const button = await p.locator("#copy").boundingBox();
+	const panel = await p.locator("#feedback").boundingBox();
+
+	async function checkNotice(expected) {
+		const region = p.locator("#feedback .notice[role=status]");
+		assert.equal(await region.count(), 1);
+		assert.equal(await region.evaluate(el => getComputedStyle(el).position), "fixed");
+		assert.equal(await p.getByText(expected.at(-1), {
+			exact: true,
+		}).count(), 1);
+		assert.deepEqual(await p.evaluate(() => window.feedbackLog), expected);
+		assert.deepEqual(await p.locator("#copy").boundingBox(), button);
+		assert.deepEqual(await p.locator("#close").boundingBox(), position);
+		assert.deepEqual(await p.locator("#feedback").boundingBox(), panel);
+	}
+
 	await p.evaluate(() => {
+		window.feedbackLog = [];
+		const target = document.querySelector("#feedback .notice");
+		const observer = new MutationObserver(records => {
+			for (const record of records) {
+				for (const node of record.addedNodes) {
+					if (node.textContent) window.feedbackLog.push(node.textContent);
+				}
+			}
+		});
+		observer.observe(target, {
+			childList: true,
+		});
+
 		Object.defineProperty(navigator, "clipboard", {
 			value: {
 				writeText: async () => {
@@ -328,12 +357,40 @@ async function check(browser, width) {
 	await click("copy");
 	assert.match(await p.textContent("#feedback .notice"), /手动复制/);
 	assert.equal(await p.getByText("RAW_PRIVATE_ERROR").count(), 0);
-	assert.deepEqual(await p.locator("#close").boundingBox(), position);
+	const failure = "无法自动复制，已选中文本，请手动复制";
+	await checkNotice([
+		failure,
+	]);
 	await p.evaluate(() => {
 		navigator.clipboard.writeText = async () => {};
 	});
 	await click("copy");
 	assert.match(await p.textContent("#feedback .notice"), /已复制定位/);
+	const expected = [
+		failure,
+
+		"已复制定位",
+	];
+	await checkNotice(expected);
+	await p.evaluate(() => {
+		window.copyCount = 0;
+		navigator.clipboard.writeText = () => new Promise(resolve => {
+			window.copyCount++;
+			window.finishCopy = resolve;
+		});
+		const copy = document.querySelector("#copy");
+		copy.click();
+		copy.click();
+	});
+	assert.equal(await p.evaluate(() => window.copyCount), 1);
+	assert.equal(await p.getAttribute("#copy", "aria-busy"), "true");
+	assert.deepEqual(await p.locator("#copy").boundingBox(), button);
+	await p.keyboard.press("Escape");
+	await p.waitForFunction(() => !document.querySelector("#copy").hasAttribute("aria-busy"));
+	await p.click("#AC-001 .tool");
+	await p.evaluate(() => window.finishCopy());
+	assert.equal(await p.textContent("#feedback .notice"), "");
+	assert.deepEqual(await p.evaluate(() => window.feedbackLog), expected);
 	await p.keyboard.press("Escape");
 	await p.click("#clear");
 	const popup = p.waitForEvent("popup");
