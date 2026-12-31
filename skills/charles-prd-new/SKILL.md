@@ -1,6 +1,8 @@
 ---
 name: charles-prd-new
 description: 从愿望或业务想法建立新产品工作稿、功能地图、任务、需求与验收。支持续写新建工作稿和离线阅读交付。
+metadata:
+  version: "v1.1.0"
 ---
 
 # 新产品定义

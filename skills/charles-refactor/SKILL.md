@@ -1,6 +1,8 @@
 ---
 name: charles-refactor
 description: 行为保持不变的代码整理、依赖治理、拆分合并、渐进迁移与技术债评估。用户可见行为变化另行确认。
+metadata:
+  version: "v1.1.0"
 ---
 
 涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。

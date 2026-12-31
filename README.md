@@ -11,9 +11,9 @@
 ## 简介
 charles-coding 把产品、设计和工程任务拆成 15 个可单独安装的 Skill。你可以从一句模糊的需求开始，也可以直接指定一个入口，生成原型、审查代码或运行测试。
 
-发布版本 v1.0.0
+发布版本 v1.1.0
 
-以上为最近的正式标签。当前开发分支新增 UI/UX 等能力，尚未发布。
+新增 `charles-ui-ux`，贯通需求澄清、交互原型、编码和分层测试。查看[发布说明](https://github.com/CharlesHYF/charles-coding/releases/tag/v1.1.0)。
 
 ## 特性
 - **按场景选入口**。默认单 Agent，需要分工和独立复验时显式调用 `charles-auto`。

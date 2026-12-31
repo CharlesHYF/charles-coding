@@ -1,6 +1,8 @@
 ---
 name: charles-prd-review
 description: 只读检查需求完整性、原型一致性、开发交接与验收设计，复核变更遗漏及历史冻结。代码审查另行处理。
+metadata:
+  version: "v1.1.0"
 ---
 
 # 需求评审

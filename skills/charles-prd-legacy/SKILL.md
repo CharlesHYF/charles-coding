@@ -1,6 +1,8 @@
 ---
 name: charles-prd-legacy
 description: 依据现有界面、代码、流程与访谈还原真实产品现状，补录缺失或过期的需求，保留观察依据和冲突。
+metadata:
+  version: "v1.1.0"
 ---
 
 # 存量产品补录

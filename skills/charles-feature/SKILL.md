@@ -1,6 +1,8 @@
 ---
 name: charles-feature
 description: 新增功能、改变业务规则或接口、设计和评审开发模块。既定行为出错交故障排查，纯内部整理走等价重构。
+metadata:
+  version: "v1.1.0"
 ---
 
 涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。

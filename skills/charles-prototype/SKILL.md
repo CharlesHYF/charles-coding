@@ -1,6 +1,8 @@
 ---
 name: charles-prototype
 description: 探索、还原或改进可交互产品原型与视觉设计，覆盖企业流程、消费端和移动交互。单独校验可用性时不修改产品需求。
+metadata:
+  version: "v1.1.0"
 ---
 
 # 可交互原型

@@ -1,5 +1,5 @@
 # Skills 工作流与验证
-评审依据为 Charles 于 2026-12-31 通过的[方案](../tasks/skills-workflow/spec.md)。任务负责人维护[唯一进度](../tasks/skills-workflow/tasks.md)。此次覆盖产品、设计、工程和工具包本地流程，未授权发版或修改用户安装。
+评审依据为 Charles 于 2026-12-31 通过的[方案](../tasks/skills-workflow/spec.md)。任务负责人维护[唯一进度](../tasks/skills-workflow/tasks.md)。原评审范围覆盖产品、设计、工程和工具包本地流程。Charles 后续单独授权安装到本地客户端、合并至 main 并发布 v1.1.0 标签。
 
 ## 设计
 Mode 复用原话、项目约束、历史决定和当前差异。Request 确认业务规则与验收，提出拆解。主 Agent 维护 tasks.md。UI/UX 判断设计方向及引导成本，Prototype 制作可操作 HTML，Coding 在模块评审后接入真实数据，Review 按原始目标反查。单 Agent 串行完成；独立身份需显式团队授权和宿主证明。

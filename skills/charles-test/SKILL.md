@@ -1,6 +1,8 @@
 ---
 name: charles-test
 description: 设计或补充测试、运行已有测试、核对覆盖和交付证据、恢复中断验证，或在单独授权下评估负载。业务修复和 CI 发布不属于测试授权。
+metadata:
+  version: "v1.1.0"
 ---
 
 涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。

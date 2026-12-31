@@ -1,6 +1,8 @@
 ---
 name: charles-mode
 description: 不知道选哪个 Skill、需求混杂、口语愿望或 wishcoding 时，协调从需求探索到交付、改口和任务恢复。清晰点名其他入口时直接使用该入口。
+metadata:
+  version: "v1.1.0"
 ---
 
 # 选择下一步

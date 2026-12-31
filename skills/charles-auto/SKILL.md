@@ -1,6 +1,8 @@
 ---
 name: charles-auto
 description: 仅当用户显式调用 charles-auto 时组织团队。支持需求、UI/UX、原型、初始化、功能、调试、重构、审查和测试。讨论自动化或普通复杂请求不触发。
+metadata:
+  version: "v1.1.0"
 ---
 
 涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。

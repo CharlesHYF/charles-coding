@@ -125,6 +125,6 @@ pdftoppm -scale-to 980 -png output/pdf/charles-coding-guide.pdf "$demo/guide"
 python3 -B standards/coding/check_docs.py --readme --root . README.md
 ```
 
-正式发布时核实 vX.Y.Z、变更级别与已确认标签。给上述文档检查追加 --release 和目标版本，逐份核对各语言与子应用的 README。固定的包名@版本对照 package.json，再核实锁文件与 CI。同步能力清单、用法、框架、运行时、更新记录和相关徽章。未发版不预写下一个号。当前工作流采用 15 个入口，历史 M1.1 规划样本保持原 14 个。
+正式发布时核实 vX.Y.Z、变更级别与已确认标签。将同一版本写入 README 的发布版本和各入口 SKILL.md 的 metadata.version。更新 HTML 手册并重新导出 PDF。给上述文档检查追加 --release 和目标版本，逐份核对各语言与子应用的 README。固定的包名@版本对照 package.json，再核实锁文件与 CI。同步能力清单、用法、框架、运行时、更新记录和相关徽章。未发版不预写下一个号。当前工作流采用 15 个入口，历史 M1.1 规划样本保持原 14 个。
 ## 历史来源
 [回归迁移与清理](m0/retirement.md)列出保留项和退役边界。旧工程和 PRD 的原始 Git 对象由[迁移台账](m0/migration.csv)记录。可从[迁移前提交](https://github.com/CharlesHYF/charles-coding/tree/ce9a73decf5fd52867da01c1d7e770f47b0a275f)查看当时的来源与许可。日常构建、验证和安装不要求恢复旧目录。

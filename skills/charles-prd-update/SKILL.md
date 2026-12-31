@@ -1,6 +1,8 @@
 ---
 name: charles-prd-update
 description: 修改已有可信 PRD，增补功能或规划下一轮迭代。保护已冻结的版本、关联规则与历史产物。
+metadata:
+  version: "v1.1.0"
 ---
 
 # 变更与迭代

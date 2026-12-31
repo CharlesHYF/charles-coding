@@ -1,6 +1,8 @@
 ---
 name: charles-review
 description: 审查代码、提交差异、PR 和实现与需求的一致性。默认只读，验证、修复或发布评论另行核权。
+metadata:
+  version: "v1.1.0"
 ---
 
 涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。
