@@ -1,0 +1,116 @@
+{
+  "role": "task-verifier",
+  "verified_sha": "f23651c30e789b7c086c0121764d5dc8462a0634",
+  "verified_tree": "b7873142efff897d9ff968e45b580b7feacc4901",
+  "base_sha": "aa407affb40c363a2017eab4ec87d95eb1a6aa21",
+  "merge_sha": "2d21d9df647bd79963a142ee27624e5c2832be8d",
+  "repository": "CharlesHYF/charles-coding",
+  "pr": 5,
+  "task": "feedback-guard",
+  "source_branch": "feature/feedback-guard",
+  "target_branch": "main",
+  "mode": "auto",
+  "author": {
+    "agent_id": "/root"
+  },
+  "participants": [
+    "/root"
+  ],
+  "verifier": {
+    "agent_id": "/root/verify_v111",
+    "isolation": "Independent non-author context in a fresh detached clone; read-only review and isolated tests."
+  },
+  "verdict": "pass",
+  "ci": {
+    "exit_code": 0,
+    "scope": "Independent full commit verification at PR HEAD; local results bound to base and tree. GitHub CI tracked separately.",
+    "required": 272,
+    "ran": 272,
+    "passed": 272,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "notStarted": 0,
+    "entries": 15,
+    "declared": 15
+  },
+  "commands": [
+    {
+      "cmd": "git diff --check aa407aff HEAD",
+      "exit_code": 0,
+      "observed": "No whitespace errors. Candidate identity and clean worktree verified."
+    },
+    {
+      "cmd": "VERIFY_BASE=aa407affb40c363a2017eab4ec87d95eb1a6aa21 make verify SNAPSHOT=commit REV=HEAD FORMAT=json",
+      "exit_code": 0,
+      "observed": "272/272 passed, 17 groups succeeded. No skipped, blocked or not-started cases. 15 declared entries verified."
+    },
+    {
+      "cmd": "make acceptance",
+      "exit_code": 0,
+      "observed": "953 catalogued requirements, 946 with historical evidence, 18 listed behavior cases. No host trace supplied."
+    },
+    {
+      "cmd": "python -I -B standards/coding/check_docs.py --readme --root . --release v1.1.1 README.md docs/maintenance.md docs/tasks/skills-workflow/*.md designs/skills-workflow/design.md",
+      "exit_code": 0,
+      "observed": "Release marker and local links passed. Separate checks verified 15 pinned SKILL versions, Toast and PROMPT.md near the front of 14 relevant entry points and all 79 changed mirrored files."
+    },
+    {
+      "cmd": "pdfinfo and pdftotext on the tracked guide",
+      "exit_code": 0,
+      "observed": "Eight A4 pages, v1.1.1 footers and updated page 5 feedback instructions. No PDF regeneration."
+    },
+    {
+      "cmd": "node tests/browser/format.cjs skills/charles-prototype/scripts/shared/coding/frontend",
+      "exit_code": 0,
+      "observed": "Formatting fixtures, F18, F19 and F20, corrective behavior and no-write protections passed."
+    },
+    {
+      "cmd": "node standards/coding/frontend/check.mjs standards/coding/frontend/*.mjs standards/product/reader.html standards/prototype/orders.html standards/prototype/article.html docs/guide/index.html tests/browser/{format,check,guide}.cjs",
+      "exit_code": 0,
+      "observed": "Frontend source and scripts passed. Five browser dependency pins matched."
+    },
+    {
+      "cmd": "node tests/browser/check.cjs <temporary-output>",
+      "exit_code": 0,
+      "observed": "Offline Chrome 159 at 1360, 820, 390 and 360 passed. Clipboard rejection, retry, a single fixed status, notice count, duplicate click and stale receipt after closure exercised."
+    },
+    {
+      "cmd": "node tests/browser/guide.cjs",
+      "exit_code": 0,
+      "observed": "All four widths and print layout passed without writing PDF."
+    },
+    {
+      "cmd": "node tests/browser/layout.cjs <temporary-output>",
+      "exit_code": 0,
+      "observed": "Diagram layout controls passed."
+    },
+    {
+      "cmd": "Playwright keyboard probe against generated offline reader",
+      "exit_code": 0,
+      "observed": "1360 and 360 retained input and selection on clipboard failure, displayed one visible status, preserved button bounds and restored trigger focus, anchor, scroll and document height after Escape."
+    },
+    {
+      "cmd": "Node CLI comparison across base and candidate on temporary frontend fixtures",
+      "exit_code": 0,
+      "observed": "Base accepted inline 登录失败，请重试, consecutive toast.error and DOM Alert mappedText. Candidate rejected them with F19, F20 and F19, respectively. Vue, TSX, HTML submit, F18 raw error, single Toast, separate branches, field validation, ongoing state and malformed syntax controls matched expected exits."
+    },
+    {
+      "cmd": "Python CLI comparison of check_docs.py and --feedback-only on isolated instruction fixtures",
+      "exit_code": 0,
+      "observed": "Both initial P2 examples changed from 0 to 1, with F21 at lines 2 and 1 in both candidate modes. Confirmed Markdown soft wraps, explicit project instruction filenames, fenced text, independent paragraphs, lists, tables, negation, inline exceptions, source examples, Toast and invalid CLI combination controls."
+    }
+  ],
+  "scope": "Detached v1.1.1 candidate. Complete 109-file diff reviewed in two passes, including all 26 files changed since initial review. Verified 79 byte-identical mirrors, entry rules, F18 through F21, cancellation and recovery guidance, local interactions, release metadata, HTML and tracked PDF. Fresh tests executed on the final commit.",
+  "findings": [],
+  "limitations": [
+    "Static matching can miss aliases, cross-handler duplication, cross-paragraph context and unrecognized wording. It still requires manual inspection.",
+    "Offline browser probes exercised the reader, guide and prototypes with a mocked clipboard. No live login provider, deployed application, client session or model replay was used.",
+    "The unchanged acceptance catalogue has seven historical evidence gaps, GL01 through GL06 and UX01. Its entries are distinct from the 272 executed tests.",
+    "The PR number was supplied by the lead. Remote CI, merge, installation and release are outside this local independent review."
+  ],
+  "verified_at": "2026-12-31T09:27:44Z",
+  "evidence_sha256": "4e5934f305d18ab1d21f798384773118482c718aab4b9cb5f0df32ea5f946704",
+  "verify_sha256": "3bc2a34eb9a26984cd1bc0a0f768b9a857c37143ee6430a8a3a766f6e5b8036d",
+  "inputs": "514e0d858e92dd418af44dae2a995db70d9294eca202e70ea1d0001fb45db391"
+}
