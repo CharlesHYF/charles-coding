@@ -6,6 +6,7 @@
 import argparse
 import json
 from urllib.parse import unquote, urlsplit
+from collections.abc import Iterator
 import re
 from pathlib import Path
 
@@ -102,12 +103,36 @@ def readme(path: Path, content: dict[int, str]) -> list[str]:
 # 检查直接指示在正文插入操作结果的语句，冲突需要人判断，不能据此自动改写项目决定。
 RESULT_LOCATION = re.compile(
     r"(?:原(?:登录)?(?:位置|区域)|(?:登录|表单|页面|正文|原页|卡片)(?:区域|内|上)?|按钮(?:下方|下面|旁边|后面))"
-    r".{0,8}?(?:插入|展示|显示|添加|追加|渲染|放置).{0,10}?(?:结果|消息|提示条|错误|反馈)"
-    r"|(?:结果|消息|提示条|错误|反馈).{0,8}?(?:插入|展示|显示|添加|追加|渲染|放)"
+    r".{0,8}?(?:插入|展示|显示|添加|追加|渲染|放置).{0,10}?(?:结果|消息|提示|错误|反馈)"
+    r"|(?:结果|消息|提示|错误|反馈).{0,8}?(?:插入|展示|显示|添加|追加|渲染|放)"
     r"在(?:原登录区域|原位置|正文|页面上|按钮下方|按钮下面)"
 )
 LOCAL_STATE = re.compile(r"字段|表单校验|输入框|必填|持续|断网|离线|无权限|不可用|部分失败|结果未知|首次加载|长任务|进度|(?:查询|搜索|筛选|计算)结果")
-NEGATIVE = re.compile(r"禁止|避免|不应|不允许|不要|不得|不能|不再|不在|严禁|反例|错误示例")
+NEGATIVE = re.compile(r"禁止|避免|不应|不允许|不要|不得|不能|不再|不在|不把|严禁|请勿|切勿|无需|反例|错误示例")
+
+
+def instructions_by_line(content: dict[int, str]) -> Iterator[tuple[int, str]]:
+    """合并同一指令的 Markdown 软换行，分开列表、标题、表格和独立段落。"""
+    first = previous = 0
+    parts: list[str] = []
+    for number, line in sorted(content.items()):
+        text = line.strip()
+        boundary = not text or text.startswith((">", "#", "|"))
+        item = re.match(r"(?:[-+*]|\d+[.)、])\s*", text)
+        if parts and (
+            boundary or item or parts[-1].startswith("|") or number != previous + 1
+            or parts[-1].endswith(("。", "；", "！", "？", ".", "!", "?"))
+        ):
+            yield first, "".join(parts)
+            parts = []
+        if not text or text.startswith((">", "#")):
+            continue
+        if not parts:
+            first = number
+        parts.append(text)
+        previous = number
+    if parts:
+        yield first, "".join(parts)
 
 
 def feedback_issues(path: Path, lines: list[str]) -> list[str]:
@@ -117,9 +142,7 @@ def feedback_issues(path: Path, lines: list[str]) -> list[str]:
     }
     selected = body(lines, instructions=instructions)
     errors = []
-    for number, line in sorted(selected.items()):
-        if line.lstrip().startswith(">"):
-            continue
+    for number, line in instructions_by_line(selected):
         for sentence in re.split(r"[。！？；]", line):
             if LOCAL_STATE.search(sentence):
                 continue

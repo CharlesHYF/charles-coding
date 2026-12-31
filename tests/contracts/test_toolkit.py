@@ -136,6 +136,10 @@ class Toolkit(unittest.TestCase):
         result = subprocess.run(cli, capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 1)
         self.assertIn("PROMPT.md:3 F21", result.stdout)
+        prompt.write_text("## 登录\n- 授权完成，在原登录区域\n  显示结果。\n")
+        self.assertRegex("\n".join(check(prompt)), r"2 F21")
+        prompt.write_text("单次请求后在按钮下方显示提示。")
+        self.assertTrue(any("F21" in issue for issue in check(prompt)))
         prompt.write_text("保存失败时，在按钮下方插入一条消息。")
         self.assertTrue(any("F21" in issue for issue in check(prompt)))
         prompt.write_text(
@@ -143,6 +147,9 @@ class Toolkit(unittest.TestCase):
             "不要在原登录区域显示结果。字段校验在输入框下方显示错误。\n"
             "持续断网时在页面上显示错误和重试操作。\n"
             "查询完成后在页面展示搜索结果。\n"
+            "- 按钮下方\n- 显示提示\n"
+            "授权返回原登录区域\n\n显示结果。\n"
+            "禁止在按钮下方\n显示提示。\n"
             "~~~md\n在原登录区域显示结果。\n~~~\n"
         )
         self.assertEqual(check(prompt), [])
