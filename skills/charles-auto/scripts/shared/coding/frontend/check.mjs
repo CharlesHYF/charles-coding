@@ -12,6 +12,8 @@ const load = createRequire(import.meta.url);
 const tabs = count => "\t".repeat(count);
 const sensitive = /^(pre|textarea|code|svg|math|title|option)$/i;
 const inline = /^(a|b|em|i|span|small|strong|u|label|code|img|input|sup|sub)$/i;
+// 只有明确的独立布局或按钮可视为文本边界。其余标签和自定义组件保守地按连续内容处理。
+const textBoundary = /^(article|aside|blockquote|button|div|fieldset|footer|form|h[1-6]|header|li|main|nav|ol|p|section|table|tr|ul)$/i;
 
 function plan(source, ext) {
 	const edits = [];
@@ -177,10 +179,10 @@ function plan(source, ext) {
 				element(child, childDepth);
 			}
 
-			// Vue 会折叠文本行首尾的空白，也可能丢掉相邻标签间原有的空格。
-			if (ext === "vue" && elements.length && edits.length > contentStart) {
+			// 换行可能引入可见的空白，Vue 也可能丢掉相邻标签间原有的空格。
+			if (elements.length && edits.length > contentStart) {
 				const mixed = children.some(child => child.type === 2 || child.type === 5);
-				const adjacent = elements.some((child, i) => i && inline.test(child.tag) && inline.test(elements[i - 1].tag));
+				const adjacent = elements.some((child, i) => i && !textBoundary.test(child.tag) && !textBoundary.test(elements[i - 1].tag));
 
 				if (mixed || adjacent) {
 					const change = edits.slice(contentStart).find(edit => edit.rule === "F04" || edit.rule === "F06");

@@ -66,6 +66,10 @@ try {
 
 		"<p><span>订</span><em>单</em></p>",
 
+		"<p><mark>abc</mark><span>def</span></p>",
+
+		"<p><PriceUnit>元</PriceUnit><abbr>起</abbr></p>",
+
 		"<p><span>{{ first }}</span> <span>{{ last }}</span></p>",
 	];
 
@@ -75,6 +79,12 @@ try {
 		assert.match(run("fix", mixed, 1), /F0[46].*空白/);
 		assert.equal(fs.readFileSync(mixed, "utf8"), input);
 	}
+
+	const inlineHtml = path.join(temp, "inline.html");
+	const title = "<p>已选<mark>两笔</mark>订单</p>\n";
+	fs.writeFileSync(inlineHtml, title);
+	assert.match(run("fix", inlineHtml, 1), /F04.*空白/);
+	assert.equal(fs.readFileSync(inlineHtml, "utf8"), title);
 
 	const leaks = {
 		vue: "<template><p>{{ errorMsg }}</p></template>\n",
