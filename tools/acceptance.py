@@ -135,6 +135,22 @@ def catalogue(root):
             "target": target,
             "history": [],
         }
+    # 增量条款单独登记，首次发布的历史编号和证据索引保持冻结。
+    name = "charles-ui-ux.md"
+    lines = (root / "docs/modules" / name).read_text().splitlines()
+    documents[name] = lines
+    index = next((i for i, v in enumerate(lines, 1) if v.startswith("- UX01 ")), 0)
+    target = "skills/charles-ui-ux/SKILL.md"
+    require(index > 0 and (root / target).is_file() and "UX01" not in result, "UX01 缺失或错归")
+    result["UX01"] = {
+        "phase": "workflow",
+        "source": f"docs/modules/{name}#L{index}",
+        "requirement": lines[index - 1].removeprefix("- UX01 "),
+        "proof": "TC-UX-01 / TC-UX-02",
+        "hint": "截图与实际交互分开验证",
+        "target": target,
+        "history": [],
+    }
     for name, lines in documents.items():
         found = re.findall(
             r"^(?:- )?([A-Z]+[0-9]{2,})(?=（| )", "\n".join(lines), re.MULTILINE

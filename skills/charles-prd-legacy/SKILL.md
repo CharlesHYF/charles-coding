@@ -4,6 +4,8 @@ description: 依据现有界面、代码、流程与访谈还原真实产品现�
 ---
 
 # 存量产品补录
+按[需求探索与任务交接](references/shared/product/discovery.md)在对话中评审。只还原时只要求可核实的观察证据，单列预期缺口，不虚构需求和验收。
+
 编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 
 先核对[操作边界](references/shared/common/boundaries.md)。先固定产品、环境、时间和获准查看的角色。只读盘点入口和不可达状态。用 OBS 逐条区分实测、代码线索、转述和推断，给出证据位置与缺口。冲突保留双方说法，经业务确认再映射为正式 REQ，改进建议单列。

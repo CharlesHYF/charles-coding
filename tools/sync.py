@@ -392,7 +392,7 @@ def main():
     packages = {}
     if not remove:
         require(
-            target or len([s for s in CURRENT.minimum.values() if s == "可试用"]) == 14,
+            target or len([s for s in CURRENT.minimum.values() if s == "可试用"]) == len(CURRENT.minimum),
             "试用集合只支持 TARGET",
         )
         if not preview:

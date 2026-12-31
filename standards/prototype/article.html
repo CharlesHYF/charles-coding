@@ -1,19 +1,26 @@
 <!--
 内容阅读离线交互样例，演示文章筛选、沉浸阅读与原型控制台
 创建日期：2026-12-14
-修改日期：2026-12-15
+修改日期：2026-12-31
 -->
 <!doctype html>
-<html lang="zh-CN">
+<html
+	lang="zh-CN"
+>
 <head>
-	<meta charset="utf-8" />
+	<meta
+		charset="utf-8"
+	/>
+
 	<meta
 		name="viewport"
 		content="width=device-width, initial-scale=1"
 	/>
+
 	<title>
 		看山 · 山径笔记
 	</title>
+
 	<style>
 		@font-face {
 			font-family: Bridge;
@@ -737,11 +744,19 @@
 			}
 		}
 
+		@media (max-width: 1199px) {
+			.console:not(.is-open) {
+				position: static;
+				margin: var(--space-lg) auto;
+			}
+		}
+
 		[hidden] {
 			display: none;
 		}
 	</style>
 </head>
+
 <body>
 	<svg
 		class="sprite"

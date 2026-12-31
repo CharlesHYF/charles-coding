@@ -5,7 +5,7 @@
 | intent | 可申请动作 | 交接要求 |
 | --- | --- | --- |
 | design | 无 | 只给风险、用例和缺口，不收集、不落盘 |
-| add | test-assets、collect、test | 只补测试资产，先定向再阶段全量，保留失败断言与快照差异 |
+| add | test-assets、collect、test | 只补测试资产，迭代只跑受影响用例，最终交付用 delivery，保留失败断言与快照差异 |
 | run | collect、test | 明确选区只覆盖该范围，未指定时列出全部必跑 |
 | resume | reconcile、collect、test | 先核原进程、授权、候选与遗留资源 |
 | delivery | collect、test | 阶段全量，单列 CI 环境和证据缺口 |

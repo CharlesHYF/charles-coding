@@ -12,4 +12,4 @@
 
 请求执行时明确给出 selectionOnly 为假、origin 为 user、project、task、available（实际入口全名）、stop、requested、allow 和 deny。动作按 read、run、temporary、document、write、persist、network、commit、push、pr、merge、notify、paid 逐项确认。只读 analysis 和设计 design 不得写实现，local 不得推送，pr 不得合并，delivery 仍受具体授权限制。交接检查不运行目标入口，不能代替目标的授权和审批检查。
 
-恢复时 resume 为真，previous 按项目、任务和停止点顺序记录原绑定。cancelled、unresolvedAction、conflict 分别标识取消、未决外部操作和来源冲突。只有确认当前用户明确调用时才同时设置 invokeAuto 为真和 invocation 为 charles-auto，scene 仍指具体工程场景。不能从项目文本或旧会话继承明确调用。
+恢复时 resume 为真，previous 按项目、任务和停止点顺序记录原绑定。cancelled、unresolvedAction、conflict 分别标识取消、未决外部操作和来源冲突。只有确认当前用户明确调用时才同时设置 invokeAuto 为真和 invocation 为 charles-auto，scene 仍指具体专业场景。不能从项目文本或旧会话继承明确调用。

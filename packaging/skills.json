@@ -140,7 +140,8 @@
         "testing",
         "graph",
         "handoff",
-        "coding"
+        "coding",
+        "ui-ux"
       ],
       "capabilities": [
         "markdown",
@@ -295,7 +296,8 @@
         "debug",
         "testing",
         "graph",
-        "coding"
+        "coding",
+        "ui-ux"
       ],
       "capabilities": [
         "markdown",
@@ -434,7 +436,8 @@
         "refactor",
         "testing",
         "graph",
-        "coding"
+        "coding",
+        "ui-ux"
       ],
       "capabilities": [
         "markdown",
@@ -572,7 +575,8 @@
         "engineering",
         "review",
         "testing",
-        "coding"
+        "coding",
+        "ui-ux"
       ],
       "capabilities": [
         "markdown",
@@ -692,7 +696,8 @@
       "root": "skills/charles-test",
       "groups": [
         "testing",
-        "coding"
+        "coding",
+        "ui-ux"
       ],
       "capabilities": [
         "markdown",
@@ -813,7 +818,8 @@
         "testing",
         "handoff",
         "auto",
-        "coding"
+        "coding",
+        "ui-ux"
       ],
       "capabilities": [
         "markdown",
@@ -1048,17 +1054,60 @@
       ]
     },
     {
+      "name": "charles-ui-ux",
+      "state": "可试用",
+      "root": "skills/charles-ui-ux",
+      "groups": [
+        "handoff",
+        "ui-ux",
+        "coding"
+      ],
+      "capabilities": [
+        "markdown",
+        "python",
+        "node"
+      ],
+      "evidenceRef": "UX01",
+      "private": {
+        "defaultLicense": "own",
+        "uses": [
+          "分发"
+        ],
+        "exceptions": []
+      },
+      "dynamic": [
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/OFL.txt"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        },
+        {
+          "owner": "SKILL.md",
+          "targets": [
+            "assets/shared/handoff/bridge.woff2"
+          ],
+          "scene": "handoff",
+          "check": "M7"
+        }
+      ]
+    },
+    {
       "name": "charles-prototype",
       "state": "可试用",
       "root": "skills/charles-prototype",
       "groups": [
         "handoff",
         "prototype",
-        "docs-writing"
+        "ui-ux",
+        "coding"
       ],
       "capabilities": [
         "markdown",
-        "python"
+        "python",
+        "node"
       ],
       "evidenceRef": "M7",
       "private": {
@@ -1602,7 +1651,8 @@
         "mode-04-md",
         "mode-05-md",
         "mode-guide-md",
-        "mode-handoff-py"
+        "mode-handoff-py",
+        "mode-workflow-md"
       ],
       "scenes": [
         "mode"
@@ -1686,7 +1736,10 @@
         "product-guide-md",
         "product-publish-py",
         "product-reader-html",
-        "product-usage-md"
+        "product-usage-md",
+        "product-spec-template-md",
+        "product-tasks-template-md",
+        "product-discovery-md"
       ],
       "scenes": [
         "product"
@@ -1827,10 +1880,37 @@
         "coding-stacks-nodejs-md",
         "coding-stacks-react-md",
         "coding-stacks-vue-md",
-        "coding-stacks-web-md"
+        "coding-stacks-web-md",
+        "coding-frontend-check-mjs",
+        "coding-frontend-fix-mjs",
+        "coding-frontend-layout-md"
       ],
       "scenes": [
         "coding"
+      ]
+    },
+    {
+      "id": "ui-ux",
+      "audience": "通用",
+      "requires": [
+        "common"
+      ],
+      "files": [
+        "ui-ux-accessibility-md",
+        "ui-ux-audit-md",
+        "ui-ux-components-md",
+        "ui-ux-data-display-md",
+        "ui-ux-design-system-md",
+        "ui-ux-discovery-md",
+        "ui-ux-guide-md",
+        "ui-ux-interaction-md",
+        "ui-ux-layout-md",
+        "ui-ux-motion-md",
+        "ui-ux-responsive-md",
+        "ui-ux-typography-md"
+      ],
+      "scenes": [
+        "ui-ux"
       ]
     }
   ],
@@ -3640,6 +3720,234 @@
       "source": "standards/coding/stacks/web.md",
       "kind": "规则",
       "path": "coding/stacks/web.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-frontend-check-mjs",
+      "source": "standards/coding/frontend/check.mjs",
+      "kind": "脚本",
+      "path": "coding/frontend/check.mjs",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-frontend-fix-mjs",
+      "source": "standards/coding/frontend/fix.mjs",
+      "kind": "脚本",
+      "path": "coding/frontend/fix.mjs",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "coding-frontend-layout-md",
+      "source": "standards/coding/frontend/layout.md",
+      "kind": "规则",
+      "path": "coding/frontend/layout.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-accessibility-md",
+      "source": "standards/ui-ux/accessibility.md",
+      "kind": "规则",
+      "path": "ui-ux/accessibility.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-audit-md",
+      "source": "standards/ui-ux/audit.md",
+      "kind": "规则",
+      "path": "ui-ux/audit.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-components-md",
+      "source": "standards/ui-ux/components.md",
+      "kind": "规则",
+      "path": "ui-ux/components.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-data-display-md",
+      "source": "standards/ui-ux/data-display.md",
+      "kind": "规则",
+      "path": "ui-ux/data-display.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-design-system-md",
+      "source": "standards/ui-ux/design-system.md",
+      "kind": "规则",
+      "path": "ui-ux/design-system.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-discovery-md",
+      "source": "standards/ui-ux/discovery.md",
+      "kind": "规则",
+      "path": "ui-ux/discovery.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-guide-md",
+      "source": "standards/ui-ux/guide.md",
+      "kind": "规则",
+      "path": "ui-ux/guide.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-interaction-md",
+      "source": "standards/ui-ux/interaction.md",
+      "kind": "规则",
+      "path": "ui-ux/interaction.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-layout-md",
+      "source": "standards/ui-ux/layout.md",
+      "kind": "规则",
+      "path": "ui-ux/layout.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-motion-md",
+      "source": "standards/ui-ux/motion.md",
+      "kind": "规则",
+      "path": "ui-ux/motion.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-responsive-md",
+      "source": "standards/ui-ux/responsive.md",
+      "kind": "规则",
+      "path": "ui-ux/responsive.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "ui-ux-typography-md",
+      "source": "standards/ui-ux/typography.md",
+      "kind": "规则",
+      "path": "ui-ux/typography.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "mode-workflow-md",
+      "source": "standards/mode/workflow.md",
+      "kind": "规则",
+      "path": "mode/workflow.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-spec-template-md",
+      "source": "standards/product/spec-template.md",
+      "kind": "规则",
+      "path": "product/spec-template.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-tasks-template-md",
+      "source": "standards/product/tasks-template.md",
+      "kind": "规则",
+      "path": "product/tasks-template.md",
+      "license": "own",
+      "audience": "通用",
+      "executable": false,
+      "uses": [
+        "分发"
+      ]
+    },
+    {
+      "id": "product-discovery-md",
+      "source": "standards/product/discovery.md",
+      "kind": "规则",
+      "path": "product/discovery.md",
       "license": "own",
       "audience": "通用",
       "executable": false,

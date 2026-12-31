@@ -25,11 +25,11 @@ class Acceptance(unittest.TestCase):
 
     def test_all_clauses(self):
         result = report(ROOT)
-        self.assertEqual(result["requirements"], 952)
+        self.assertEqual(result["requirements"], 953)
         self.assertGreaterEqual(result["withHistory"], 88)
-        self.assertEqual(result["withHistory"] + len(result["missingHistory"]), 952)
+        self.assertEqual(result["withHistory"] + len(result["missingHistory"]), 953)
         self.assertIn("T06", result["items"])
-        self.assertEqual(result["behaviorCases"], 17)
+        self.assertEqual(result["behaviorCases"], 18)
         self.assertIsNone(result["replay"])
 
     def test_no_silent_baseline_change(self):

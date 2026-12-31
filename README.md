@@ -1,20 +1,24 @@
 <h1 align="center">charles-coding</h1>
-<p align="center">从产品原型、需求评审到编码与交付的 14 个独立 Skill</p>
+<p align="center">从产品原型、需求评审到编码与交付的 15 个独立 Skill</p>
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-376996) [![Toolkit CI](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml/badge.svg)](https://github.com/CharlesHYF/charles-coding/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-MIT-166455)](LICENSE)
 
 </div>
 
-[快速安装](#快速开始) · [试跑订单样例](#使用) · [选择入口](#选择入口) · [开发与验证](#开发)
+[HTML 使用手册](docs/guide/index.html) · [PDF 手册](output/pdf/charles-coding-guide.pdf) · [快速安装](#快速开始) · [试跑订单样例](#使用) · [选择入口](#选择入口) · [开发与验证](#开发)
 
 ## 简介
-charles-coding 把产品、设计和工程任务拆成 14 个可单独安装的 Skill。你可以从一句模糊的需求开始，也可以直接指定一个入口，生成原型、审查代码或运行测试。
+charles-coding 把产品、设计和工程任务拆成 15 个可单独安装的 Skill。你可以从一句模糊的需求开始，也可以直接指定一个入口，生成原型、审查代码或运行测试。
+
+发布版本 v1.0.0
+
+以上为最近的正式标签。当前开发分支新增 UI/UX 等能力，尚未发布。
 
 ## 特性
 - **按场景选入口**。默认单 Agent，需要分工和独立复验时显式调用 `charles-auto`。
 - **先看操作，再读规则**。可点击的离线原型和需求阅读页通过任务编号关联。
-- **按需读取规范**。26 个编码分册从同一份公共原件分发，只读取当前任务涉及的语言、框架与规则。
+- **按需读取规范**。27 个编码分册从同一份公共原件分发，只读取当前任务涉及的语言、框架与规则。
 
 ## 截图
 在采购列表勾选两笔未付款订单，核对合计 **¥200.00**。右下角是原型控制台，可以切换列表状态、角色和下次提交结果。正式截图在地址后加 `?review=0` 去掉控制台。
@@ -33,7 +37,7 @@ python3 -m venv .venv
 make preview TARGET="$HOME/.codex/skills"
 ```
 
-确认目录后安装全部 14 个入口。只想试用一个时，在预览和安装命令末尾都加 `SKILL=charles-prototype`。
+确认目录后安装全部 15 个入口。只想试用一个时，在预览和安装命令末尾都加 `SKILL=charles-prototype`。
 
 ```sh
 make sync TARGET="$HOME/.codex/skills"
@@ -48,6 +52,10 @@ test -f "$HOME/.codex/skills/charles-prototype/SKILL.md" && echo "原型入口�
 - 不使用 Make 时，直接复制 [skills](skills/) 下所需的完整子目录到客户端的 skills 目录，保留 references、scripts 和 assets。手工安装的目录也需手工更新与移除。
 
 ## 使用
+### 从一句话开始
+对 charles-mode 说"我想删一条聊天记录，先给方案"。先区分本机隐藏、账号多端删除和双方撤回，再确定断网、重试和恢复。每次只确认影响下一步的决定。调整已有界面则可以直接说"只改订单表格的间距，检查相同控件"。
+需求确认后按任务维护 [spec](standards/product/spec-template.md) 与 [tasks](standards/product/tasks-template.md)。一般功能由同一 Agent 按需完成设计、HTML 模拟前端、模块评审、分步编码和复核。迭代实跑相关用例，交付实跑全量。见[本次方案](docs/tasks/skills-workflow/spec.md)及[进度](docs/tasks/skills-workflow/tasks.md)。
+
 ### 试跑订单样例
 安装后在支持 Skill 的会话中输入以下请求。不同客户端可从技能菜单选择同名入口。
 
@@ -85,12 +93,13 @@ open "$out/view/reader.html"
 | [charles-review](skills/charles-review/SKILL.md) | 只读审查实现差异、影响和测试缺口 |
 | [charles-test](skills/charles-test/SKILL.md) | 制订计划、隔离运行、汇总当轮证据与恢复 |
 | [charles-graph](skills/charles-graph/SKILL.md) | 从同一份业务关系生成 Mermaid、文本或 Draw.io |
+| [charles-ui-ux](skills/charles-ui-ux/SKILL.md) | 评审界面、设计关键屏，处理数据溢出、组件、动效与复杂功能引导 |
 | [charles-prototype](skills/charles-prototype/SKILL.md) | 先做可操作原型，验证正常和失败路径 |
 | [charles-prd-new](skills/charles-prd-new/SKILL.md) | 从想法建立需求、验收项和阅读页 |
 | [charles-prd-legacy](skills/charles-prd-legacy/SKILL.md) | 从实现还原事实，区分观察和正式需求 |
 | [charles-prd-update](skills/charles-prd-update/SKILL.md) | 从冻结稿派生变更，追踪影响 |
 | [charles-prd-review](skills/charles-prd-review/SKILL.md) | 核对需求、原型与交接证据 |
-| [charles-auto](skills/charles-auto/SKILL.md) | 明确授权后组织工程任务，依赖宿主委派、隔离和独立身份 |
+| [charles-auto](skills/charles-auto/SKILL.md) | 显式调用后组织需求、界面、原型与工程任务，依赖宿主委派、隔离和独立身份 |
 
 ### 更多使用示例
 | 请求 | 可核对的结果 |
@@ -125,6 +134,10 @@ make build
 make verify
 make acceptance
 ```
+
+### 环境与发布
+CI 采用 Python 3.13、PyYAML 6.0.3 和 Node.js 24。离线浏览器及排版验证使用 [npm 锁文件](tests/browser/package-lock.json) 中的 `@vue/compiler-dom@3.5.39`、`typescript@5.9.3`、`postcss@8.5.14`、`playwright-core@1.58.2` 和 `mermaid@12.0.0`。只阅读手册无需安装这些工具。
+正式发版用 vX.Y.Z。不兼容改动递增主版本，兼容新增功能递增次版本，修复递增修订号，低位归零。按最大影响判断，不确定先与 Charles 确认。同期更新标签、发布说明、相关 README、框架和依赖说明。开发、构建、同步均不自动改号。
 
 ## 贡献
 遵循[项目约定](AGENTS.md)，提交前核对测试证据与 README，按任务建立 PR。

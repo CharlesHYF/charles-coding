@@ -32,6 +32,7 @@ class Toolkit(unittest.TestCase):
         expected = {
             "rules": "architecture collaboration common git naming process reporting text",
             "languages": "go html-css java javascript-typescript kotlin python rust sql",
+            "frontend": "layout",
             "stacks": "android nodejs react vue web",
             "domains": "ai-ml devops docs-markdown logging testing",
         }
@@ -58,6 +59,8 @@ class Toolkit(unittest.TestCase):
                     continue
                 engineering = skill in {
                     "auto",
+                    "prototype",
+                    "ui-ux",
                     "init",
                     "feature",
                     "debug",
@@ -87,9 +90,37 @@ class Toolkit(unittest.TestCase):
                     self.assertNotIn(b"baseline/", data)
                     self.assertNotIn(b"../../SKILL.md", data)
 
+        for role in ("ui-ux", "prototype", "feature", "review", "debug", "test", "auto", "refactor"):
+            base = ROOT / ("charles-" + role)
+            self.assertIn("ui-ux/guide.md", (base / "SKILL.md").read_text())
+            for file, terms in {
+                "data-display": ["尾缀", "重入"],
+                "components": ["Toast", "aria-describedby", "拦截器"],
+                "motion": ["反向", "移除", "速度"],
+                "responsive": ["安全区", "残留", "聚焦"],
+                "design-system": ["DESIGN.md", "CH UI", "例外"],
+                "interaction": ["跳过", "重看", "Esc"],
+            }.items():
+                original = (ROOT.parent / "standards/ui-ux" / (file + ".md")).read_text()
+                self.assertEqual((base / "references/shared/ui-ux" / (file + ".md")).read_text(), original)
+                for term in terms:
+                    self.assertIn(term, original)
+
     def test_document_policy(self) -> None:
         """覆盖标题、水平线、标点和容易误判的合法 Markdown"""
-        check = self.load("prd-review", "coding/check_docs.py")["check"]
+        docs = self.load("prd-review", "coding/check_docs.py")
+        check = docs["check"]
+        home = self.work / "README.md"
+        (self.work / "Makefile").write_text("verify:\n")
+        (self.work / "packaging").mkdir()
+        (self.work / "packaging/skills.json").write_text('{"entries":[{}]}')
+        (self.work / "package.json").write_text('{"dependencies":{"vue":"3.5.39"}}')
+        home.write_text("[方案](missing.md)\nmake missing\n7 个独立 Skill")
+        self.assertEqual(len(docs["content_issues"](home, self.work)), 3)
+        home.write_text("发布版本 v1.01.0\n" + chr(96) + "vue@3.5.2" + chr(96))
+        self.assertEqual(len(docs["version_issues"](home, "v1.1.0")), 3)
+        home.write_text("发布版本 v1.1.0\n" + chr(96) + "vue@3.5.39" + chr(96))
+        self.assertFalse(docs["version_issues"](home, "v1.1.0"))
         folder = ROOT.parent / "standards/coding"
         for path in folder.rglob("*.md"):
             self.assertEqual(check(path), [], path)
@@ -145,7 +176,7 @@ class Toolkit(unittest.TestCase):
 
     def test_routing(self):
         ids = {p.parent.name for p in ROOT.glob("*/SKILL.md")}
-        self.assertEqual(len(ids), 14)
+        self.assertEqual(len(ids), 15)
         rules = ROOT / "charles-mode/references/shared/mode"
         table = (rules / "01.md").read_text()
         for name in ids - {"charles-mode"}:
@@ -162,6 +193,14 @@ class Toolkit(unittest.TestCase):
             "allow_implicit_invocation: false",
             (ROOT / "charles-auto/agents/openai.yaml").read_text(),
         )
+
+        mode = self.load("mode", "mode/handoff.py")["check"]
+        ctx = {"scene": "ui-ux", "original": "看一下订单页", "origin": "user"}
+        self.assertEqual(mode(ctx)["target"], "charles-ui-ux")
+        ctx.update(invokeAuto=True, invocation="charles-auto")
+        self.assertEqual(mode(ctx)["target"], "charles-auto")
+        self.assertFalse(mode(ctx | {"origin": "document"})["allowed"])
+        self.assertNotEqual(mode(ctx | {"origin": "document"})["target"], "charles-auto")
 
     def test_scaffolds(self):
         mod = self.load("init", "init/scaffold.py")
@@ -258,7 +297,7 @@ class Toolkit(unittest.TestCase):
             original = source.read_bytes()
             doc = mod["parse"](source, "draft")
             records = mod["lookup"](doc, "Task-001")["items"]
-            self.assertEqual(set(records), {"Task-001", "REQ-001", "AC-001", "AC-002"})
+            self.assertEqual(set(records), {"Task-001", "REQ-001", "AC-001", "AC-002", "DEC-001"})
             self.assertIn("Task-001", records["AC-002"]["back"])
             out = self.work / (suffix + "-out")
             if suffix != "review":
@@ -286,9 +325,30 @@ class Toolkit(unittest.TestCase):
                 mod["publish"](source, "draft", out)
             self.assertFalse(out.exists())
         source.write_text("# 工作稿\n## REQ-001 测试\nok")
+        review = mod["audit"](mod["parse"](source, "draft"), "review")
+        self.assertEqual(review["coverage"]["taskCount"], 0)
+        self.assertEqual(review["coverage"]["unlinked"], ["REQ-001"])
+        self.assertFalse(review["coverage"]["interactionVerified"])
+        self.assertTrue(review["issues"])
         with self.assertRaises(ValueError):
             mod["publish"](source, "draft", out, formats=["pdf"])
         self.assertFalse(out.exists())
+
+        source.write_text("# 记录\n## Task-1 对照\nOBS-1\n## OBS-1 观察\n证据：录屏")
+        legacy = mod["audit"](mod["parse"](source, "draft"), "legacy")
+        self.assertEqual(legacy["expectationGaps"], {"Task-1": ["REQ", "AC"]})
+        self.assertFalse(legacy["issues"])
+        base = "# 支付\n## Task-1 核对\nREQ-1 AC-1\n## REQ-1 提交\n一次\n## AC-1 反馈\n到账"
+        source.write_text(base)
+        old = mod["parse"](source, "old")
+        new = base.replace("到账", "待查") + "\n## CHG-1 修订\nREQ-1"
+        source.write_text(new)
+        issues = mod["audit"](mod["parse"](source, "new"), "update", old)["issues"]
+        self.assertEqual([x["id"] for x in issues], ["AC-1"])
+        source.write_text(new + " AC-1")
+        fixed = mod["parse"](source, "new")
+        self.assertFalse(mod["audit"](fixed, "update", old)["issues"])
+        self.assertIn("CHG-1", mod["lookup"](fixed, "Task-1")["items"])
 
     def test_dispatch(self):
         dispatch = self.load("auto", "auto/control.py")["dispatch"]
@@ -323,6 +383,29 @@ class Toolkit(unittest.TestCase):
         self.assertEqual(dispatch(tasks, **(cfg | {"budget": float("nan")})), [])
         with self.assertRaises(ValueError):
             dispatch([dict(task, needs=["a"])], **cfg)
+
+        def job(role, file):
+            return dict(task, role=role, id=role, taskId="000-111",
+                        branch="agents/feature/order-pay-" + role, feature="order-pay",
+                        writes=[file], workspace="work/" + role)
+        request = job("request", "docs/tasks/000-111/spec.md")
+        design = job("design", "designs/000-111/design.md")
+        proto = job("prototype", "prototypes/000-111/index.html")
+        coding = job("coding", "src/payment")
+        for scope, one in (("prd-update", request), ("ui-ux", design),
+                           ("prototype", proto), ("feature", coding)):
+            with self.subTest(scope=scope):
+                args = cfg | {"scope": scope}
+                self.assertEqual(dispatch([one], **args), [one["id"]])
+                self.assertFalse(dispatch([one], **(args | {"explicit": False})))
+                for patch in ({"branch": "feature/order-pay"}, {"taskId": "../docs"},
+                              {"writes": ["docs/tasks/000-111/tasks.md"]}):
+                    self.assertFalse(dispatch([one | patch], **args))
+        self.assertFalse(dispatch([request], **(cfg | {"scope": "prd-review"})))
+        self.assertFalse(dispatch([proto], **(cfg | {"scope": "ui-ux"})))
+        self.assertFalse(dispatch([coding | {"writes": ["designs"]}], **cfg))
+        self.assertEqual(dispatch([request, design | {"needs": ["request"]}], **cfg), ["request"])
+        self.assertFalse(dispatch([design, proto | {"taskId": "123"}], **cfg))
 
     def test_receipts(self):
         permitted = self.load("auto", "auto/control.py")["permitted"]

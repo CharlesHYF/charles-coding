@@ -3,6 +3,8 @@ name: charles-test
 description: 设计或补充测试、运行已有测试、核对覆盖和交付证据、恢复中断验证，或在单独授权下评估负载。业务修复和 CI 发布不属于测试授权。
 ---
 
+涉及界面时读[界面验收](references/shared/ui-ux/guide.md)，先查同类入口与复杂功能引导。小步修改只验证影响面，最终交付实跑全量。只读任务保留原权限。
+
 # 测试与验证
 涉及实现、测试或审查时，根据本次任务和文件类型查[编码规范索引](references/shared/coding/guide.md)，只读命中分册。编写或核对文档时读[Markdown 与 README](references/shared/coding/domains/docs-markdown.md)。获准执行时可用[文档检查](scripts/shared/coding/check_docs.py)核对目标文件。
 

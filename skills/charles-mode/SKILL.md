@@ -1,9 +1,10 @@
 ---
 name: charles-mode
-description: 不知道选哪个 Skill、需求混杂、口语愿望或 wishcoding 时，帮用户明确目标并推荐最小下一步。清晰点名其他入口时直接使用该入口。
+description: 不知道选哪个 Skill、需求混杂、口语愿望或 wishcoding 时，协调从需求探索到交付、改口和任务恢复。清晰点名其他入口时直接使用该入口。
 ---
 
 # 选择下一步
+按[任务工作流](references/shared/mode/workflow.md)保持同一任务上下文。直接在聊天里讨论，按风险挑战用户未想到的场景。仅问选型或只要方案时在约定位置停止。
 先核对[操作边界](references/shared/common/boundaries.md)。保留原话、否定、阶段和停止点。先识别想拿到的结果，再看是否已有实现、已有需求或出现故障。只用当前已知信息，别为路由通读其他技能。
 
 - 含糊愿望读[实例澄清](references/shared/mode/05.md)。用可观察的操作前后对照复述，必要时只问会改变路径的问题。不要要求用户先学会专业术语。

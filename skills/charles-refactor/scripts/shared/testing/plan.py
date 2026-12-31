@@ -478,7 +478,7 @@ def plan(root: Path, request: dict, *, origin: Path | None = None) -> dict:
         "stop": ["授权变化", "输入变化", "用户取消", "资源归属不明"],
         "steps": {
             "design": ["只读设计"],
-            "add": ["补测试资产", "定向复验", "阶段全量"],
+            "add": ["补测试资产", "定向复验"],
             "run": ["选区验证" if chosen or selected else "全部必跑"],
             "resume": ["核对原记录", "安全补缺"],
             "delivery": ["阶段全量"],

@@ -151,7 +151,7 @@ class Sync(unittest.TestCase):
             for entry in source.glob("charles-*")
             if entry.is_dir()
         }
-        self.assertEqual(len(packages), 14)
+        self.assertEqual(len(packages), 15)
         sync(self.roots, packages, preview=True)
         self.assertFalse(any(root.exists() for root in self.roots))
         sync(self.roots, packages)

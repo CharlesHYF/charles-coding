@@ -86,8 +86,8 @@ class Delivery(unittest.TestCase):
         old = mod["parse"](self.source, "frozen")
         draft = self.path / "new.md"
         draft.write_text(
-            self.source.read_text().split("## DEC-")[0].replace("200.00", "250.00")
-            + "## CHG-001 修订\nAC-001"
+            self.source.read_text().split("## DEC-")[0].replace("200.00", "250.00").replace("、DEC-001", "")
+            + "## CHG-001 修订\nAC-001\n移除：DEC-001"
         )
         cmd = [
             sys.executable,
@@ -105,9 +105,12 @@ class Delivery(unittest.TestCase):
         process = subprocess.run(
             [*cmd, old["source"]], capture_output=True, check=False, timeout=10
         )
-        diff = json.loads(process.stdout)["diff"]
+        self.assertEqual(process.returncode, 2, process.stderr)
+        result = json.loads(process.stdout)
+        self.assertEqual([i["id"] for i in result["issues"]], ["Task-001"])
+        diff = result["diff"]
         self.assertEqual(diff["removed"], ["DEC-001"])
-        self.assertEqual(diff["modified"], ["AC-001"])
+        self.assertEqual(diff["modified"], ["AC-001", "Task-001"])
         self.assertEqual(diff["added"], ["CHG-001"])
         self.assertIn("Task-001", diff["affected"])
         self.assertNotEqual(
@@ -200,8 +203,7 @@ class Routing(unittest.TestCase):
             )
             self.assertEqual(
                 auto["target"] == "charles-auto",
-                request["scene"]
-                in {"init", "feature", "debug", "refactor", "review", "test"},
+                request["scene"] != "graph",
             )
         self.assertEqual(self.check(self.request | {"invokeAuto": True})["allowed"], [])
 

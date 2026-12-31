@@ -59,7 +59,7 @@
 - 文本内容单独占一行
 - 结束的 `>` 或 `/>` 单独占一行
 - 同一父元素下的相邻子元素之间空一行
-- 只有组件用自闭合形式，原生 HTML 标签永远成对出现
+- 只有组件用自闭合形式，普通原生标签成对出现，img、input 等空元素按目标语法处理
 
 ```vue
 <div
@@ -120,7 +120,7 @@
 
 禁止写成 `<button type="button" aria-label="缩小" @click="zoomOut">` 这种多属性挤一行，也禁止 `<span>文本</span>` 这种单行闭合。
 
-由 Prettier 的 `singleAttributePerLine`、`htmlWhitespaceSensitivity: "ignore"` 与 `bracketSameLine: false` 兜底；同级元素间的空行 Prettier 不会主动插入，但会保留，需要手写。
+单属性、无属性短文本和相邻元素空行必须单独验证。Prettier 可能合并已展开的内容，遇到冲突时以已批准排版为准，统一格式化与 CI 最终检查。
 
 ## `<style>` 块不写注释
 > **`<style>` 块内禁止出现任何注释**，与 `.css` / `.scss` 文件同一套要求，细则见 [html-css.md](../languages/html-css.md)。
@@ -243,7 +243,7 @@ for (const option of AGENT_CREDENTIAL_TYPE_OPTIONS) {
 - 注册与按需 import 两种方式不混用：一个组件要么全局注册，要么始终局部引入
 
 ## 开发体验（dev）
-- **Prettier 配置**：在项目的 `.prettierrc.json` 中使用 `useTabs: true`、`tabWidth: 2`、`printWidth: 100`、`singleAttributePerLine: true`、`htmlWhitespaceSensitivity: "ignore"`、`vueIndentScriptAndStyle: false`、`bracketSameLine: false`、`endOfLine: "lf"`、`semi: true`、`singleQuote: false` 和 `trailingComma: "all"`。键值独占一行并带尾逗号。对 JSON、JSONC、YML 和 YAML 覆写为 2 空格，与 `.editorconfig` 对齐
+- **兼容时的 Prettier 基础配置**：在项目的 `.prettierrc.json` 中使用 `useTabs: true`、`tabWidth: 2`、`printWidth: 100`、`singleAttributePerLine: true`、`htmlWhitespaceSensitivity: "ignore"`、`vueIndentScriptAndStyle: false`、`bracketSameLine: false`、`endOfLine: "lf"`、`semi: true`、`singleQuote: false` 和 `trailingComma: "all"`。键值独占一行并带尾逗号。对 JSON、JSONC、YML 和 YAML 覆写为 2 空格，与 `.editorconfig` 对齐
 - **启动自动打开浏览器**：dev 脚本加 `--open`，即 `package.json` 中 `"dev": "vite --open"`（或在 `vite.config` 设 `server: { open: true }`）
 - **codeInspectorPlugin**：dev 环境接入 `code-inspector-plugin`，点击页面元素直接跳到编辑器对应源码。在 `vite.config.ts` 注册（仅开发生效）：
   ```ts
